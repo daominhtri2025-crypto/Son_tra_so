@@ -4,7 +4,7 @@ Nền tảng chuyển đổi số và nâng cao năng lực số cho người d�
 
 - **Giao diện:** React 19 + TypeScript + Vite + Tailwind CSS (thư mục `src/`).
 - **Máy chủ:** PHP 8.1+ với PDO MySQL, không framework (thư mục `api/`).
-- **CSDL:** MySQL 8.0 hoặc MariaDB 10.6+ (`api/database/schema.sql`).
+- **CSDL:** MySQL 8.0 hoặc MariaDB 10.6+ (`api/database/migrations/0001_baseline.sql`).
 - **Triển khai mục tiêu:** Hostinger hoặc iNET (gói chia sẻ PHP + MySQL).
 
 ## Chạy trên máy của bạn
