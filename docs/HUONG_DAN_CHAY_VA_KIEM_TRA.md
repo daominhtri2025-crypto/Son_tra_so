@@ -1,6 +1,6 @@
 # Hướng dẫn chạy và kiểm tra Sơn Trà Số trên máy Windows
 
-Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử) và **bản vá hoàn thiện Đợt 1** (nhánh `claude/va-loi-dot-1`: màu và phông chữ mới, số điện thoại để tự bấm, 8 miền M0–M7, tự cập nhật sau khi duyệt) và **bản vá lần 2** (nhánh `claude/va-loi-dot-2`: bỏ giọng đọc máy, ghi âm / tải tệp âm thanh, cả bài trên một trang, hình minh họa từng bước) và **bản vá lần 3** (nhánh `claude/va-loi-dot-3`: ảnh chụp màn hình trong kho, ảnh căn giữa, trình soạn từng bước trong hộp Thêm / Sửa bài, nút Phê duyệt & Đăng bài). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
+Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử) và **bản vá hoàn thiện Đợt 1** (nhánh `claude/va-loi-dot-1`: màu và phông chữ mới, số điện thoại để tự bấm, 8 miền M0–M7, tự cập nhật sau khi duyệt) và **bản vá lần 2** (nhánh `claude/va-loi-dot-2`: bỏ giọng đọc máy, ghi âm / tải tệp âm thanh, cả bài trên một trang, hình minh họa từng bước) và **bản vá lần 3** (nhánh `claude/va-loi-dot-3`: ảnh chụp màn hình trong kho, ảnh căn giữa, trình soạn từng bước trong hộp Thêm / Sửa bài, nút Phê duyệt & Đăng bài) và **trợ lý hỏi đáp** (nhánh `claude/tro-ly-chat`: nút "Hỏi trợ lý Sơn Trà Số", cảnh báo lừa đảo, chuyển Nhờ gọi lại). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
 
 Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột phải vào thư mục → *Open in Terminal*, hoặc gõ `powershell` vào thanh địa chỉ của File Explorer). Các lệnh và kết quả mong đợi đã được chạy thử thật trên bản mã này (xem mục 9 để biết cái gì đã và chưa kiểm chứng).
 
@@ -9,7 +9,7 @@ Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột
 ```powershell
 cd "D:\CLAUDE COWORD\Son_tra_so"
 git fetch origin
-git checkout claude/va-loi-dot-3             # hoặc nhánh chính nếu đã merge, xem mục 1
+git checkout claude/tro-ly-chat               # hoặc nhánh chính nếu đã merge, xem mục 1
 git pull
 npm install
 copy api\.env.example api\.env               # rồi sửa theo mục 2
@@ -58,8 +58,8 @@ git pull origin claude/son-tra-so-code-analysis-xzgo0g
 **Trường hợp B: chưa merge hết, muốn thử trước.** Nhánh `claude/huong-dan-chay-local` (PR #7) chứa **toàn bộ** thay đổi của PR #2 đến PR #6 cộng hướng dẫn này và công cụ dữ liệu thử:
 
 ```powershell
-git checkout claude/va-loi-dot-3
-git pull origin claude/va-loi-dot-3
+git checkout claude/tro-ly-chat
+git pull origin claude/tro-ly-chat
 ```
 
 (Chỉ muốn thử đúng PR #6, không có hướng dẫn và dữ liệu thử: `git checkout claude/giai-doan-1-hoan-thien`.)
@@ -71,7 +71,7 @@ git log --oneline -3
 dir api\database\migrations
 ```
 
-Phải thấy 8 tệp migration `0001_baseline.sql` … `0008_bo_anh_kho.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
+Phải thấy 9 tệp migration `0001_baseline.sql` … `0009_tro_ly_chat.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
 
 > Lưu ý: nhánh chính từng bị ghi đè lịch sử một lần vào sáng 03/12/2026 (xóa thư mục `docs/`). Nếu `git pull` báo `diverged` hoặc xung đột, **đừng** dùng `git reset --hard` hay `git push --force`; gửi nguyên văn thông báo cho em xử lý.
 
@@ -143,7 +143,7 @@ Kết quả mong đợi (lần đầu):
 
 ```
 Đã có CSDL 'sontra_so' (utf8mb4). Tiếp theo: php api/bin/migrate.php
-Đã áp dụng 8 migration:
+Đã áp dụng 9 migration:
   - 0001_baseline
   - 0002_the_hoc_vien_va_quyen_rieng_tu
   - 0003_bien_tap_ho_tro_lop_hoc
@@ -152,6 +152,7 @@ Kết quả mong đợi (lần đầu):
   - 0006_ghi_am_tung_buoc
   - 0007_admin_duyet_truc_tiep
   - 0008_bo_anh_kho
+  - 0009_tro_ly_chat
 Đã thêm 9 bài học mới (tổng 9 trong tệp seed).
 Đã thêm 24 bài nháp (chưa được cơ quan chuyên môn duyệt), bổ sung hướng dẫn chụp ảnh cho 0 bước, gán miền cho 9 bài cũ, gói An toàn số tối thiểu có 8 bài.
 ```
@@ -245,10 +246,10 @@ Remove-Item Env:DB_NAME
 (Biến môi trường `DB_NAME` được ưu tiên hơn giá trị trong `api\.env`, nên không cần sửa tệp.) Kết quả mong đợi, dòng cuối cùng:
 
 ```
-TẤT CẢ ĐẠT: 402 đạt, 0 lỗi.
+TẤT CẢ ĐẠT: 433 đạt, 0 lỗi.
 ```
 
-Con số "402" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
+Con số "433" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
 
 Kiểm tra kiểu và build giao diện:
 
@@ -281,6 +282,13 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 - [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có thẻ số **113**, **(0236) 1022 / *1022** (tự bấm trên điện thoại), nút **Nhờ tình nguyện viên gọi lại** và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
 - [ ] **A7. Nhờ gọi lại.** Bấm **Nhờ gọi lại** (`/nho-goi-lai`) → điền họ tên, số điện thoại (ví dụ `0905 111 222`), nội dung, tick đồng ý → **Gửi yêu cầu** → "Đã nhận yêu cầu". (Xem yêu cầu này ở mục 6.C, bước C7.)
 - [ ] **A8. Quyền riêng tư.** `/quyen-rieng-tu`: chính sách bằng lời dễ hiểu; khách chỉ thấy nút Đăng nhập.
+- [ ] **A9. Trợ lý hỏi đáp.** Cần đã chạy `php api\bin\migrate.php` và `npm run build`. Ở trang chủ bấm nút **Hỏi trợ lý Sơn Trà Số** ở góc phải dưới (điện thoại: **Hỏi trợ lý**; ở `/de` nút nằm trong khung **Nhờ giúp**).
+  - Bấm câu hỏi nhanh **Cách quét mã QR an toàn**: có vài bước ngắn và nút **Mở bài: …** dẫn đúng bài.
+  - Gõ `Tôi bị lừa chuyển tiền, mã OTP 123456`: số bị che thành **[số đã che]**, câu trả lời là **CẢNH BÁO** màu đỏ, có nút **Mở trang "Tôi vừa bị lừa"**, số **(0236) 1022 / *1022** để tự bấm kèm **Sao chép số**.
+  - Gõ `Cài VNeID thế nào`: bài này còn nháp nên trợ lý báo đang chờ duyệt và mời **Nhờ người gọi lại**.
+  - Gõ câu ngoài phạm vi, ví dụ `Trồng lan rừng ra hoa` → **Nhờ người gọi lại**: trang Nhờ gọi lại điền sẵn nội dung câu hỏi.
+  - Quản trị → tab **Hỗ trợ & Lớp học** → khối **Người dân hỏi trợ lý (30 ngày)**: có số lượt theo chủ đề và câu chưa trả lời được.
+  - Thêm hoặc sửa từ khóa, chủ đề, lời cảnh báo tại `api\knowledge\chat_topics.php` (không cần build lại).
 
 ### B. Học viên có thẻ QR hoặc số điện thoại
 
@@ -304,6 +312,7 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 
 ### D. Biên tập và thẩm định (đăng nhập Quản trị `admin@sontra.local`)
 
+- [ ] **D-đầu trang.** Đầu trang không còn đường kẻ đậm và không còn nút vàng cam "Về Quản trị viên". Trong cụm tài khoản góc phải có **Trang Quản trị** (tài khoản khác: **Trang Tình nguyện**, **Trang Thẩm định**), nút này tô xanh khi đang ở trang đó. Bấm tên **SƠN TRÀ SỐ** để sang trang học, rồi bấm **Trang Quản trị** để quay lại.
 - [ ] **D0. Quản lý bài học.** Tab **Quản lý Bài học & Xóa mềm**: bộ lọc trạng thái **Đang hiện (9)**, **Nháp / chờ thẩm định (24)**; bộ lọc **M0–M7** thay cho Nhóm 1–5; mỗi thẻ ghi miền; form thêm/sửa có ô **Miền năng lực** (ô *Nhóm thẩm định* vẫn quyết định cơ quan duyệt).
 - [ ] **D0b. Soạn từng bước.** Bấm **Sửa bài** ở bài #9: nội dung là danh sách **Bước 1, Bước 2…** của **Bản dễ** và **Bản đầy đủ**. Thử **Thêm bước**, mũi tên **Lên / Xuống**, nút thùng rác, ô **Khác biệt trên iPhone**, **Tải ảnh / chọn ảnh** (tự nén WebP rộng tối đa 720 px, hiện xem trước) → **Lưu**. Phần chữ của bài được dựng lại từ bản đầy đủ. **Thêm bài học mới** dùng cùng trình soạn; chưa có bước nào thì không lưu được.
 - [ ] **D0c. Phê duyệt & Đăng bài.** Ở bộ lọc **Nháp / chờ thẩm định**, bấm **Phê duyệt & Đăng bài** trên thẻ bài → đọc hộp xác nhận → **OK**: bài chuyển sang **Đang hiện** ngay, không cần F5. Hệ thống lưu người duyệt, giờ duyệt và bản chụp trong `lesson_versions`. Phần cơ quan chưa tự xác nhận được ghi **"Admin duyệt, chưa có xác nhận của cơ quan chuyên môn"** trên thẻ bài và trong màn thẩm định. Người thẩm định đúng cơ quan có nút **Phê duyệt & Đăng bài** trong chi tiết yêu cầu (bài cần nhiều cơ quan thì chỉ đăng khi đủ).
@@ -375,6 +384,8 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 **Bản vá lần 2** (CSDL mới 6 migration, Chrome tự động hóa với micro giả lập): **382 kiểm thử API đạt**; `/de/bai/0` hiện cả bài, không gọi giọng đọc máy; ghi âm trên trình duyệt (M4A, và nhánh dự phòng WAV), tải tệp, duyệt, đăng rồi khách nghe được; tình nguyện viên không thay được âm thanh đã có; tệp giả dạng MP3 và tệp quá 10 MB bị chặn; axe-core **0 vi phạm**, không cuộn ngang ở 360 px qua 21 lượt quét.
 
 **Bản vá lần 3** (CSDL mới 8 migration, Chrome tự động hóa): **402 kiểm thử API đạt**; 9 bài công khai ở 360 px và 1280 px chỉ hiện ảnh thật, căn giữa, ảnh tải được, một khối liền, không có khung video lỗi; sửa bài bằng trình soạn từng bước, tải ảnh, đăng ngay từ danh sách rồi khách thấy đúng; người thẩm định Công an đăng được bài của mình; video YouTube không tồn tại bị ẩn, video còn sống vẫn hiện; axe-core **0 vi phạm**, không cuộn ngang qua 30 lượt quét (kể cả chữ 132%); xóa ảnh kho và ảnh tải lên; trang chọn bài xếp M0 → M7, tìm, lọc, thu gọn. Ảnh trong kho phần lớn là máy Android giao diện tiếng Anh, biểu tượng trên máy người học có thể khác.
+
+**Trợ lý hỏi đáp** (CSDL mới 9 migration, Chrome tự động hóa): **433 kiểm thử API đạt**; 99 kiểm tra giao diện trợ lý đạt ở 360 px và máy tính, chữ 100% và 132%; chạy lại 81 kiểm tra giao diện của phần trước và 42 kiểm tra phần đầu trang đều đạt; axe-core **0 vi phạm**, không cuộn ngang. Trợ lý trả lời theo từ khóa trên máy chủ, **không dùng dịch vụ AI bên ngoài** nên câu hỏi diễn đạt lạ có thể không hiểu. Không lưu tài khoản, địa chỉ mạng hay phiên của người hỏi; chỉ lưu chữ của câu chưa trả lời được (đã che số, mật khẩu, thư điện tử và tên tự xưng kiểu "tôi tên là …"; tên người viết kiểu khác vẫn có thể còn) và xóa sau 90 ngày. Lời hướng dẫn khẩn cấp cần Công an phường rà soát.
 
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 

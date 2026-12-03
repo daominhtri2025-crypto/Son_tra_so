@@ -46,6 +46,7 @@ final class JobsService
                 'oldRateLimits' => $this->maintenance->purgeRateLimits($dayAgo),
                 'oldPasswordResets' => $this->maintenance->purgePasswordResets($dayAgo),
                 'lessonsDueForReview' => $this->lessons->markReviewDue($now),
+                'oldChatQuestions' => $this->maintenance->purgeChatQuestions(Clock::inUtc('-90 days')),
             ];
             $this->settings->set(self::LAST_RUN, $now);
             $this->settings->set('jobs_last_trigger', $trigger);

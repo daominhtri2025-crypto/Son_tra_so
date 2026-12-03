@@ -10,6 +10,7 @@ use SonTra\Controllers\AuthController;
 use SonTra\Controllers\CommunityController;
 use SonTra\Controllers\EditorialController;
 use SonTra\Controllers\LessonMediaController;
+use SonTra\Controllers\ChatController;
 use SonTra\Controllers\SupportController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
@@ -45,7 +46,9 @@ use SonTra\Services\ClassService;
 use SonTra\Services\EditorialService;
 use SonTra\Services\LessonMediaService;
 use SonTra\Services\JobsService;
+use SonTra\Services\ChatService;
 use SonTra\Services\SupportService;
+use SonTra\Repositories\ChatRepository;
 use SonTra\Services\CommunityService;
 use SonTra\Services\LoginGuard;
 use SonTra\Services\ContentSeeder;
@@ -102,7 +105,7 @@ final class Container
             NewsRepository::class, HeroRepository::class, GroupRepository::class, LearnerProfileRepository::class,
             LoginCardRepository::class, AuditRepository::class, LessonContentRepository::class, ReviewRepository::class,
             SupportRepository::class, ClassRepository::class, SettingsRepository::class, MaintenanceRepository::class, CompetencyRepository::class, ObservationRepository::class,
-            PilotRepository::class => new $class(),
+            PilotRepository::class, ChatRepository::class => new $class(),
             GoogleTokenVerifier::class, MediaService::class => new $class(),
             PasswordBreachChecker::class => new PasswordBreachChecker(),
             Mailer::class => $this->mailer(),
@@ -171,6 +174,16 @@ final class Container
                 $this->get(LessonRepository::class),
                 $this->get(UserRepository::class),
                 $this->get(RateLimitRepository::class),
+            ),
+            ChatService::class => new ChatService(
+                $this->get(LessonService::class),
+                $this->get(SupportService::class),
+                $this->get(ChatRepository::class),
+                $this->get(RateLimitRepository::class),
+            ),
+            ChatController::class => new ChatController(
+                $this->get(Authenticator::class),
+                $this->get(ChatService::class),
             ),
             ClassService::class => new ClassService(
                 $this->get(ClassRepository::class),

@@ -5,12 +5,13 @@
  * yêu cầu vào hàng đợi của tình nguyện viên. Mỗi lần gửi có clientId riêng nên bấm lại không tạo trùng.
  */
 
-import React, { useMemo, useState } from 'react';
+import React, { useEffect, useMemo, useState } from 'react';
 import { UserContext } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { navigate, PATHS } from '../../shared/navigation';
 import { useSupportInfo } from '../../shared/support';
 import { PhoneCard } from '../../shared/phone/PhoneNumber';
+import { readCallbackDraft, saveCallbackDraft } from '../chat/chatModel';
 import { CheckCircle2, PhoneIncoming } from 'lucide-react';
 
 function newClientId(): string {
@@ -26,11 +27,14 @@ export const CallbackForm: React.FC<{ currentUser: UserContext | null }> = ({ cu
     return value !== null && /^\d+$/.test(value) ? Number(value) : null;
   }, []);
   const [clientId] = useState(newClientId);
+  // Câu đã hỏi trợ lý (nếu bác chuyển sang từ đó) được điền sẵn, bác sửa được trước khi gửi.
+  const [draft] = useState(readCallbackDraft);
+  useEffect(() => saveCallbackDraft(''), []);
   const [form, setForm] = useState({
     fullName: currentUser?.fullName ?? '',
     phone: currentUser?.phone ?? '',
     groupId: '',
-    topic: '',
+    topic: draft,
     consent: false,
   });
   const [busy, setBusy] = useState(false);

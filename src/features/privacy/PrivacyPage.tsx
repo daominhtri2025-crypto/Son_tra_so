@@ -39,6 +39,10 @@ const POLICY: { title: string; body: string }[] = [
     body: 'Bài đã học được ghi tạm trên chính điện thoại này. Khi bác đăng nhập, phần đó được chuyển vào tài khoản rồi xóa khỏi máy.',
   },
   {
+    title: 'Khi hỏi trợ lý Sơn Trà Số',
+    body: 'Trợ lý trả lời tự động ngay trên máy chủ của dự án, không gửi câu hỏi ra ngoài. Không lưu ai hỏi. Chỉ giữ chữ của câu chưa trả lời được (đã che số điện thoại, mã OTP, số thẻ, email) để bổ sung bài học, và xóa sau 90 ngày. Bác đừng gõ mã OTP, mật khẩu vào đó.',
+  },
+  {
     title: 'Bác có quyền gì?',
     body: 'Xem, tải về và xóa dữ liệu của mình bất cứ lúc nào ngay trên trang này. Nếu cần giúp, hãy nhờ tình nguyện viên của tổ.',
   },

@@ -59,13 +59,13 @@ dropAllTables($pdo);
 $done = $migrator->migrate();
 $appMigrations = array_column($migrator->available(), 'name');
 check($done === $appMigrations && $done[0] === '0001_baseline', 'CSDL mới: áp dụng mọi migration theo thứ tự, bắt đầu từ 0001_baseline');
-$expectedTables = ['accounts', 'assessment_sessions', 'assessments', 'audit_log', 'bundle_lessons', 'bundles', 'class_registrations',
+$expectedTables = ['accounts', 'assessment_sessions', 'assessments', 'audit_log', 'bundle_lessons', 'bundles', 'chat_questions', 'class_registrations',
     'class_sessions', 'competency_areas', 'competency_levels', 'competency_results', 'confidence_ratings', 'hero_slides', 'learner_profiles',
     'learner_progress', 'lesson_published', 'lesson_steps', 'lesson_variants', 'lesson_versions', 'lessons', 'login_cards', 'news',
     'password_resets', 'rate_limits', 'residential_groups', 'review_requests', 'review_rules', 'review_tag_rules', 'sessions',
     'site_settings', 'support_requests', 'support_shifts', 'volunteer_groups'];
 $fresh = schemaSnapshot($pdo);
-check(array_keys($fresh) === $expectedTables, 'CSDL mới: đủ 33 bảng nghiệp vụ');
+check(array_keys($fresh) === $expectedTables, 'CSDL mới: đủ 34 bảng nghiệp vụ');
 check($migrator->migrate() === [] && $migrator->pending() === [], 'Chạy lại: không còn migration nào, không lỗi');
 
 // 2. CSDL có sẵn, cài bằng schema.sql/phpMyAdmin trước khi có migration (chưa có schema_migrations).

@@ -35,6 +35,7 @@ import { GroupsAdmin } from '../features/admin/GroupsAdmin';
 import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
 import { PilotDashboard } from '../features/pilot/PilotDashboard';
 import { SupportAdmin } from '../features/support/SupportAdmin';
+import { ChatInsights } from '../features/chat/ChatInsights';
 import { SupportQueue } from '../features/support/SupportQueue';
 import { ClassesPanel } from '../features/classes/ClassesPanel';
 import { HeroSlidesAdmin } from './HeroSlidesAdmin';
@@ -593,7 +594,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('reports')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'reports'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -606,7 +607,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('volunteers')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'volunteers'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -619,7 +620,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('groups')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'groups'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -632,7 +633,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('lessons')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'lessons'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -645,7 +646,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('news')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'news'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -657,7 +658,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('hero')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'hero'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -669,7 +670,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('editorial')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'editorial'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -681,7 +682,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('support')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'support'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -693,7 +694,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
         <button
           type="button"
           onClick={() => setActiveTab('pilot')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
             activeTab === 'pilot'
               ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
@@ -711,6 +712,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {activeTab === 'support' && (
         <div className="space-y-6">
           <SupportAdmin accounts={accounts} />
+          <ChatInsights />
           <SupportQueue />
           <ClassesPanel lessons={lessons} />
         </div>
@@ -720,7 +722,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {activeTab === 'reports' && (
         <div className="space-y-6">
           {/* Sub-tab selection */}
-          <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-2xl max-w-xl">
+          <div className="flex flex-wrap items-center gap-2 bg-gray-100 p-1.5 rounded-2xl max-w-xl">
             <button
               type="button"
               onClick={() => setReportSubTab('prepost')}
