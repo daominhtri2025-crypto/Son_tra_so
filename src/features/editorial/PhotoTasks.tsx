@@ -8,7 +8,7 @@
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { apiClient } from '../../services/apiClient';
-import { ACCEPTED_IMAGE_TYPES, compressToWebp, STEP_IMAGE } from '../../shared/media/webp';
+import { attachStepPhoto } from '../../shared/media/stepPhoto';
 import { documentHeader, esc, printA4 } from '../../shared/print/printA4';
 import { Camera, CheckCircle2, Printer } from 'lucide-react';
 
@@ -59,29 +59,14 @@ export const PhotoTasks: React.FC = () => {
   const upload = async (task: Task, file: File) => {
     const k = key(task);
     setMessage(null);
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setMessage({ ok: false, text: 'Ảnh phải là JPG, PNG hoặc WebP.' });
-      return;
-    }
     setBusyKey(k);
-    const compressed = await compressToWebp(file, STEP_IMAGE).catch(() => file);
-    const up = await apiClient.uploadMedia('image', compressed, compressed.name);
-    if (up.status !== 201) {
-      setBusyKey(null);
-      setMessage({ ok: false, text: up.body.error || 'Tải ảnh lên thất bại.' });
-      return;
-    }
-    const alt = (alts[k] ?? '').trim() || task.brief.slice(0, 280);
-    const res = await apiClient.request({
-      method: 'PUT',
-      path: `/photo-tasks/${task.lesson}/${task.level}/${task.step}`,
-      body: { imageUrl: up.body.url, imageAlt: alt },
-    });
+    const error = await attachStepPhoto(task, file, (alts[k] ?? '').trim() || task.brief);
     setBusyKey(null);
-    if (res.status === 200) {
+    if (error) setMessage({ ok: false, text: error });
+    else {
       setMessage({ ok: true, text: `Đã gắn ảnh vào bài ${task.lesson}, bước ${task.step}.` });
       void load();
-    } else setMessage({ ok: false, text: res.body.error || 'Không gắn được ảnh vào bước.' });
+    }
   };
 
   const print = () => {
@@ -125,9 +110,9 @@ export const PhotoTasks: React.FC = () => {
             {l === 'easy' ? 'Bản dễ (chụp trước)' : 'Bản đầy đủ'}
           </button>
         ))}
-        <label className="block">
+        <label className="block min-w-0 max-w-full">
           <span className="block text-sm font-bold text-gray-900 mb-1">Bài</span>
-          <select className="min-h-[44px] px-3 border-2 border-gray-400 rounded-xl bg-white" value={lessonFilter} onChange={(e) => setLessonFilter(e.target.value)}>
+          <select className="min-h-[44px] max-w-full px-3 border-2 border-gray-400 rounded-xl bg-white" value={lessonFilter} onChange={(e) => setLessonFilter(e.target.value)}>
             <option value="">Tất cả bài</option>
             {lessons.map(([no, title]) => (
               <option key={no} value={no}>

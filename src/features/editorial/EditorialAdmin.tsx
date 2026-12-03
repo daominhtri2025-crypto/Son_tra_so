@@ -12,7 +12,7 @@ import { AREAS } from '../../data/areas';
 import { apiClient } from '../../services/apiClient';
 import { formatDate, ORG_LABEL, REVIEW_STATUS_LABEL, ReviewRequest, STATUS_FLOW, STATUS_LABEL, STATUS_STYLE } from './model';
 import { VariantEditor } from './VariantEditor';
-import { PhotoTasks } from './PhotoTasks';
+import { MediaHub } from './MediaHub';
 import { useLessonStatusRefresh } from './useLessonStatusRefresh';
 import { FileCheck2, FlaskConical, Send, ShieldCheck, RefreshCw, Upload, UserPlus } from 'lucide-react';
 
@@ -150,6 +150,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
               <VariantEditor
                 key={`${lesson.lesson}-${lesson.updated}`}
                 initial={(lesson.variants ?? {}) as Partial<Record<LessonLevel, LessonVariant>>}
+                body={lesson.body}
                 onSave={(variants) => act(`/admin/lessons/${lesson.lesson}/variants`, 'Đã lưu bản nháp 2 mức trình bày.', 'PUT', variants)}
               />
             </section>
@@ -159,7 +160,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
         )}
       </div>
 
-      <PhotoTasks />
+      <MediaHub canReplace />
 
       <ReviewerAccountForm />
     </div>

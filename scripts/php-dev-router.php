@@ -4,7 +4,7 @@ declare(strict_types=1);
 
 /**
  * Bộ định tuyến cho máy chủ PHP tích hợp (phát triển và kiểm thử cục bộ):
- *   php -S 127.0.0.1:8080 -t dist scripts/php-dev-router.php
+ *   php -d upload_max_filesize=12M -d post_max_size=13M -S 127.0.0.1:8080 -t dist scripts/php-dev-router.php
  * Mô phỏng .htaccess trên hosting: /api/* → api/index.php; /uploads/media/* → thư mục media;
  * tệp tĩnh giữ nguyên; mọi đường dẫn khác → index.html (ứng dụng một trang).
  */

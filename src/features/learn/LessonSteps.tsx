@@ -1,137 +1,143 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * Các bước của bài học theo 2 mức trình bày (dễ / đầy đủ). Ảnh chụp trên Android; người dùng iPhone thấy
- * thêm ghi chú khác biệt. Lựa chọn mức và loại máy được nhớ trên máy.
+ * Toàn bộ nội dung một bài học trên một trang cuộn: âm thanh (nếu đã tải lên), mục tiêu, chuẩn bị, lưu ý an toàn,
+ * các bước đánh số có hình, phần thực hành. Dùng chung cho trang học thường và chế độ "Học từng bước".
+ * Ảnh thật chụp trên Android; người dùng iPhone thấy thêm ghi chú khác biệt. Mức và loại máy được nhớ trên máy.
  */
 
 import React, { useState } from 'react';
-import { LessonLevel, LessonVariant } from '../../types';
+import { Lesson, LessonLevel } from '../../types';
 import { readJson, writeJson } from '../../shared/storage';
-import { AlertTriangle, Apple, Smartphone } from 'lucide-react';
+import { AudioPlayer } from '../../shared/media/AudioPlayer';
+import { levelsOf, outlineFor } from './lessonOutline';
+import { StepIllustration } from './StepIllustration';
+import { AlertTriangle, Apple, Hand, Smartphone, Target } from 'lucide-react';
 
-export type Platform = 'android' | 'ios';
+type Platform = 'android' | 'ios';
 
 const LEVEL_KEY = 'st.lessonLevel';
 const PLATFORM_KEY = 'st.platform';
 
-export function guessPlatform(): Platform {
+function guessPlatform(): Platform {
   return readJson<Platform | null>(PLATFORM_KEY, null) ?? (/iPhone|iPad|iPod/i.test(navigator.userAgent) ? 'ios' : 'android');
-}
-
-export function savePlatform(p: Platform): void {
-  writeJson(PLATFORM_KEY, p);
 }
 
 export const LEVEL_LABEL: Record<LessonLevel, string> = { easy: 'Bản dễ', full: 'Bản đầy đủ' };
 
-/** Một bước: chữ, ảnh (nếu có), ghi chú iPhone khi người dùng chọn iPhone. */
-export const StepView: React.FC<{ step: LessonVariant['steps'][number]; index: number; platform: Platform; large?: boolean }> = ({
-  step,
-  index,
-  platform,
-  large = false,
-}) => (
-  <div className="space-y-3">
-    <p className={`${large ? 'text-2xl' : 'text-base'} text-gray-900 leading-relaxed`}>
-      <span className="font-black text-ocean-900">Bước {index + 1}. </span>
-      {step.text}
-    </p>
-    {step.image_url && (
-      <img src={step.image_url} alt={step.image_alt ?? ''} loading="lazy" className="w-full max-w-sm rounded-2xl border-2 border-gray-300" />
-    )}
-    {platform === 'ios' && step.ios_note && (
-      <p className={`${large ? 'text-xl' : 'text-sm'} flex gap-2 items-start bg-sky-50 border-2 border-sky-700 rounded-xl p-3 text-gray-900`}>
-        <Apple className="w-5 h-5 shrink-0 mt-0.5 text-sky-800" aria-hidden="true" />
-        <span>
-          <strong>Trên iPhone: </strong>
-          {step.ios_note}
-        </span>
-      </p>
-    )}
-  </div>
-);
+const toggle = 'min-h-[44px] px-4 rounded-xl font-bold border-2 inline-flex items-center gap-1 focus:outline-none focus:ring-4 focus:ring-amber-400';
 
-export const LessonSteps: React.FC<{ variants: Partial<Record<LessonLevel, LessonVariant>> }> = ({ variants }) => {
-  const levels = (['easy', 'full'] as LessonLevel[]).filter((l) => (variants[l]?.steps.length ?? 0) > 0);
-  const [level, setLevel] = useState<LessonLevel>(() => {
-    const saved = readJson<LessonLevel>(LEVEL_KEY, 'easy');
-    return levels.includes(saved) ? saved : levels[0];
-  });
+export const LessonContent: React.FC<{ lesson: Lesson; large?: boolean; fixedLevel?: LessonLevel }> = ({ lesson, large = false, fixedLevel }) => {
+  const levels = levelsOf(lesson);
+  const [chosen, setChosen] = useState<LessonLevel>(() => readJson<LessonLevel>(LEVEL_KEY, 'full'));
   const [platform, setPlatform] = useState<Platform>(guessPlatform);
-  if (levels.length === 0) return null;
-  const variant = variants[levels.includes(level) ? level : levels[0]]!;
+  const wanted = fixedLevel ?? chosen;
+  const level = levels.includes(wanted) ? wanted : (levels[0] ?? wanted);
+  const outline = outlineFor(lesson, level);
+  const showLevels = !fixedLevel && levels.length > 1;
+  const hasIosNotes = outline.steps.some((s) => s.ios_note);
+  const body = large ? 'text-xl' : 'text-base sm:text-lg';
+  const heading = `${large ? 'text-2xl' : 'text-xl'} font-black text-gray-900 flex items-center gap-2`;
 
   const chooseLevel = (l: LessonLevel) => {
-    setLevel(l);
+    setChosen(l);
     writeJson(LEVEL_KEY, l);
   };
   const choosePlatform = (p: Platform) => {
     setPlatform(p);
-    savePlatform(p);
+    writeJson(PLATFORM_KEY, p);
   };
 
   return (
-    <section aria-label="Các bước thực hành" className="space-y-4 border-t-2 border-gray-200 pt-4">
-      <div className="flex flex-wrap gap-2">
-        {levels.length > 1 &&
-          levels.map((l) => (
-            <button
-              key={l}
-              type="button"
-              aria-pressed={level === l}
-              onClick={() => chooseLevel(l)}
-              className={`min-h-[44px] px-4 rounded-xl font-bold border-2 ${level === l ? 'bg-ocean-800 text-white border-ocean-800' : 'bg-white text-ocean-900 border-ocean-800'}`}
-            >
-              {LEVEL_LABEL[l]}
-            </button>
-          ))}
-        <span className="flex-1" />
-        {(['android', 'ios'] as Platform[]).map((p) => (
-          <button
-            key={p}
-            type="button"
-            aria-pressed={platform === p}
-            onClick={() => choosePlatform(p)}
-            className={`min-h-[44px] px-3 rounded-xl font-bold border-2 flex items-center gap-1 ${platform === p ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-900 border-gray-500'}`}
-          >
-            {p === 'android' ? <Smartphone className="w-4 h-4" aria-hidden="true" /> : <Apple className="w-4 h-4" aria-hidden="true" />}
-            {p === 'android' ? 'Android' : 'iPhone'}
-          </button>
-        ))}
-      </div>
+    <div className="space-y-5">
+      {lesson.audio_url && <AudioPlayer key={lesson.audio_url} src={lesson.audio_url} large={large} />}
 
-      {variant.goal && (
-        <p className="text-base text-gray-900">
-          <strong>Mục tiêu: </strong>
-          {variant.goal}
-        </p>
+      {(showLevels || hasIosNotes) && (
+        <div className="flex flex-wrap gap-2">
+          {showLevels &&
+            levels.map((l) => (
+              <button
+                key={l}
+                type="button"
+                aria-pressed={level === l}
+                onClick={() => chooseLevel(l)}
+                className={`${toggle} ${level === l ? 'bg-ocean-800 text-white border-ocean-800' : 'bg-white text-ocean-900 border-ocean-800'}`}
+              >
+                {LEVEL_LABEL[l]}
+              </button>
+            ))}
+          {hasIosNotes && (
+            <span className="flex gap-2 sm:ml-auto">
+              {(['android', 'ios'] as Platform[]).map((p) => (
+                <button
+                  key={p}
+                  type="button"
+                  aria-pressed={platform === p}
+                  onClick={() => choosePlatform(p)}
+                  className={`${toggle} ${platform === p ? 'bg-gray-900 text-white border-gray-900' : 'bg-white text-gray-900 border-gray-500'}`}
+                >
+                  {p === 'android' ? <Smartphone className="w-4 h-4" aria-hidden="true" /> : <Apple className="w-4 h-4" aria-hidden="true" />}
+                  {p === 'android' ? 'Android' : 'iPhone'}
+                </button>
+              ))}
+            </span>
+          )}
+        </div>
       )}
-      {variant.prepare && (
-        <p className="text-base text-gray-900">
+
+      {outline.goal && (
+        <section className="rounded-2xl border-2 border-ocean-700 bg-ocean-50 p-4 space-y-1">
+          <h3 className={heading}>
+            <Target className="w-6 h-6 text-ocean-800 shrink-0" aria-hidden="true" /> Mục tiêu
+          </h3>
+          <p className={`${body} text-gray-900`}>{outline.goal}</p>
+        </section>
+      )}
+      {outline.intro && <p className={`${body} text-gray-900 whitespace-pre-line`}>{outline.intro}</p>}
+      {outline.prepare && (
+        <p className={`${body} text-gray-900`}>
           <strong>Chuẩn bị: </strong>
-          {variant.prepare}
+          {outline.prepare}
         </p>
       )}
-      {variant.safety_note && (
-        <p className="text-base flex gap-2 bg-amber-50 border-2 border-amber-600 rounded-xl p-3 text-gray-900">
-          <AlertTriangle className="w-5 h-5 shrink-0 text-amber-800" aria-hidden="true" />
-          {variant.safety_note}
-        </p>
+      {outline.safety_note && (
+        <section className="rounded-2xl border-2 border-amber-600 bg-amber-50 p-4 space-y-1">
+          <h3 className={heading}>
+            <AlertTriangle className="w-6 h-6 text-amber-800 shrink-0" aria-hidden="true" /> Lưu ý an toàn
+          </h3>
+          <p className={`${body} text-gray-900`}>{outline.safety_note}</p>
+        </section>
       )}
-      <ol className="space-y-5">
-        {variant.steps.map((step, i) => (
-          <li key={i}>
-            <StepView step={step} index={i} platform={platform} />
+
+      <ol className="space-y-5" aria-label="Các bước thực hiện">
+        {outline.steps.map((step, i) => (
+          <li key={`${level}-${i}`} className="rounded-3xl border-2 border-gray-300 bg-white p-4 sm:p-5 space-y-3">
+            <h3 className="inline-block rounded-xl bg-ocean-800 text-white font-black px-3 py-1 text-lg">Bước {i + 1}</h3>
+            <p className={`${large ? 'text-2xl' : 'text-lg'} text-gray-900 leading-relaxed whitespace-pre-line`}>{step.text}</p>
+            {platform === 'ios' && step.ios_note && (
+              <p className={`${body} flex gap-2 items-start bg-sky-50 border-2 border-sky-700 rounded-xl p-3 text-gray-900`}>
+                <Apple className="w-5 h-5 shrink-0 mt-1 text-sky-800" aria-hidden="true" />
+                <span>
+                  <strong>Trên iPhone: </strong>
+                  {step.ios_note}
+                </span>
+              </p>
+            )}
+            <StepIllustration step={step} number={i + 1} lessonTitle={lesson.title} areaCode={lesson.area_code} />
+            {step.audio_url && <AudioPlayer key={step.audio_url} src={step.audio_url} label={`Nghe bước ${i + 1}`} large={large} />}
           </li>
         ))}
       </ol>
-      {variant.practice && (
-        <p className="text-base text-gray-900">
-          <strong>Tự làm thử: </strong>
-          {variant.practice}
-        </p>
+
+      {(outline.practice || lesson.next_step) && (
+        <section className="rounded-2xl border-2 border-amber-500 bg-amber-50 p-4 space-y-2">
+          <h3 className={heading}>
+            <Hand className="w-6 h-6 text-amber-800 shrink-0" aria-hidden="true" /> Bác tự làm thử
+          </h3>
+          {outline.practice && <p className={`${body} text-gray-900`}>{outline.practice}</p>}
+          {lesson.next_step && <p className={`${body} text-gray-900`}>{lesson.next_step}</p>}
+        </section>
       )}
-    </section>
+    </div>
   );
 };

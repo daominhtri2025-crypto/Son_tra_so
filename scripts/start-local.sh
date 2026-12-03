@@ -29,4 +29,4 @@ fi
 
 echo ""
 echo "Mở trình duyệt tại: http://localhost:${PORT}  (nhấn Ctrl + C để dừng)"
-exec php -S "127.0.0.1:${PORT}" -t dist scripts/php-dev-router.php
+exec php -d upload_max_filesize=12M -d post_max_size=13M -S "127.0.0.1:${PORT}" -t dist scripts/php-dev-router.php

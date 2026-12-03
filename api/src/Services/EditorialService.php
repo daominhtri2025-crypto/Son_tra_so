@@ -98,78 +98,6 @@ final class EditorialService
         });
     }
 
-    /**
-     * Danh sách ảnh Android cần chụp: mỗi bước có hướng dẫn chụp ảnh mà chưa có ảnh. Tình nguyện viên và Quản trị viên xem được.
-     *
-     * @return array{tasks: list<array<string, mixed>>, total: int, done: int}
-     */
-    public function photoTasks(array $account, mixed $level): array
-    {
-        $this->assertPhotoRole($account);
-        $level = in_array($level, ['easy', 'full'], true) ? $level : null;
-        $steps = $this->content->photoSteps($level, false);
-        $tasks = [];
-        $done = 0;
-        foreach ($steps as $s) {
-            if ($s['image_url'] !== null) {
-                $done++;
-                continue;
-            }
-            $tasks[] = [
-                'lesson' => (int) $s['lesson_no'],
-                'lessonTitle' => $s['title'],
-                'status' => $s['status'],
-                'level' => $s['level'],
-                'step' => (int) $s['step_no'],
-                'text' => $s['text'],
-                'brief' => $s['photo_brief'],
-            ];
-        }
-        return ['tasks' => $tasks, 'total' => count($steps), 'done' => $done];
-    }
-
-    /**
-     * Gắn ảnh đã chụp (đã tải lên) vào một bước. Tình nguyện viên chỉ điền vào bước còn trống; Quản trị viên được thay ảnh.
-     * Sửa bài đã qua thẩm định thì bài trở về nháp (như mọi chỉnh sửa nội dung).
-     */
-    public function setStepImage(array $account, int $lessonNo, string $level, int $stepNo, mixed $imageUrl, mixed $imageAlt): array
-    {
-        $this->assertPhotoRole($account);
-        if (!in_array($level, LessonContentRepository::LEVELS, true)) {
-            throw new HttpException(400, 'Mức trình bày phải là easy hoặc full.');
-        }
-        if (!is_string($imageUrl) || preg_match('#^' . preg_quote(MediaService::publicPrefix(), '#') . '/image-[A-Za-z0-9._-]+$#', $imageUrl) !== 1) {
-            throw new HttpException(400, 'Ảnh phải được tải lên hệ thống trước khi gắn vào bước.');
-        }
-        $alt = Validator::text($imageAlt, 'Mô tả ảnh', 3, 300);
-        return Database::transaction(function () use ($account, $lessonNo, $level, $stepNo, $imageUrl, $alt): array {
-            $row = $this->requireLesson($lessonNo);
-            $step = $this->content->findStep($lessonNo, $level, $stepNo);
-            if ($step === null) {
-                throw new HttpException(404, 'Không tìm thấy bước học.');
-            }
-            if ($step['image_url'] !== null && $account['role'] !== 'admin') {
-                throw new HttpException(403, 'Bước này đã có ảnh. Chỉ Quản trị viên được thay ảnh.');
-            }
-            if ($row['status'] !== 'draft') {
-                $this->lessonService->markEdited($row, $account['email'] ?? $account['id']);
-            }
-            $this->content->setStepImage($lessonNo, $level, $stepNo, $imageUrl, $alt);
-            $this->audit->record($account['id'], 'lesson.step_image', (string) $lessonNo, ['level' => $level, 'step' => $stepNo]);
-            return ['lesson' => $lessonNo, 'level' => $level, 'step' => $stepNo, 'imageUrl' => $imageUrl];
-        });
-    }
-
-    private function assertPhotoRole(array $account): void
-    {
-        if (!in_array($account['role'], ['admin', 'volunteer'], true)) {
-            throw new HttpException(403, 'Chỉ Tình nguyện viên hoặc Quản trị viên được xem và gắn ảnh minh họa.');
-        }
-        if ($account['role'] === 'volunteer' && (int) $account['must_change'] === 1) {
-            throw new HttpException(403, 'Vui lòng đổi mật khẩu tạm trước khi gắn ảnh.');
-        }
-    }
-
     /** Đã thử bài với người dân thật (ví dụ 3 người cao tuổi) và sửa xong: nháp → đã kiểm tra. */
     public function markTested(array $admin, int $lessonNo): array
     {
@@ -251,7 +179,7 @@ final class EditorialService
             throw new HttpException(400, 'Ngày duyệt không hợp lệ (định dạng YYYY-MM-DD, không ở tương lai).');
         }
         $fileUrl = is_string($evidence['fileUrl'] ?? null) ? $evidence['fileUrl'] : '';
-        if (preg_match('#^' . preg_quote(MediaService::publicPrefix(), '#') . '/evidence-[A-Za-z0-9._-]+$#', $fileUrl) !== 1) {
+        if (!MediaService::isStored($fileUrl, 'evidence')) {
             throw new HttpException(400, 'Cần tải lên tệp hoặc ảnh văn bản xác nhận của cơ quan thẩm định.');
         }
         return $this->decide($request, $decision, $note, [
@@ -378,12 +306,7 @@ final class EditorialService
         if (!is_array($step)) {
             throw new HttpException(400, 'Bước học không hợp lệ.');
         }
-        $image = $step['image_url'] ?? null;
-        if ($image !== null && $image !== '' && (!is_string($image)
-            || preg_match('#^' . preg_quote(MediaService::publicPrefix(), '#') . '/image-[A-Za-z0-9._-]+$#', $image) !== 1)) {
-            throw new HttpException(400, 'Ảnh của bước phải được tải lên hệ thống.');
-        }
-        $image = $image === '' ? null : $image;
+        $image = $this->stepFile($step['image_url'] ?? null, 'image', 'Ảnh của bước phải được tải lên hệ thống.');
         $alt = Validator::optionalText($step['image_alt'] ?? null, 300);
         if ($image !== null && $alt === null) {
             throw new HttpException(400, 'Mỗi ảnh cần có mô tả ngắn cho người dùng trình đọc màn hình.');
@@ -392,9 +315,21 @@ final class EditorialService
             'text' => Validator::text($step['text'] ?? null, 'Nội dung bước', 2, 2000),
             'image_url' => $image,
             'image_alt' => $alt,
+            'audio_url' => $this->stepFile($step['audio_url'] ?? null, 'audio', 'Âm thanh của bước phải được tải lên hệ thống.'),
             'photo_brief' => Validator::optionalText($step['photo_brief'] ?? null, 500),
             'ios_note' => Validator::optionalText($step['ios_note'] ?? null, 1000),
         ];
+    }
+
+    private function stepFile(mixed $url, string $kind, string $message): ?string
+    {
+        if ($url === null || $url === '') {
+            return null;
+        }
+        if (!MediaService::isStored($url, $kind)) {
+            throw new HttpException(400, $message);
+        }
+        return $url;
     }
 
     /** @return array<string, mixed> */

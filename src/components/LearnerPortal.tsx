@@ -30,17 +30,13 @@ import {
   CreditCard,
   ShieldCheck,
   Check,
-  Volume2,
-  VolumeX,
-  Headphones,
   FileVideo,
-  FileAudio,
   Video,
 } from 'lucide-react';
 
 import { UserContext } from '../types';
 import { GUEST_LEARNER_ID } from '../shared/guestProgress';
-import { LessonSteps } from '../features/learn/LessonSteps';
+import { LessonContent } from '../features/learn/LessonSteps';
 import { ShareLesson } from '../features/learn/ShareLesson';
 import { NewsDetailModal } from './NewsDetailModal';
 
@@ -93,9 +89,6 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string; explanation: string } | null>(null);
 
   const lessonViewerRef = useRef<HTMLDivElement | null>(null);
-  const audioRef = useRef<HTMLAudioElement | null>(null);
-  const [audioSpeed, setAudioSpeed] = useState<number>(1.0);
-  const [isSpeaking, setIsSpeaking] = useState<boolean>(false);
 
   // Helper chuyển đổi URL YouTube sang link Embed an toàn
   // Hỗ trợ: youtu.be/ID, youtube.com/watch?v=ID, /shorts/ID, /embed/ID, /live/ID (kể cả m.youtube.com)
@@ -135,38 +128,6 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
       lower.startsWith('data:video/') ||
       lower.startsWith('blob:')
     );
-  };
-
-  // Điều chỉnh tốc độ phát âm thanh
-  const handleSetSpeed = (speed: number) => {
-    setAudioSpeed(speed);
-    if (audioRef.current) {
-      audioRef.current.playbackRate = speed;
-    }
-  };
-
-  // Trợ lý đọc to bài học bằng giọng nói tiếng Việt (Web Speech API)
-  const handleToggleTTS = (lessonToRead: Lesson) => {
-    if (typeof window === 'undefined' || !('speechSynthesis' in window)) {
-      alert('Trình duyệt hiện tại chưa hỗ trợ bộ tổng hợp giọng nói tiếng Việt.');
-      return;
-    }
-
-    if (isSpeaking) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-      return;
-    }
-
-    window.speechSynthesis.cancel();
-    const text = `${lessonToRead.title}. Nhóm nhiệm vụ số ${lessonToRead.group_no}. ${lessonToRead.body.replace(/\n+/g, '. ')}`;
-    const utterance = new SpeechSynthesisUtterance(text);
-    utterance.lang = 'vi-VN';
-    utterance.rate = 0.9;
-    utterance.onend = () => setIsSpeaking(false);
-    utterance.onerror = () => setIsSpeaking(false);
-    setIsSpeaking(true);
-    window.speechSynthesis.speak(utterance);
   };
 
   // Lọc bài học hợp lệ: chưa bị xóa mềm (deleted_at null) và đang hiển thị (hidden === 0)
@@ -247,11 +208,6 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
   // Chọn bài học và tự động cuộn
   const handleSelectLesson = (lessonId: number, shouldScroll: boolean = true) => {
-    if (typeof window !== 'undefined' && 'speechSynthesis' in window) {
-      window.speechSynthesis.cancel();
-      setIsSpeaking(false);
-    }
-
     setSelectedLessonId(lessonId);
     setSelectedChoice(null);
     setQuizSubmitted(false);
@@ -622,98 +578,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               </div>
             </div>
 
-            {/* 1. Trình phát âm thanh Đọc bài học (Audio Narration) */}
-            <div className="bg-gradient-to-r from-marine-50 via-indigo-50 to-marine-50 border border-marine-200 rounded-3xl p-4 sm:p-6 shadow-xs space-y-3">
-              <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
-                <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-marine-700 text-white flex items-center justify-center shrink-0 shadow-sm">
-                    <Headphones className="w-6 h-6" />
-                  </div>
-                  <div>
-                    <h4 className="font-black text-base sm:text-lg text-marine-950 flex items-center gap-2 flex-wrap">
-                      <span>Âm thanh Đọc bài học</span>
-                      {activeLesson.audio_url && (
-                        <span className="text-sm font-bold px-2.5 py-0.5 rounded-full bg-marine-100 text-marine-800 border border-marine-300">
-                          {activeLesson.audio_filename ? `Tệp: ${activeLesson.audio_filename}` : 'Bản thu âm'}
-                        </span>
-                      )}
-                    </h4>
-                    <p className="text-sm text-marine-800">
-                      Hỗ trợ người cao tuổi mắt kém hoặc muốn vừa nghe hướng dẫn vừa thao tác trên điện thoại.
-                    </p>
-                  </div>
-                </div>
-
-                {/* Nút bấm Trợ lý đọc to bằng giọng nói tiếng Việt */}
-                <button
-                  type="button"
-                  onClick={() => handleToggleTTS(activeLesson)}
-                  className={`min-h-[46px] px-4 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-marine-500 shadow-sm self-start sm:self-auto cursor-pointer ${
-                    isSpeaking
-                      ? 'bg-rose-600 text-white animate-pulse'
-                      : 'bg-white text-marine-900 border border-marine-300 hover:bg-marine-100'
-                  }`}
-                >
-                  {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-marine-700" />}
-                  <span>{isSpeaking ? 'Dừng đọc bài' : 'Đọc to bài học (Giọng Việt)'}</span>
-                </button>
-              </div>
-
-              {/* Trình phát file âm thanh thu âm chính thức (nếu có) */}
-              {activeLesson.audio_url && (
-                <div className="bg-white p-4 rounded-2xl border border-marine-200 shadow-2xs space-y-2 mt-2">
-                  <div className="flex items-center justify-between text-sm font-semibold text-gray-700 flex-wrap gap-2">
-                    <span className="flex items-center gap-1.5 text-marine-900 font-bold">
-                      <FileAudio className="w-4 h-4 text-marine-700" />
-                      Trình phát âm thanh thu âm:
-                    </span>
-
-                    <div className="flex items-center gap-1.5">
-                      <span className="text-gray-500 font-medium">Tốc độ:</span>
-                      {[0.8, 1.0, 1.2].map((spd) => (
-                        <button
-                          key={spd}
-                          type="button"
-                          onClick={() => handleSetSpeed(spd)}
-                          className={`min-h-[32px] px-2.5 py-1 rounded-lg text-sm font-mono font-bold transition cursor-pointer ${
-                            audioSpeed === spd
-                              ? 'bg-marine-700 text-white shadow-2xs'
-                              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
-                          }`}
-                          title={`Tốc độ đọc ${spd}x`}
-                        >
-                          {spd}x {spd === 0.8 ? '(Chậm)' : ''}
-                        </button>
-                      ))}
-                    </div>
-                  </div>
-
-                  <audio
-                    ref={audioRef}
-                    controls
-                    src={activeLesson.audio_url}
-                    className="w-full h-11 rounded-xl focus:outline-none"
-                  >
-                    Trình duyệt của bác không hỗ trợ nghe âm thanh.
-                  </audio>
-                </div>
-              )}
-            </div>
-
-            {/* Nội dung bài học (Định dạng từng bước, cỡ chữ to rõ cho người cao tuổi) */}
-            <div className="space-y-4 text-gray-900 leading-relaxed font-normal">
-              {activeLesson.body.split('\n\n').map((paragraph, idx) => (
-                <div
-                  key={idx}
-                  className="whitespace-pre-line bg-gray-50/80 p-4 sm:p-5 rounded-2xl border border-gray-100 text-base sm:text-lg"
-                >
-                  {paragraph}
-                </div>
-              ))}
-            </div>
-
-            {/* Hai mức trình bày với các bước có ảnh (nếu bài đã được biên tập theo cấu trúc mới) */}
-            {activeLesson.variants && <LessonSteps variants={activeLesson.variants} />}
+            {/* Toàn bộ nội dung bài trên một trang: âm thanh (nếu có), mục tiêu, các bước có hình, phần tự làm thử */}
+            <LessonContent key={activeLesson.lesson} lesson={activeLesson} />
 
             <div className="flex flex-wrap gap-3">
               <ShareLesson lessonNo={activeLesson.lesson} title={activeLesson.title} />
@@ -727,19 +593,6 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 </button>
               )}
             </div>
-
-            {/* Bước thực hành tiếp theo */}
-            {activeLesson.next_step && (
-              <div className="bg-amber-50/80 border border-amber-200 p-4 sm:p-5 rounded-2xl space-y-1">
-                <h5 className="font-bold text-amber-950 text-sm sm:text-base flex items-center gap-1.5">
-                  <Clock className="w-5 h-5 text-amber-700 shrink-0" />
-                  Thực hành ngay sau bài học:
-                </h5>
-                <p className="text-sm sm:text-base text-amber-900 leading-relaxed pl-6">
-                  {activeLesson.next_step}
-                </p>
-              </div>
-            )}
 
             {/* KHUNG VIDEO BÀI HỌC (ĐẶT Ở CUỐI NỘI DUNG BÀI HỌC, TRƯỚC PHẦN TRẮC NGHIỆM) */}
             {activeLesson.video_url && activeLesson.video_url.trim() !== '' ? (
@@ -831,7 +684,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   </div>
                 </div>
                 <p className="mt-3 text-sm text-gray-500 leading-relaxed pl-0 sm:pl-[62px]">
-                  Ban biên tập Tình nguyện viên Sơn Trà đang chuẩn bị video thao tác thực hành mẫu cho bài học này. Bác vui lòng đọc kỹ hướng dẫn từng bước phía trên hoặc bấm nút nghe đọc bài học.
+                  Ban biên tập Tình nguyện viên Sơn Trà đang chuẩn bị video thao tác thực hành mẫu cho bài học này. Bác vui lòng đọc kỹ hướng dẫn từng bước phía trên.
                 </p>
               </div>
             )}
@@ -849,8 +702,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               >
                 <CheckCircle2 className="w-5 h-5" />
                 {activeProgress?.done === 1
-                  ? 'Bác đã bấm hoàn thành bài học này'
-                  : 'Bác đã hiểu và hoàn thành bài'}
+                  ? 'Bác đã hoàn thành bài học này'
+                  : 'Đã hiểu, hoàn thành bài học'}
               </button>
 
               <span className="text-sm text-gray-500 font-medium">
