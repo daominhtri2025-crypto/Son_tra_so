@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SonTra\Services;
 
+use SonTra\Domain\ReviewOrgs;
 use SonTra\Domain\UserView;
 use SonTra\Repositories\SessionRepository;
 use SonTra\Repositories\UserRepository;
@@ -63,7 +64,7 @@ final class AccountService
     /** @return array{users: list<array<string, mixed>>, learners: list<array<string, mixed>>} */
     public function listForAdmin(): array
     {
-        $rows = $this->users->listByRoles(['admin', 'volunteer', 'learner']);
+        $rows = $this->users->listByRoles(['admin', 'volunteer', 'reviewer', 'learner']);
         $users = [];
         $learners = [];
         foreach ($rows as $row) {
@@ -81,6 +82,40 @@ final class AccountService
             }
         }
         return ['users' => $users, 'learners' => $learners];
+    }
+
+    /**
+     * Tài khoản người thẩm định của một cơ quan (Công an phường, ngân hàng…): tự đăng nhập để duyệt bài.
+     *
+     * @param array<string, mixed> $input {email, fullName, initialPassword, org, organization?}
+     */
+    public function createReviewer(array $admin, array $input): array
+    {
+        $this->assertAdmin($admin);
+        $org = ReviewOrgs::assertValid($input['org'] ?? null);
+        $email = Validator::email($input['email'] ?? null);
+        $fullName = Validator::text($input['fullName'] ?? null, 'Họ và tên', 2, 200);
+        $password = $this->policy->assertAcceptable($input['initialPassword'] ?? null);
+        if ($this->users->findByEmail($email) !== null) {
+            throw new HttpException(409, 'Địa chỉ email này đã tồn tại trong danh sách tài khoản.');
+        }
+        $now = Clock::nowUtc();
+        $this->users->insert([
+            'id' => Ids::random('acc-rev-'),
+            'email' => $email,
+            'full_name' => $fullName,
+            'role' => 'reviewer',
+            'auth_provider' => 'local',
+            'password_hash' => password_hash($password, PASSWORD_DEFAULT),
+            'organization' => Validator::optionalText($input['organization'] ?? null, 200) ?? ReviewOrgs::LABELS[$org],
+            'reviewer_org' => $org,
+            'active' => 1,
+            'must_change' => 1,
+            'failed_attempts' => 0,
+            'created_at' => $now,
+            'updated_at' => $now,
+        ]);
+        return UserView::admin($this->users->findByEmail($email));
     }
 
     /** @param array<string, mixed> $input */

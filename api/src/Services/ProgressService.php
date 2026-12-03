@@ -18,6 +18,7 @@ final class ProgressService
     public function __construct(
         private readonly ProgressRepository $progress,
         private readonly LessonRepository $lessons,
+        private readonly LessonSnapshots $snapshots,
     ) {
     }
 
@@ -145,8 +146,9 @@ final class ProgressService
     /** @return array{correct: bool, correctChoice: int, explanation: string} */
     private function grade(int $lessonNo, mixed $choice): array
     {
-        $lesson = $this->lessons->find($lessonNo);
-        if ($lesson === null || $lesson['deleted_at'] !== null || (int) $lesson['hidden'] === 1) {
+        // Chấm theo đúng phiên bản người học đang thấy (bản đã đăng), không theo bản nháp đang sửa.
+        $lesson = $this->snapshots->publicLesson($lessonNo);
+        if ($lesson === null) {
             throw new HttpException(404, 'Bài học không tồn tại hoặc đang ẩn.');
         }
         $quiz = json_decode((string) $lesson['quiz_json'], true, 512, JSON_THROW_ON_ERROR);

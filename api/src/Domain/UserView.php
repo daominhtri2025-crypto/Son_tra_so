@@ -27,6 +27,7 @@ final class UserView
             'authProvider' => $row['auth_provider'],
             'phone' => $row['phone'] ?? null,
             'organization' => $row['organization'] ?? null,
+            'reviewerOrg' => $row['reviewer_org'] ?? null,
         ];
     }
 

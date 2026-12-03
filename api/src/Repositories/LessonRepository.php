@@ -12,12 +12,13 @@ final class LessonRepository
     private const COLUMNS = [
         'lesson_no', 'title', 'group_no', 'body', 'quiz_json', 'next_step',
         'video_url', 'video_type', 'video_filename', 'audio_url', 'audio_type', 'audio_filename',
-        'hidden', 'deleted_at', 'created_at', 'updated_at',
+        'hidden', 'status', 'deleted_at', 'created_at', 'updated_at',
     ];
 
     private const UPDATABLE = [
         'title', 'group_no', 'body', 'quiz_json', 'next_step', 'video_url', 'video_type',
         'video_filename', 'audio_url', 'audio_type', 'audio_filename', 'hidden', 'deleted_at', 'updated_at',
+        'status', 'review_version_id', 'last_reviewed_at', 'review_due_at',
     ];
 
     private function pdo(): PDO
@@ -84,8 +85,8 @@ final class LessonRepository
         $this->pdo()->prepare('UPDATE lessons SET ' . implode(', ', $sets) . ' WHERE lesson_no = ?')->execute($values);
     }
 
-    /** @param array<string, mixed> $snapshot */
-    public function insertVersion(array $snapshot): void
+    /** @param array<string, mixed> $snapshot @return int id phiên bản vừa lưu */
+    public function insertVersion(array $snapshot): int
     {
         $columns = array_keys($snapshot);
         $sql = sprintf(
@@ -94,6 +95,26 @@ final class LessonRepository
             implode(', ', array_fill(0, count($columns), '?'))
         );
         $this->pdo()->prepare($sql)->execute(array_values($snapshot));
+        return (int) $this->pdo()->lastInsertId();
+    }
+
+    /** @return array<string, mixed>|null */
+    public function findVersion(int $id): ?array
+    {
+        $stmt = $this->pdo()->prepare('SELECT * FROM lesson_versions WHERE id = ?');
+        $stmt->execute([$id]);
+        $row = $stmt->fetch();
+        return $row === false ? null : $row;
+    }
+
+    /** Bài đã đăng quá hạn rà soát (6 tháng) chuyển sang needs_update; trả về số bài. */
+    public function markReviewDue(string $nowUtc): int
+    {
+        $stmt = $this->pdo()->prepare(
+            "UPDATE lessons SET status = 'needs_update', updated_at = ? WHERE status = 'published' AND review_due_at IS NOT NULL AND review_due_at <= ?"
+        );
+        $stmt->execute([$nowUtc, $nowUtc]);
+        return $stmt->rowCount();
     }
 
     /** @return list<array<string, mixed>> */

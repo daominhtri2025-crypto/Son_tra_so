@@ -8,10 +8,12 @@ use SonTra\Controllers\AdminController;
 use SonTra\Controllers\AssessmentController;
 use SonTra\Controllers\AuthController;
 use SonTra\Controllers\CommunityController;
+use SonTra\Controllers\EditorialController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
 use SonTra\Controllers\PrivacyController;
+use SonTra\Controllers\SupportController;
 
 /** Bảng định tuyến API. Đường dẫn không kèm tiền tố /api. */
 final class Routes
@@ -26,6 +28,8 @@ final class Routes
         $hero = $c->get(HeroController::class);
         $community = $c->get(CommunityController::class);
         $privacy = $c->get(PrivacyController::class);
+        $editorial = $c->get(EditorialController::class);
+        $support = $c->get(SupportController::class);
 
         // Xác thực và hồ sơ
         $router->add('GET', '/me', [$auth, 'me']);
@@ -51,6 +55,18 @@ final class Routes
         $router->add('GET', '/hero-slides', [$hero, 'publicList']);
         $router->add('POST', '/lessons/{no}/check', [$learner, 'check']);
 
+        // Hỗ trợ: công khai (gọi hỗ trợ, nhờ gọi lại)
+        $router->add('GET', '/support/info', [$support, 'info']);
+        $router->add('POST', '/support/requests', [$support, 'createRequest']);
+
+        // Tác vụ nền gọi bằng token (khi hosting không có Cron)
+        $router->add('POST', '/jobs/run', [$support, 'runJobs']);
+
+        // Thẩm định chuyên môn: người thẩm định (tự duyệt) và Quản trị viên
+        $router->add('GET', '/reviews', [$editorial, 'requests']);
+        $router->add('GET', '/reviews/{id}', [$editorial, 'detail']);
+        $router->add('POST', '/reviews/{id}/decision', [$editorial, 'decide']);
+
         // Học viên: tiến độ
         $router->add('GET', '/progress', [$learner, 'mine']);
         $router->add('PUT', '/progress', [$learner, 'update']);
@@ -71,6 +87,16 @@ final class Routes
         $router->add('POST', '/volunteer/learners/{id}/cards', [$community, 'issueCard']);
         $router->add('DELETE', '/volunteer/learners/{id}/cards', [$community, 'revokeCards']);
 
+        // Hàng đợi nhờ gọi lại, ca trực, lớp học tại tổ dân phố (TNV theo tổ, Quản trị viên mọi tổ)
+        $router->add('GET', '/volunteer/support-requests', [$support, 'queue']);
+        $router->add('PUT', '/volunteer/support-requests/{id}', [$support, 'updateRequest']);
+        $router->add('GET', '/support/shifts', [$support, 'shifts']);
+        $router->add('GET', '/classes', [$support, 'classes']);
+        $router->add('POST', '/classes', [$support, 'createClass']);
+        $router->add('GET', '/classes/{id}/registrations', [$support, 'registrations']);
+        $router->add('POST', '/classes/{id}/registrations', [$support, 'addRegistration']);
+        $router->add('PUT', '/class-registrations/{id}', [$support, 'setAttended']);
+
         // Quản trị viên
         $router->add('GET', '/admin/users', [$admin, 'users']);
         $router->add('GET', '/admin/progress', [$admin, 'progress']);
@@ -85,6 +111,16 @@ final class Routes
         $router->add('POST', '/admin/lessons/{no}/toggle', [$content, 'toggleLesson']);
         $router->add('POST', '/admin/lessons/{no}/restore', [$content, 'restoreLesson']);
         $router->add('GET', '/admin/lesson-versions', [$content, 'lessonVersions']);
+        $router->add('PUT', '/admin/lessons/{no}/variants', [$editorial, 'saveVariants']);
+        $router->add('POST', '/admin/lessons/{no}/tested', [$editorial, 'markTested']);
+        $router->add('POST', '/admin/lessons/{no}/submit-review', [$editorial, 'submit']);
+        $router->add('POST', '/admin/lessons/{no}/publish', [$editorial, 'publish']);
+        $router->add('POST', '/admin/reviews/{id}/proxy', [$editorial, 'proxy']);
+        $router->add('POST', '/admin/reviewers', [$editorial, 'createReviewer']);
+        $router->add('PUT', '/admin/support/phone', [$support, 'setPhone']);
+        $router->add('POST', '/admin/support/shifts', [$support, 'createShift']);
+        $router->add('DELETE', '/admin/support/shifts/{id}', [$support, 'deleteShift']);
+        $router->add('POST', '/admin/jobs/run-if-due', [$support, 'runJobsIfDue']);
         $router->add('POST', '/admin/media', [$content, 'uploadMedia']);
         $router->add('GET', '/admin/hero-slides', [$hero, 'adminList']);
         $router->add('POST', '/admin/hero-slides', [$hero, 'create']);
