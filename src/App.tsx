@@ -548,7 +548,6 @@ export default function App() {
   return (
     <div className="min-h-screen bg-sand-50 flex flex-col font-sans text-base">
       <Header
-        currentRole={deniedAttempt ? (deniedAttempt.targetRole as Role) : currentRole}
         currentUser={currentUser}
         onSelectRole={handleSelectRole}
         onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -556,7 +555,8 @@ export default function App() {
         onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
         fontScale={fontScale}
         onFontScale={setFontScale}
-        hideSupportNumber={path === PATHS.easy || path.startsWith(PATHS.easy + '/')}
+        portalOpen={!deniedAttempt && currentRole === currentUser?.role && !easyPath && !([PATHS.emergency, PATHS.privacy, PATHS.callback, PATHS.cardLogin] as string[]).includes(path)}
+        hideSupportNumber={easyPath}
       />
 
       {notice && (

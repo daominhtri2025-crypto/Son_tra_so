@@ -11,7 +11,6 @@ import { UserContext } from '../types';
 import { FONT_SCALES, FONT_SCALE_LABEL, FontScale } from '../shared/a11y/fontScale';
 import { navigate, PATHS } from '../shared/navigation';
 import {
-  BookOpen,
   UserCheck,
   Shield,
   LogIn,
@@ -31,7 +30,6 @@ const SHORTCUT =
   'min-h-[44px] px-3 py-1 text-left rounded-lg bg-ocean-50 hover:bg-ocean-100 border border-ocean-200 text-ocean-900 font-bold text-sm flex items-center gap-2 focus:outline-none focus:ring-2 focus:ring-ocean-700';
 
 interface HeaderProps {
-  currentRole: Role;
   currentUser: UserContext | null;
   onSelectRole: (role: Role) => void;
   onOpenLogin: () => void;
@@ -39,43 +37,53 @@ interface HeaderProps {
   onOpenProfileSettings?: () => void;
   fontScale: FontScale;
   onFontScale: (scale: FontScale) => void;
+  /** Đang đứng ở trang làm việc của chính tài khoản. */
+  portalOpen: boolean;
   /** Chế độ Học từng bước đã có số ở khung cuối màn hình, không lặp lại trên đầu trang. */
   hideSupportNumber?: boolean;
 }
 
-const PORTAL_LABEL: Record<Role, string> = {
+const ROLE_NAME: Record<Role, string> = {
   learner: 'Học viên',
   volunteer: 'Tình nguyện viên',
-  admin: 'Quản trị viên (Admin)',
+  admin: 'Quản trị viên',
   reviewer: 'Người thẩm định',
 };
 
-/** Khi đã đăng nhập: chỉ một nút là cổng của chính tài khoản; nếu đang ở giao diện khác thì có nút quay về. */
-const OwnPortalButton: React.FC<{ role: Role; currentRole: Role; onSelectRole: (r: Role) => void }> = ({
-  role,
-  currentRole,
-  onSelectRole,
-}) => {
-  const isActive = currentRole === role;
-  const label = isActive ? PORTAL_LABEL[role] : `Về ${PORTAL_LABEL[role]}`;
-  const icon =
-    role === 'learner' ? <BookOpen className="w-4 h-4" /> : role === 'volunteer' ? <UserCheck className="w-4 h-4" /> : role === 'reviewer' ? <ShieldCheck className="w-4 h-4" /> : <Shield className="w-4 h-4" />;
+/** Trang làm việc riêng của từng vai trò; học viên về trang học bằng cách bấm tên Sơn Trà Số. */
+const PORTAL: Partial<Record<Role, { label: string; Icon: React.ElementType }>> = {
+  admin: { label: 'Trang Quản trị', Icon: Shield },
+  volunteer: { label: 'Trang Tình nguyện', Icon: UserCheck },
+  reviewer: { label: 'Trang Thẩm định', Icon: ShieldCheck },
+};
+
+const ACCOUNT_BUTTON =
+  'min-h-[44px] px-3 py-1 rounded-lg font-bold text-sm flex items-center gap-1.5 whitespace-nowrap transition focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400';
+
+/** Lối vào trang làm việc, nằm ngay trong cụm tài khoản. */
+const PortalLink: React.FC<{ role: Role; active: boolean; onOpen: (r: Role) => void }> = ({ role, active, onOpen }) => {
+  const portal = PORTAL[role];
+  if (!portal) return null;
+  const { label, Icon } = portal;
   return (
-    <button
-      type="button"
-      onClick={() => onSelectRole(role)}
-      className={`min-h-[44px] px-4 py-2 rounded-lg font-semibold text-sm flex items-center gap-2 whitespace-nowrap transition focus:outline-none focus:ring-2 focus:ring-amber-300 ${
-        isActive ? 'bg-ocean-800 text-white shadow' : 'bg-amber-400 hover:bg-amber-300 text-ocean-950'
-      }`}
-    >
-      {icon}
-      <span>{label}</span>
-    </button>
+    <nav aria-label="Phân hệ người dùng">
+      <button
+        type="button"
+        onClick={() => {
+          navigate(PATHS.home);
+          onOpen(role);
+        }}
+        aria-current={active ? 'page' : undefined}
+        className={`${ACCOUNT_BUTTON} border border-ocean-800 ${active ? 'bg-ocean-800 text-white' : 'bg-white hover:bg-ocean-100 text-ocean-900'}`}
+      >
+        <Icon className="w-4 h-4" aria-hidden="true" />
+        <span>{label}</span>
+      </button>
+    </nav>
   );
 };
 
 export const Header: React.FC<HeaderProps> = ({
-  currentRole,
   currentUser,
   onSelectRole,
   onOpenLogin,
@@ -83,6 +91,7 @@ export const Header: React.FC<HeaderProps> = ({
   onOpenProfileSettings,
   fontScale,
   onFontScale,
+  portalOpen,
   hideSupportNumber = false,
 }) => {
   const { phone: supportPhone } = useSupportInfo();
@@ -91,10 +100,10 @@ export const Header: React.FC<HeaderProps> = ({
       <header
         // Không cố định (fixed): khi phóng chữ 125–150% trên điện thoại, header cố định che gần nửa màn hình.
         // B4: nền đặc, chữ đậm màu trên nền sáng để luôn đạt tương phản ≥ 4,5:1.
-        className="relative z-40 text-gray-900 shadow-sm border-b-4 border-ocean-600 bg-white"
+        className="relative z-40 text-gray-900 bg-white border-b border-slate-100 shadow-[0_2px_14px_rgba(15,23,42,0.05)]"
       >
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3 sm:py-4">
-        <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-3">
+        <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3">
           {/* Logo & Title: bấm để về giao diện học viên (kể cả với quản trị viên, tình nguyện viên) */}
           <button
             type="button"
@@ -102,7 +111,7 @@ export const Header: React.FC<HeaderProps> = ({
               navigate(PATHS.home);
               onSelectRole('learner');
             }}
-            className="flex items-center gap-3 text-left rounded-xl focus:outline-none focus:ring-2 focus:ring-ocean-700"
+            className="flex items-center gap-3 text-left rounded-xl md:flex-1 md:basis-64 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-700"
             title="Về giao diện học viên"
             aria-label="Về giao diện học viên"
           >
@@ -125,7 +134,7 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* User Session & Accessibility Controls */}
-          <div className="flex items-center gap-2 self-start md:self-auto flex-wrap">
+          <div className="flex items-center gap-2 self-start md:self-auto md:ml-auto flex-wrap">
             {/* B3: cỡ chữ cho toàn trang (100% / 125% / 150%), nút đang chọn có aria-pressed */}
             <div role="group" aria-label="Cỡ chữ" className="inline-flex rounded-lg overflow-hidden border-2 border-ocean-700">
               {FONT_SCALES.map((scale, i) => (
@@ -155,16 +164,18 @@ export const Header: React.FC<HeaderProps> = ({
                       {currentUser.fullName}
                     </div>
                     <div className="text-sm text-gray-700">
-                      {currentUser.role === 'learner' ? 'Học viên' : PORTAL_LABEL[currentUser.role].replace(' (Admin)', '')}
+                      {ROLE_NAME[currentUser.role as Role]}
                     </div>
                   </div>
                 </div>
+
+                <PortalLink role={currentUser.role as Role} active={portalOpen} onOpen={onSelectRole} />
 
                 {(currentUser.role === 'admin' || currentUser.role === 'volunteer') && onOpenProfileSettings && (
                   <button
                     type="button"
                     onClick={onOpenProfileSettings}
-                    className="min-h-[36px] px-2.5 py-1 bg-white border border-ocean-700 hover:bg-ocean-100 text-ocean-900 rounded-lg font-bold text-sm flex items-center gap-1 transition ml-1"
+                    className={`${ACCOUNT_BUTTON} bg-white border border-ocean-700 hover:bg-ocean-100 text-ocean-900`}
                     title="Cài đặt tài khoản & Đổi mật khẩu cá nhân"
                   >
                     <User className="w-3.5 h-3.5" />
@@ -175,7 +186,7 @@ export const Header: React.FC<HeaderProps> = ({
                 <button
                   type="button"
                   onClick={onLogout}
-                  className="min-h-[36px] px-2.5 py-1 bg-rose-700 hover:bg-rose-800 text-white rounded-lg font-bold text-sm flex items-center gap-1 transition ml-1"
+                  className={`${ACCOUNT_BUTTON} bg-rose-700 hover:bg-rose-800 text-white`}
                   title="Đăng xuất và hủy phiên làm việc"
                 >
                   <LogOut className="w-3.5 h-3.5" />
@@ -224,16 +235,6 @@ export const Header: React.FC<HeaderProps> = ({
             </div>
           )}
         </nav>
-
-        {/* Thanh vai trò chỉ hiện khi đã đăng nhập: cổng của tài khoản. Khách chọn vai trò ở thẻ đăng nhập trên trang. */}
-        {currentUser && (
-          <nav
-            className="mt-3 pt-3 border-t border-ocean-100 flex flex-wrap items-center gap-1.5"
-            aria-label="Phân hệ người dùng"
-          >
-            <OwnPortalButton role={currentUser.role as Role} currentRole={currentRole} onSelectRole={onSelectRole} />
-          </nav>
-        )}
       </div>
     </header>
     </>
