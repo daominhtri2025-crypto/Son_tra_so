@@ -46,7 +46,7 @@ const CardIssuer = lazy(() => import('./features/volunteer/CardIssuer').then((m)
 const SupportQueue = lazy(() => import('./features/support/SupportQueue').then((m) => ({ default: m.SupportQueue })));
 const ClassesPanel = lazy(() => import('./features/classes/ClassesPanel').then((m) => ({ default: m.ClassesPanel })));
 const ObservationForm = lazy(() => import('./features/pilot/ObservationForm').then((m) => ({ default: m.ObservationForm })));
-const PhotoTasks = lazy(() => import('./features/editorial/PhotoTasks').then((m) => ({ default: m.PhotoTasks })));
+const MediaHub = lazy(() => import('./features/editorial/MediaHub').then((m) => ({ default: m.MediaHub })));
 const BatchCards = lazy(() => import('./features/pilot/BatchCards').then((m) => ({ default: m.BatchCards })));
 const ReviewerPortal = lazy(() => import('./features/editorial/ReviewerPortal').then((m) => ({ default: m.ReviewerPortal })));
 
@@ -82,22 +82,21 @@ function upsertBy<T, K extends keyof T>(list: T[], item: T, key: K): T[] {
     : [item, ...list];
 }
 
-/** Tệp do giao diện đọc thành data URL được tải lên máy chủ trước khi lưu bài học. */
+/** Video do giao diện đọc thành data URL được gửi lên máy chủ trước khi lưu bài học (âm thanh đã tải lên từ trước). */
 async function resolveMedia(
-  kind: 'video' | 'audio',
+  kind: 'video',
   url: string | undefined,
   filename: string | undefined
 ): Promise<{ url?: string; filename?: string }> {
   if (!url || !url.startsWith('data:')) return { url, filename };
   const blob = await (await fetch(url)).blob();
-  const up = await apiClient.uploadMedia(kind, blob, filename || (kind === 'video' ? 'video.mp4' : 'audio.mp3'));
+  const up = await apiClient.uploadMedia(kind, blob, filename || 'video.mp4');
   if (up.status !== 201) throw new Error(up.body.error || 'Tải tệp lên thất bại.');
   return { url: up.body.url, filename: up.body.filename };
 }
 
 async function lessonPayload(lesson: Partial<Lesson>): Promise<Record<string, unknown>> {
   const video = await resolveMedia('video', lesson.video_url, lesson.video_filename);
-  const audio = await resolveMedia('audio', lesson.audio_url, lesson.audio_filename);
   return {
     title: lesson.title,
     group_no: lesson.group_no,
@@ -107,8 +106,8 @@ async function lessonPayload(lesson: Partial<Lesson>): Promise<Record<string, un
     next_step: lesson.next_step ?? null,
     video_url: video.url ?? null,
     video_filename: video.filename ?? null,
-    audio_url: audio.url ?? null,
-    audio_filename: audio.filename ?? null,
+    audio_url: lesson.audio_url ?? null,
+    audio_filename: lesson.audio_filename ?? null,
     hidden: lesson.hidden ?? 0,
   };
 }
@@ -656,7 +655,7 @@ export default function App() {
                     ['observe', 'Phiếu trước – sau'],
                     ['cards', 'Cấp thẻ học viên'],
                     ['batch', 'In thẻ hàng loạt'],
-                    ['photos', 'Ảnh cần chụp'],
+                    ['photos', 'Ảnh và ghi âm'],
                     ['assessments', 'Phiếu 5 nhiệm vụ (cũ)'],
                     ['support', 'Nhờ gọi lại'],
                     ['classes', 'Lớp học & in phiếu'],
@@ -678,7 +677,7 @@ export default function App() {
                 ) : volunteerTab === 'batch' ? (
                   <BatchCards />
                 ) : volunteerTab === 'photos' ? (
-                  <PhotoTasks />
+                  <MediaHub />
                 ) : volunteerTab === 'support' ? (
                   <SupportQueue />
                 ) : volunteerTab === 'classes' ? (

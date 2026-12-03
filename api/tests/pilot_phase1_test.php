@@ -336,3 +336,68 @@ check($before === 'in_review' && $after === 'draft' && $superseded >= 1 && $r->s
 $view = call($router, 'GET', '/admin/lessons', [], $adminCookie, [], '10.9.2.1')->body['lessons'];
 $l9 = array_values(array_filter($view, static fn(array $l): bool => $l['lesson'] === 9))[0];
 check(($l9['variants']['easy']['steps'][1]['photo_brief'] ?? '') !== '' && $l9['variants']['easy']['steps'][0]['image_url'] === $img2, 'Quản trị thấy cả mô tả cần chụp lẫn ảnh đã gắn');
+
+echo "[Tích hợp] Âm thanh ghi âm/tải lên cho từng bài, từng bước (bản vá lần 2)\n";
+$aud1 = \SonTra\Services\MediaService::publicPrefix() . '/audio-aaaaaaaaaaaaaaaaaaaa.m4a';
+$aud2 = \SonTra\Services\MediaService::publicPrefix() . '/audio-bbbbbbbbbbbbbbbbbbbb.wav';
+foreach (['M4A ', 'mp41', 'mp42', 'isom', 'iso2', 'iso5', 'iso6'] as $brand) {
+    $ok = \SonTra\Services\MediaService::detectExtension('audio', "\0\0\0\x1cftyp" . $brand . "\0\0\0\0") === 'm4a';
+    check($ok, "Âm thanh MP4/M4A nhãn '{$brand}' (kể cả bản ghi từ trình duyệt) được nhận");
+}
+check(\SonTra\Services\MediaService::detectExtension('audio', "\x1aE\xdf\xa3" . str_repeat("\0", 12)) === null, 'WebM bị từ chối (trình duyệt đổi sang WAV trước khi tải)');
+
+$uploadAs = static function (?string $cookie, string $kind, string $ip) use ($router): int {
+    $_POST = ['kind' => $kind];
+    $status = call($router, 'POST', '/admin/media', [], $cookie, [], $ip)->status;
+    $_POST = [];
+    return $status;
+};
+check($uploadAs($volCookie, 'audio', '10.9.3.1') === 400, 'Tình nguyện viên được phép tải âm thanh (qua kiểm tra quyền, chỉ thiếu tệp)');
+check($uploadAs($volCookie, 'evidence', '10.9.3.2') === 403, 'Tình nguyện viên không tải được tệp minh chứng');
+check($uploadAs($volCookie, 'video', '10.9.3.3') === 403, 'Tình nguyện viên không tải được video');
+check($uploadAs($guestCookie, 'audio', '10.9.3.4') === 403, 'Học viên không tải được âm thanh');
+
+$r = call($router, 'GET', '/media-slots', [], $guestCookie, [], '10.9.4.1');
+check($r->status === 403, 'Học viên không xem được danh sách chỗ gắn tệp');
+$r = call($router, 'GET', '/media-slots', [], $volCookie, [], '10.9.4.2');
+$slot9 = array_values(array_filter($r->body['lessons'] ?? [], static fn(array $l): bool => $l['lesson'] === 9))[0] ?? null;
+check($r->status === 200 && $slot9 !== null && count($slot9['steps']) >= 8 && $slot9['audioUrl'] === null && !isset($slot9['quiz']), 'Tình nguyện viên thấy mọi bài và từng bước, không kèm đáp án');
+
+$r = call($router, 'PUT', '/media-slots/9/easy/1/audio', ['audioUrl' => 'https://ngoai.example/a.mp3'], $volCookie, [], '10.9.4.3');
+check($r->status === 400, 'Âm thanh của bước phải là tệp đã tải lên hệ thống');
+$r = call($router, 'PUT', '/media-slots/9/easy/1/audio', ['audioUrl' => $img1], $volCookie, [], '10.9.4.4');
+check($r->status === 400, 'Không gắn được tệp ảnh vào chỗ âm thanh');
+$r = call($router, 'PUT', '/media-slots/9/easy/99/audio', ['audioUrl' => $aud1], $volCookie, [], '10.9.4.5');
+check($r->status === 404, 'Bước không tồn tại → 404 (âm thanh)');
+$r = call($router, 'PUT', '/media-slots/9/easy/1/audio', ['audioUrl' => $aud1], $guestCookie, [], '10.9.4.6');
+check($r->status === 403, 'Học viên không gắn được âm thanh');
+$r = call($router, 'PUT', '/media-slots/9/easy/1/audio', ['audioUrl' => $aud1], $volCookie, [], '10.9.4.7');
+check($r->status === 200 && $pdo->query("SELECT audio_url FROM lesson_steps WHERE lesson_no = 9 AND level = 'easy' AND step_no = 1")->fetchColumn() === $aud1, 'Tình nguyện viên gắn âm thanh vào bước còn trống');
+$r = call($router, 'PUT', '/media-slots/9/easy/1/audio', ['audioUrl' => $aud2], $volCookie, [], '10.9.4.8');
+check($r->status === 403, 'Tình nguyện viên không ghi đè âm thanh đã có');
+$r = call($router, 'PUT', '/media-slots/9/easy/1/audio', ['audioUrl' => $aud2], $adminCookie, [], '10.9.4.9');
+check($r->status === 200, 'Quản trị viên thay được âm thanh của bước');
+
+$lesson9 = static fn(): array => array_values(array_filter(call($router, 'GET', '/admin/lessons', [], $adminCookie, [], '10.9.5.1')->body['lessons'], static fn(array $l): bool => $l['lesson'] === 9))[0];
+$v9 = $lesson9()['variants'];
+$r = call($router, 'PUT', '/admin/lessons/9/variants', $v9, $adminCookie, [], '10.9.5.2');
+check($r->status === 200 && $lesson9()['variants']['easy']['steps'][0]['audio_url'] === $aud2, 'Lưu lại các bước trong Biên tập giữ nguyên âm thanh đã gắn');
+$v9['easy']['steps'][0]['audio_url'] = 'https://ngoai.example/a.mp3';
+$r = call($router, 'PUT', '/admin/lessons/9/variants', $v9, $adminCookie, [], '10.9.5.3');
+check($r->status === 400, 'Biên tập cũng không nhận âm thanh ngoài hệ thống cho bước');
+
+$public = static fn(string $ip): array => call($router, 'GET', '/lessons', [], null, [], $ip)->body['lessons'];
+$live = array_values(array_filter($public('10.9.6.1'), static fn(array $l): bool => ($l['audio_url'] ?? null) === null))[0];
+$r = call($router, 'PUT', "/media-slots/{$live['lesson']}/audio", ['audioUrl' => $aud1, 'filename' => 'doc-bai.m4a'], $volCookie, [], '10.9.6.2');
+$row = $pdo->query("SELECT status, audio_url, audio_type, audio_filename FROM lessons WHERE lesson_no = {$live['lesson']}")->fetch();
+check($r->status === 200 && $row['status'] === 'draft' && $row['audio_url'] === $aud1 && $row['audio_type'] === 'file' && $row['audio_filename'] === 'doc-bai.m4a', 'Gắn âm thanh cả bài vào bài đang đăng: bản soạn về nháp');
+$after = array_values(array_filter($public('10.9.6.3'), static fn(array $l): bool => $l['lesson'] === $live['lesson']))[0] ?? null;
+check($after !== null && ($after['audio_url'] ?? null) === null, 'Người học vẫn thấy bản đã đăng, chưa nghe tệp chưa duyệt');
+$r = call($router, 'PUT', "/media-slots/{$live['lesson']}/audio", ['audioUrl' => $aud2], $volCookie, [], '10.9.6.4');
+check($r->status === 403, 'Tình nguyện viên không thay âm thanh cả bài đã có');
+$audit = (int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action IN ('lesson.audio', 'lesson.step_audio')")->fetchColumn();
+check($audit === 3, 'Mỗi lần gắn âm thanh đều ghi audit_log');
+$pdo->exec("UPDATE accounts SET must_change = 1 WHERE id = " . $pdo->quote($volId));
+$r = call($router, 'PUT', '/media-slots/9/easy/2/audio', ['audioUrl' => $aud1], $volCookie, [], '10.9.7.1');
+check(in_array($r->status, [401, 403], true) && $uploadAs($volCookie, 'audio', '10.9.7.2') !== 400, 'Chưa đổi mật khẩu tạm thì không tải, không gắn được âm thanh');
+$pdo->exec("UPDATE accounts SET must_change = 0 WHERE id = " . $pdo->quote($volId));

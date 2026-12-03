@@ -4,7 +4,7 @@
  * Kiểu dữ liệu và nhãn tiếng Việt dùng chung cho màn hình biên tập (quản trị) và thẩm định (người thẩm định).
  */
 
-import { LessonStatus } from '../../types';
+import { LessonStatus, LessonVariant } from '../../types';
 
 export const ORG_LABEL: Record<string, string> = {
   ward: 'Ban chỉ đạo chuyển đổi số phường',
@@ -66,7 +66,8 @@ export interface ReviewSnapshot {
   body: string;
   quiz_json: string;
   next_step: string | null;
-  variants: Record<string, { goal?: string | null; safety_note?: string | null; steps: { text: string; image_url?: string | null; image_alt?: string | null; ios_note?: string | null }[] }>;
+  audio_url?: string | null;
+  variants: Record<string, Pick<LessonVariant, 'goal' | 'safety_note' | 'practice' | 'steps'>>;
 }
 
 export function formatDate(iso: string | null | undefined): string {

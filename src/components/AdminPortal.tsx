@@ -66,7 +66,6 @@ import {
   Video,
   Radio,
   FileVideo,
-  FileAudio,
   Headphones,
   Volume2,
   UploadCloud,
@@ -79,6 +78,7 @@ import {
   CheckCheck,
   Filter,
 } from 'lucide-react';
+import { LessonAudio, LessonAudioInput } from '../features/admin/LessonAudioInput';
 
 /** Số mục mỗi trang khi phân trang bài học và bản tin. */
 const PAGE_SIZE = 10;
@@ -165,9 +165,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [newLessonNextStep, setNewLessonNextStep] = useState<string>('');
   const [newLessonVideoMode, setNewLessonVideoMode] = useState<'url' | 'none'>('url');
   const [newLessonVideoUrl, setNewLessonVideoUrl] = useState<string>('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-  const [newLessonAudioMode, setNewLessonAudioMode] = useState<'none' | 'url' | 'file'>('none');
-  const [newLessonAudioUrl, setNewLessonAudioUrl] = useState<string>('');
-  const [newLessonAudioFile, setNewLessonAudioFile] = useState<{ filename: string; dataUrl: string } | null>(null);
+  const [newLessonAudio, setNewLessonAudio] = useState<LessonAudio>({});
   const [newLessonQuestion, setNewLessonQuestion] = useState<string>('');
   const [newLessonOptions, setNewLessonOptions] = useState<string>('Đáp án A, Đáp án B, Đáp án C, Đáp án D');
   const [newLessonCorrect, setNewLessonCorrect] = useState<number>(0);
@@ -410,38 +408,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     }
   };
 
-  // Xử lý upload tệp âm thanh thuyết minh (Audio Narration)
-  const handleAudioUpload = (e: React.ChangeEvent<HTMLInputElement>, isEdit: boolean = false) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-
-    if (!file.name.match(/\.(mp3|wav|m4a|ogg)$/i)) {
-      alert('Định dạng âm thanh không được hỗ trợ. Vui lòng chọn tệp .mp3 hoặc .wav.');
-      return;
-    }
-
-    if (file.size > 10 * 1024 * 1024) {
-      alert('Dung lượng tệp âm thanh vượt quá giới hạn 10 MB.');
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result as string;
-      if (isEdit && editingLesson) {
-        setEditingLesson({
-          ...editingLesson,
-          audio_url: result,
-          audio_type: 'file',
-          audio_filename: file.name,
-        });
-      } else {
-        setNewLessonAudioFile({ filename: file.name, dataUrl: result });
-      }
-    };
-    reader.readAsDataURL(file);
-  };
-
   // Lưu sửa bài học (ghi snapshot vào lesson_versions)
   const handleSaveLessonEdit = (e: React.FormEvent) => {
     e.preventDefault();
@@ -466,20 +432,6 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       video_type = 'url';
     }
 
-    // Xác định audio
-    let audio_url: string | undefined = undefined;
-    let audio_type: 'url' | 'file' | undefined = undefined;
-    let audio_filename: string | undefined = undefined;
-
-    if (newLessonAudioMode === 'file' && newLessonAudioFile) {
-      audio_url = newLessonAudioFile.dataUrl;
-      audio_type = 'file';
-      audio_filename = newLessonAudioFile.filename;
-    } else if (newLessonAudioMode === 'url' && newLessonAudioUrl.trim()) {
-      audio_url = newLessonAudioUrl.trim();
-      audio_type = 'url';
-    }
-
     const newL: Lesson = {
       lesson: nextLessonNo,
       title: newLessonTitle.trim(),
@@ -497,9 +449,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       video_url,
       video_type,
       video_filename,
-      audio_url,
-      audio_type,
-      audio_filename,
+      ...newLessonAudio,
       hidden: 0,
       deleted_at: null,
       created: new Date().toISOString(),
@@ -512,8 +462,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     setNewLessonBody('');
     setNewLessonNextStep('');
     setNewLessonVideoUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
-    setNewLessonAudioUrl('');
-    setNewLessonAudioFile(null);
+    setNewLessonAudio({});
     setNewLessonQuestion('');
   };
 
@@ -1545,70 +1494,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   )}
                 </div>
 
-                {/* Quản lý Âm thanh thuyết minh (Audio Narration) */}
-                <div className="bg-marine-50/70 p-4 rounded-2xl border border-marine-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm font-bold text-marine-950 flex items-center gap-1.5 uppercase tracking-wide">
-                      <Headphones className="w-4 h-4 text-marine-700" />
-                      Âm thanh Đọc bài học (Audio Narration cho người cao tuổi)
-                    </label>
-                    {editingLesson.audio_url && (
-                      <button
-                        type="button"
-                        onClick={() =>
-                          setEditingLesson({
-                            ...editingLesson,
-                            audio_url: undefined,
-                            audio_type: undefined,
-                            audio_filename: undefined,
-                          })
-                        }
-                        className="text-sm text-rose-700 hover:underline font-bold"
-                      >
-                        Gỡ bỏ âm thanh
-                      </button>
-                    )}
-                  </div>
-
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
-                      <span className="block text-sm font-semibold text-marine-900 mb-1">Tải tệp âm thanh (.mp3, .wav, .m4a, .ogg &le; 10 MB):</span>
-                      <input
-                        type="file"
-                        accept="audio/mp3,audio/mpeg,audio/wav"
-                        aria-label="Tệp âm thanh của bài"
-                        onChange={(e) => handleAudioUpload(e, true)}
-                        className="w-full text-sm p-2 border border-marine-300 rounded-xl bg-white"
-                      />
-                    </div>
-                    <div>
-                      <span className="block text-sm font-semibold text-marine-900 mb-1">Hoặc đường dẫn URL âm thanh trực tuyến:</span>
-                      <input
-                        type="url"
-                        placeholder="https://example.com/audio.mp3"
-                        value={editingLesson.audio_type !== 'file' ? (editingLesson.audio_url || '') : ''}
-                        onChange={(e) =>
-                          setEditingLesson({
-                            ...editingLesson,
-                            audio_url: e.target.value,
-                            audio_type: 'url',
-                            audio_filename: undefined,
-                          })
-                        }
-                        className="w-full text-sm p-2.5 border border-marine-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500"
-                      />
-                    </div>
-                  </div>
-
-                  {editingLesson.audio_url && (
-                    <div className="bg-white p-3 rounded-xl border border-marine-200 space-y-1">
-                      <span className="text-sm text-marine-800 font-bold block">
-                        Nghe thử tệp âm thanh hiện tại ({editingLesson.audio_filename || 'Bản thu âm'}):
-                      </span>
-                      <audio controls src={editingLesson.audio_url} className="w-full h-9" />
-                    </div>
-                  )}
-                </div>
+                <LessonAudioInput value={editingLesson} onChange={(audio) => setEditingLesson({ ...editingLesson, ...audio })} />
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-1">Thực hành ngay sau bài học (next_step)</label>
@@ -1749,76 +1635,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                 </div>
 
-                {/* Phần Quản lý Âm thanh đọc bài (Audio Narration) */}
-                <div className="bg-marine-50/70 p-4 rounded-2xl border border-marine-200 space-y-3">
-                  <label className="text-sm font-bold text-marine-950 flex items-center gap-1.5 uppercase tracking-wide">
-                    <Headphones className="w-4 h-4 text-marine-700" />
-                    Âm thanh Đọc bài học (Audio Narration cho người lớn tuổi)
-                  </label>
-
-                  <div className="flex items-center gap-4 text-sm font-semibold">
-                    <label className="flex items-center gap-1.5 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="newAudioMode"
-                        checked={newLessonAudioMode === 'none'}
-                        onChange={() => setNewLessonAudioMode('none')}
-                        className="text-marine-700"
-                      />
-                      <span>Chưa có âm thanh</span>
-                    </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="newAudioMode"
-                        checked={newLessonAudioMode === 'file'}
-                        onChange={() => setNewLessonAudioMode('file')}
-                        className="text-marine-700"
-                      />
-                      <span>Tải tệp âm thanh (.mp3, .wav)</span>
-                    </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer">
-                      <input
-                        type="radio"
-                        name="newAudioMode"
-                        checked={newLessonAudioMode === 'url'}
-                        onChange={() => setNewLessonAudioMode('url')}
-                        className="text-marine-700"
-                      />
-                      <span>URL âm thanh trực tuyến</span>
-                    </label>
-                  </div>
-
-                  {newLessonAudioMode === 'file' && (
-                    <div className="space-y-2">
-                      <input
-                        type="file"
-                        accept="audio/mp3,audio/mpeg,audio/wav"
-                        aria-label="Tệp âm thanh của bài mới"
-                        onChange={(e) => handleAudioUpload(e, false)}
-                        className="w-full text-sm p-2 border border-marine-300 rounded-xl bg-white"
-                      />
-                      {newLessonAudioFile && (
-                        <div className="bg-white p-2.5 rounded-xl border border-marine-200 space-y-1">
-                          <span className="text-sm text-marine-800 font-semibold block">
-                            Đã tải: {newLessonAudioFile.filename}
-                          </span>
-                          <audio controls src={newLessonAudioFile.dataUrl} className="w-full h-8" />
-                        </div>
-                      )}
-                    </div>
-                  )}
-
-                  {newLessonAudioMode === 'url' && (
-                    <input
-                      type="url"
-                      placeholder="https://example.com/audio.mp3"
-                      value={newLessonAudioUrl}
-                      onChange={(e) => setNewLessonAudioUrl(e.target.value)}
-                      className="w-full text-sm p-2.5 border border-marine-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500 font-mono"
-                    />
-                  )}
-                </div>
+                <LessonAudioInput value={newLessonAudio} onChange={setNewLessonAudio} />
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>

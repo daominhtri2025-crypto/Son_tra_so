@@ -12,6 +12,7 @@ use SonTra\Controllers\EditorialController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
+use SonTra\Controllers\LessonMediaController;
 use SonTra\Controllers\PilotController;
 use SonTra\Controllers\PrivacyController;
 use SonTra\Controllers\SupportController;
@@ -30,6 +31,7 @@ final class Routes
         $community = $c->get(CommunityController::class);
         $privacy = $c->get(PrivacyController::class);
         $editorial = $c->get(EditorialController::class);
+        $lessonMedia = $c->get(LessonMediaController::class);
         $support = $c->get(SupportController::class);
         $pilot = $c->get(PilotController::class);
 
@@ -59,8 +61,11 @@ final class Routes
 
         // Hỗ trợ: công khai (gọi hỗ trợ, nhờ gọi lại)
         $router->add('GET', '/competency', [$pilot, 'framework']);
-        $router->add('GET', '/photo-tasks', [$editorial, 'photoTasks']);
-        $router->add('PUT', '/photo-tasks/{no}/{level}/{step}', [$editorial, 'setStepImage']);
+        $router->add('GET', '/photo-tasks', [$lessonMedia, 'photoTasks']);
+        $router->add('PUT', '/photo-tasks/{no}/{level}/{step}', [$lessonMedia, 'setStepImage']);
+        $router->add('GET', '/media-slots', [$lessonMedia, 'slots']);
+        $router->add('PUT', '/media-slots/{no}/audio', [$lessonMedia, 'setLessonAudio']);
+        $router->add('PUT', '/media-slots/{no}/{level}/{step}/audio', [$lessonMedia, 'setStepAudio']);
         $router->add('GET', '/support/info', [$support, 'info']);
         $router->add('POST', '/support/requests', [$support, 'createRequest']);
 

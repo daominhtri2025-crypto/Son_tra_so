@@ -67,11 +67,16 @@ final class ContentController
     /** Tệp đa phương tiện gửi dạng multipart/form-data: fields "kind" (video|audio) và "file". */
     public function uploadMedia(Request $req, array $params): Response
     {
-        // Quản trị viên tải mọi loại; tình nguyện viên chỉ tải ảnh minh họa (chụp Android) cho bước học.
+        // Quản trị viên tải mọi loại; tình nguyện viên (đã đổi mật khẩu tạm) chỉ tải ảnh minh họa và âm thanh bài học.
         $account = $this->authenticator->required($req);
-        $isPhoto = $account['role'] === 'volunteer' && (int) $account['must_change'] === 0 && ($_POST['kind'] ?? '') === 'image';
-        if ($account['role'] !== 'admin' && !$isPhoto) {
-            throw new HttpException(403, 'Chỉ Quản trị viên được tải tệp đa phương tiện (tình nguyện viên chỉ tải được ảnh minh họa).');
+        $isContribution = $account['role'] === 'volunteer' && (int) $account['must_change'] === 0
+            && in_array($_POST['kind'] ?? '', ['image', 'audio'], true);
+        // Vượt post_max_size thì PHP bỏ trống cả $_POST lẫn $_FILES: báo đúng nguyên nhân.
+        if ($_POST === [] && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+            throw new HttpException(413, 'Tệp vượt giới hạn tải lên của máy chủ (post_max_size).');
+        }
+        if ($account['role'] !== 'admin' && !$isContribution) {
+            throw new HttpException(403, 'Chỉ Quản trị viên được tải tệp này (tình nguyện viên chỉ tải được ảnh minh họa và âm thanh bài học).');
         }
         $file = $_FILES['file'] ?? null;
         if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {

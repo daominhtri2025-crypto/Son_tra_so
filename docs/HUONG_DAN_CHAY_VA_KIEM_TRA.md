@@ -1,6 +1,6 @@
 # Hướng dẫn chạy và kiểm tra Sơn Trà Số trên máy Windows
 
-Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử) và **bản vá hoàn thiện Đợt 1** (nhánh `claude/va-loi-dot-1`: màu và phông chữ mới, số điện thoại để tự bấm, 8 miền M0–M7, tự cập nhật sau khi duyệt). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
+Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử) và **bản vá hoàn thiện Đợt 1** (nhánh `claude/va-loi-dot-1`: màu và phông chữ mới, số điện thoại để tự bấm, 8 miền M0–M7, tự cập nhật sau khi duyệt) và **bản vá lần 2** (nhánh `claude/va-loi-dot-2`: bỏ giọng đọc máy, ghi âm / tải tệp âm thanh, cả bài trên một trang, hình minh họa từng bước). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
 
 Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột phải vào thư mục → *Open in Terminal*, hoặc gõ `powershell` vào thanh địa chỉ của File Explorer). Các lệnh và kết quả mong đợi đã được chạy thử thật trên bản mã này (xem mục 9 để biết cái gì đã và chưa kiểm chứng).
 
@@ -9,7 +9,7 @@ Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột
 ```powershell
 cd "D:\CLAUDE COWORD\Son_tra_so"
 git fetch origin
-git checkout claude/va-loi-dot-1             # hoặc nhánh chính nếu đã merge, xem mục 1
+git checkout claude/va-loi-dot-2             # hoặc nhánh chính nếu đã merge, xem mục 1
 git pull
 npm install
 copy api\.env.example api\.env               # rồi sửa theo mục 2
@@ -58,8 +58,8 @@ git pull origin claude/son-tra-so-code-analysis-xzgo0g
 **Trường hợp B: chưa merge hết, muốn thử trước.** Nhánh `claude/huong-dan-chay-local` (PR #7) chứa **toàn bộ** thay đổi của PR #2 đến PR #6 cộng hướng dẫn này và công cụ dữ liệu thử:
 
 ```powershell
-git checkout claude/va-loi-dot-1
-git pull origin claude/va-loi-dot-1
+git checkout claude/va-loi-dot-2
+git pull origin claude/va-loi-dot-2
 ```
 
 (Chỉ muốn thử đúng PR #6, không có hướng dẫn và dữ liệu thử: `git checkout claude/giai-doan-1-hoan-thien`.)
@@ -71,7 +71,7 @@ git log --oneline -3
 dir api\database\migrations
 ```
 
-Phải thấy 5 tệp migration `0001_baseline.sql` … `0005_danh_sach_anh_can_chup.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
+Phải thấy 6 tệp migration `0001_baseline.sql` … `0006_ghi_am_tung_buoc.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
 
 > Lưu ý: nhánh chính từng bị ghi đè lịch sử một lần vào sáng 03/12/2026 (xóa thư mục `docs/`). Nếu `git pull` báo `diverged` hoặc xung đột, **đừng** dùng `git reset --hard` hay `git push --force`; gửi nguyên văn thông báo cho em xử lý.
 
@@ -143,12 +143,13 @@ Kết quả mong đợi (lần đầu):
 
 ```
 Đã có CSDL 'sontra_so' (utf8mb4). Tiếp theo: php api/bin/migrate.php
-Đã áp dụng 5 migration:
+Đã áp dụng 6 migration:
   - 0001_baseline
   - 0002_the_hoc_vien_va_quyen_rieng_tu
   - 0003_bien_tap_ho_tro_lop_hoc
   - 0004_khung_nang_luc_thi_diem
   - 0005_danh_sach_anh_can_chup
+  - 0006_ghi_am_tung_buoc
 Đã thêm 9 bài học mới (tổng 9 trong tệp seed).
 Đã thêm 24 bài nháp (chưa được cơ quan chuyên môn duyệt), bổ sung hướng dẫn chụp ảnh cho 0 bước, gán miền cho 9 bài cũ, gói An toàn số tối thiểu có 8 bài.
 ```
@@ -159,7 +160,7 @@ Sau bước này CSDL có (đã đếm trên CSDL thật):
 
 * **33 bài**: 9 bài cũ đã đăng + **24 bài Đợt 1 ở trạng thái NHÁP** (số 9 đến 32), trong đó có **3 bài y tế** (số 30, 31, 32, thẻ "y tế" → Trạm y tế phường duyệt) và 4 bài khóa nòng cốt cho tình nguyện viên (26–29). Người học **chưa thấy** 24 bài nháp cho tới khi qua thẩm định và đăng (xem 6.D).
 * **Khung 8 miền M0–M7**, 4 mức 0–3, gói bắt buộc **"An toàn số tối thiểu"** (8 bài M5).
-* Mỗi bài có **bản dễ** (`easy`) và **bản đầy đủ** (`full`), ghi chú iPhone; **67 bước bản dễ** có mô tả ảnh Android cần chụp (đếm lại bằng tab "Ảnh cần chụp", mục 6.C).
+* Mỗi bài có **bản dễ** (`easy`) và **bản đầy đủ** (`full`), ghi chú iPhone; **67 bước bản dễ** có mô tả ảnh Android cần chụp (đếm lại ở "Danh sách ảnh cần chụp", mục 6.C).
 * Quy tắc thẩm định: nhóm bài 1–3 → Ban chỉ đạo phường; nhóm 4 → Ngân hàng; nhóm 5 → Công an phường; bài thẻ "y tế" → Trạm y tế phường.
 
 ### 3.1. Tài khoản Quản trị đầu tiên
@@ -210,18 +211,19 @@ Dòng cuối phải là `Môi trường sẵn sàng.` (gồm: đủ migration, c
 
 ```powershell
 npm run build
-php -S 127.0.0.1:8080 -t dist scripts/php-dev-router.php
+php -d upload_max_filesize=12M -d post_max_size=13M -S 127.0.0.1:8080 -t dist scripts/php-dev-router.php
 ```
 
-* Lệnh đầu kiểm tra kiểu TypeScript rồi build ra thư mục `dist\`. Kết quả mong đợi: dòng cuối `✓ built in …ms`, tệp `index-….js` khoảng 369 kB (106 kB sau gzip).
+* Lệnh đầu kiểm tra kiểu TypeScript rồi build ra thư mục `dist\`. Kết quả mong đợi: dòng cuối `✓ built in …ms`, tệp `index-….js` khoảng 375 kB (108 kB sau gzip).
 * Lệnh thứ hai chạy máy chủ **trong cửa sổ đó**, để nguyên cửa sổ; **Ctrl + C** để dừng. Nó phục vụ cả giao diện (`dist\`) và API (`/api/...`) trên cùng cổng.
 * Mở trình duyệt: **http://localhost:8080**
+* Hai tùy chọn `-d …` nâng giới hạn tải tệp của PHP (mặc định chỉ 2 MB) để gắn được tệp âm thanh tới 10 MB. Bỏ chúng đi thì tệp lớn hơn 2 MB bị từ chối.
 
 Dùng cổng khác: đổi `8080` trong lệnh và trong `APP_URL`. (`APP_URL` chỉ cần cho `seed_demo.php` và địa chỉ in trên thẻ QR; kiểm tra "Origin" của API cũng chấp nhận địa chỉ đang truy cập.)
 
 **Không dùng `npm run dev`** để thử đầy đủ: máy chủ phát triển Vite (cổng 3000) trong kho **không có proxy tới API**, nên đăng nhập và mọi chức năng cần API sẽ lỗi. Luôn dùng `npm run build` + `php -S` như trên. Sau mỗi lần `git pull` hoặc sửa mã giao diện: chạy lại `npm run build` (không cần tắt máy chủ PHP) rồi tải lại trang bằng **Ctrl + F5**.
 
-**Mỗi lần mở lại máy:** bật MySQL trong XAMPP, mở PowerShell, `cd "D:\CLAUDE COWORD\Son_tra_so"`, chạy lệnh `php -S …`. (Trong Git Bash có sẵn `bash scripts/start-local.sh`: tự chạy `doctor.php` rồi mới khởi động.)
+**Mỗi lần mở lại máy:** bật MySQL trong XAMPP, mở PowerShell, `cd "D:\CLAUDE COWORD\Son_tra_so"`, chạy lệnh `php -d upload_max_filesize=12M -d post_max_size=13M -S …` như trên. (Trong Git Bash có sẵn `bash scripts/start-local.sh`: tự chạy `doctor.php` rồi mới khởi động.)
 
 Ảnh tải lên được lưu ở `D:\CLAUDE COWORD\Son_tra_so\uploads\media\` (Git bỏ qua thư mục này).
 
@@ -241,10 +243,10 @@ Remove-Item Env:DB_NAME
 (Biến môi trường `DB_NAME` được ưu tiên hơn giá trị trong `api\.env`, nên không cần sửa tệp.) Kết quả mong đợi, dòng cuối cùng:
 
 ```
-TẤT CẢ ĐẠT: 349 đạt, 0 lỗi.
+TẤT CẢ ĐẠT: 382 đạt, 0 lỗi.
 ```
 
-Con số "349" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
+Con số "382" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
 
 Kiểm tra kiểu và build giao diện:
 
@@ -269,7 +271,8 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 - [ ] **A2. "Tôi là ai".** Khung "Bác/anh/chị là ai?" → bấm **Tôi là người cao tuổi**: chữ tự to lên (115%), hiện "Gợi ý cho: người cao tuổi" cùng tối đa 3 bài gợi ý và nút **Học theo từng bước (Chế độ dễ dùng)**. Nút **Chọn lại** đổi nhóm. Sau khi tải lại trang (F5) lựa chọn vẫn còn.
 - [ ] **A3. Cỡ chữ to.** Bấm nút **A** thứ ba (132%): **toàn bộ** chữ trên trang to lên, không có chữ nhỏ li ti; trang **không cuộn ngang** ở 360 px. Bấm A đầu tiên về 100%. Lựa chọn được nhớ sau F5.
 - [ ] **A4. Học không đăng nhập.** Chọn một bài (chỉ thấy 9 bài cũ lúc đầu), đọc, trả lời câu trắc nghiệm: có chấm đúng/sai, dòng "Đang học không cần tài khoản…". **F5**: tiến độ còn nguyên. Khung "An toàn số tối thiểu" cho biết phần còn lại **đang chờ thẩm định** (chưa mở).
-- [ ] **A5. Chế độ dễ dùng.** Bấm **Học từng bước** (hoặc vào `http://localhost:8080/de`): bài xếp dạng thẻ theo **miền năng lực** (M0, M1…), mỗi thẻ có mô tả ngắn và nhãn **Chưa học / Đang học / Đã học** → chọn bài: "Bước 1/…", nút lớn **Nghe lại** và **Xong bước này**, cuối bài có câu hỏi, khung cố định cuối màn hình **Nhờ giúp: bấm (0236) 1022** kèm **Sao chép số** và **Nhờ gọi lại**. Giọng đọc dùng giọng tiếng Việt của **máy anh**; nếu Windows chưa có giọng Việt, trang hiện dòng "Máy này chưa có giọng đọc tiếng Việt" và nút Nghe lại không phát tiếng (xem mục 9).
+- [ ] **A5. Chế độ dễ dùng.** Bấm **Học từng bước** (hoặc vào `http://localhost:8080/de`): bài xếp dạng thẻ theo **miền năng lực** (M0, M1…), mỗi thẻ có mô tả ngắn và nhãn **Chưa học / Đang học / Đã học** → chọn bài (ví dụ `/de/bai/0`): **cả bài nằm trên một trang cuộn**: Mục tiêu, Lưu ý an toàn (nếu có), các thẻ **Bước 1, Bước 2…**, Bác tự làm thử, Câu hỏi thực hành, nút **Đã hiểu, hoàn thành bài học**; khung cố định cuối màn hình **Nhờ giúp: bấm (0236) 1022** kèm **Sao chép số** và **Nhờ gọi lại**. Bài chưa có tệp ghi âm thì **không có nút nghe nào** và không còn thông báo về giọng đọc của máy.
+- [ ] **A5b. Hình minh họa.** Mỗi bước có một sơ đồ vẽ theo chủ đề, chú thích "Hình minh họa: … Chưa phải ảnh chụp màn hình thật." → **Phóng to hình** mở khung lớn → **Đóng**. Bước đã có ảnh chụp thật thì hiện ảnh đó thay sơ đồ.
 - [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có thẻ số **113**, **(0236) 1022 / *1022** (tự bấm trên điện thoại), nút **Nhờ tình nguyện viên gọi lại** và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
 - [ ] **A7. Nhờ gọi lại.** Bấm **Nhờ gọi lại** (`/nho-goi-lai`) → điền họ tên, số điện thoại (ví dụ `0905 111 222`), nội dung, tick đồng ý → **Gửi yêu cầu** → "Đã nhận yêu cầu". (Xem yêu cầu này ở mục 6.C, bước C7.)
 - [ ] **A8. Quyền riêng tư.** `/quyen-rieng-tu`: chính sách bằng lời dễ hiểu; khách chỉ thấy nút Đăng nhập.
@@ -283,13 +286,14 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 
 ### C. Tình nguyện viên (đăng nhập `tnv.thu@sontra.local`)
 
-Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ hàng loạt**, **Ảnh cần chụp**, **Phiếu 5 nhiệm vụ (cũ)**, **Nhờ gọi lại**, **Lớp học & in phiếu**.
+Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ hàng loạt**, **Ảnh và ghi âm**, **Phiếu 5 nhiệm vụ (cũ)**, **Nhờ gọi lại**, **Lớp học & in phiếu**.
 
 - [ ] **C1. Cấp thẻ QR + PIN, chọn nhóm yếu thế.** Tab *Cấp thẻ học viên*: nhập họ tên, số điện thoại mới (ví dụ `0905 222 333`), chọn **Tổ thí điểm 1**, **Nhóm đối tượng** (ví dụ *Người cao tuổi*), **Khoảng năm sinh** (ví dụ `1950-1959`), tick **Thuộc nhóm ưu tiên**, tick đã đọc chính sách → **Tạo hồ sơ và cấp thẻ**. Hiện **PIN 6 số** và thẻ có mã QR → **In thẻ** (hộp thoại in; chọn *Save as PDF* nếu chưa có máy in). Đóng khung là **không xem lại được PIN**.
 - [ ] **C2. Tra cứu và cấp lại PIN.** Cùng tab: ô "Tra cứu học viên bằng số điện thoại" → **Cấp lại PIN**, **In thêm thẻ**, **Thu hồi thẻ cũ, in thẻ mới**, **Thu hồi mọi thẻ**.
 - [ ] **C3. Phiếu trước – sau.** Tab *Phiếu trước – sau* → chọn **Tổ thí điểm 1** → chọn một học viên (hiện "Trước: n · Sau: n") → chọn lần đo, chấm mức 0–3 cho từng miền (để **"Chưa đánh giá"** nếu không quan sát) và 4 câu tự tin 1–5 → **Lưu phiếu** → "Đã lưu phiếu…". Danh sách chỉ có tổ của tình nguyện viên (Tổ 1).
 - [ ] **C4. In thẻ QR hàng loạt.** Tab *In thẻ hàng loạt* → chọn tổ → chọn người (mặc định chọn cả tổ) → **Cấp thẻ cho n người** → **In bộ thẻ (A4)** (mở cửa sổ in; cho phép cửa sổ bật lên nếu trình duyệt chặn): mỗi thẻ có QR, tên, mã học viên, PIN. **Lưu ý:** việc này **cấp PIN mới** cho những người được chọn (PIN cũ vô hiệu).
-- [ ] **C5. Ảnh Android cần chụp.** Tab *Ảnh cần chụp*: "Đã có ảnh 0/67 bước (bản dễ)"; mỗi việc ghi rõ **Cần chụp: …**. Chọn một việc → **Chụp hoặc chọn ảnh** → chọn một ảnh JPG/PNG bất kỳ trên máy: hiện "Đã gắn ảnh vào bài …"; số đếm tăng; tệp `uploads\media\image-….webp` xuất hiện (đã **nén WebP rộng tối đa 720 px**). **In danh sách (A4)** in các bước còn thiếu. (Trên máy tính nút mở hộp chọn tệp; trên điện thoại mở camera sau.)
+- [ ] **C5. Ảnh Android cần chụp.** Tab *Ảnh và ghi âm* → **Danh sách ảnh cần chụp**: "Đã có ảnh 0/67 bước (bản dễ)"; mỗi việc ghi rõ **Cần chụp: …**. Chọn một việc → **Chụp hoặc chọn ảnh** → chọn một ảnh JPG/PNG bất kỳ trên máy: hiện "Đã gắn ảnh vào bài …"; số đếm tăng; tệp `uploads\media\image-….webp` xuất hiện (đã **nén WebP rộng tối đa 720 px**). **In danh sách (A4)** in các bước còn thiếu. (Trên máy tính nút mở hộp chọn tệp; trên điện thoại mở camera sau.)
+- [ ] **C5b. Ghi âm và tải tệp âm thanh.** Tab *Ảnh và ghi âm* → **Theo bài: ghi âm và ảnh** → **Chọn bài**. Ở "Âm thanh cả bài" hoặc "Âm thanh bước N": **Ghi âm** (trình duyệt hỏi quyền micro, chọn *Cho phép*) → **Dừng ghi** → nghe thử → **Dùng bản này**; hoặc **Chọn tệp** MP3, M4A, WAV, OGG (tối đa **10 MB**; ghi trực tiếp tối đa **5 phút**). Tình nguyện viên chỉ điền chỗ còn trống, Quản trị viên mới thay hoặc gỡ được. Gắn vào bài đã đăng thì bài quay về **Nháp**: người học chỉ nghe được sau khi **duyệt và đăng lại** (mục 6.D). Sau đó khách thấy nút **Nghe hướng dẫn giọng đọc** (cả bài) hoặc **Nghe bước N**, kèm **Tạm dừng / Nghe tiếp / Nghe lại** và **Đọc chậm**.
 - [ ] **C6. Lớp học và phiếu giấy.** Tab *Lớp học & in phiếu*: **Thêm buổi học** (tổ, tên, địa điểm, thời gian, bài học) → bấm **Lịch lớp Tổ thí điểm 1**, **Phiếu đăng ký trống**, **Phiếu đánh giá trống** (in A4). Ở buổi vừa tạo: **Đăng ký & điểm danh** → nhập một dòng từ phiếu giấy, tick **Có mặt**.
 - [ ] **C7. Hàng đợi nhờ gọi lại.** Tab *Nhờ gọi lại*: thấy yêu cầu A7 (người không rõ tổ cũng hiện) → bấm **Tôi nhận**, **Đã gọi**, **Đã giải quyết**.
 
@@ -302,6 +306,7 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 - [ ] **D4. Theo cơ quan.** Bài #24 (chuyển khoản, nhóm 4) khi gửi chỉ có yêu cầu cho **Ngân hàng** (đăng nhập `tham-dinh-bank@…` để thấy); bài #30 (y tế) chỉ có yêu cầu cho **Trạm y tế phường** (`tham-dinh-health@…`); bài #22 (VNeID, nhóm 2) cho Ban chỉ đạo phường. Chưa đủ duyệt thì **Đăng bài** bị từ chối.
 - [ ] **D5. Khóa phiên bản.** Sau khi đăng #9, sửa tiêu đề hoặc nội dung ở tab *Quản lý Bài học*: khách mở `/bai/9` **vẫn thấy bản cũ**; bài quay về *Nháp* và phải duyệt lại mới đổi.
 - [ ] **D6. Ảnh trong màn Biên tập.** Ảnh gắn ở C5 hiện trong khối soạn của bài; Quản trị thay được ảnh, tình nguyện viên chỉ điền chỗ trống.
+- [ ] **D7. Ghi âm và ảnh cho 9 bài cũ.** Cuối tab *Biên tập & Thẩm định* có khối **Ghi âm và ảnh theo bài** (giống C5b, Quản trị được thay và gỡ). 9 bài cũ (#0–#8) chưa chia bước trong CSDL: muốn gắn ảnh hay âm thanh **từng bước**, chọn bài ở khung soạn rồi bấm **Tạo các bước từ phần chữ của bài**, kiểm tra và lưu. Âm thanh cả bài thì gắn được ngay.
 
 ### E. Chỉ số Giai đoạn 1
 
@@ -317,7 +322,7 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 ### G. Tác vụ nền
 
 - [ ] **G1.** `php api\bin\jobs.php` in `expiredSessions`, `lessonsDueForReview`… và "Xong lúc …". Mở trang Quản trị cũng tự chạy tác vụ khi lần cuối đã quá 15 phút.
-- [ ] **G2. (tuỳ chọn)** Đặt `JOBS_TOKEN=` một chuỗi ngẫu nhiên từ 32 ký tự trong `api\.env`, khởi động lại `php -S`, rồi:
+- [ ] **G2. (tuỳ chọn)** Đặt `JOBS_TOKEN=` một chuỗi ngẫu nhiên từ 32 ký tự trong `api\.env`, khởi động lại máy chủ PHP, rồi:
   `Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/jobs/run -Headers @{ "X-Jobs-Token" = "<chuỗi đó>"; "Content-Type" = "application/json" } -Body "{}"`.
   Không đặt token thì đường dẫn này trả 404 (đúng thiết kế).
 
@@ -339,7 +344,9 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 | `Thiếu extension pdo_mysql` | `php.ini` chưa bật | Mục 0 |
 | `Mật khẩu … không kiểm tra được với dịch vụ rò rỉ` | máy không có internet | Vô hại; đặt `PWNED_CHECK_ENABLED=false` để yên lặng |
 | Trang trắng hoặc giao diện cũ sau `git pull` | chưa build lại, hoặc Service Worker giữ bản cũ | `npm run build`, rồi **Ctrl + F5**; nếu vẫn cũ: F12 → *Application* → *Service Workers* → *Unregister* → F5 |
-| Đăng nhập báo lỗi ngay, console có lỗi `/api/...` | đang dùng `npm run dev` (không có API) | Dùng `php -S` như mục 4 |
+| Đăng nhập báo lỗi ngay, console có lỗi `/api/...` | đang dùng `npm run dev` (không có API) | Dùng máy chủ PHP như mục 4 |
+| Tải tệp âm thanh báo vượt giới hạn máy chủ | máy chủ PHP chạy thiếu hai tùy chọn `-d` | Chạy đúng lệnh ở mục 4 |
+| Không ghi âm được | chưa cho phép micro, hoặc mở bằng địa chỉ không phải `localhost` / HTTPS | Cho phép micro cho trang; hoặc dùng **Chọn tệp** |
 | `Cổng 8080 đang bận` (`Failed to listen`) | cổng đã dùng | Đổi sang `8081` ở cả lệnh `php -S` và `APP_URL` |
 | Bài mới không hiện cho người học | bài còn **Nháp** (đúng thiết kế) | Gửi thẩm định → duyệt → **Đăng bài** (6.D) |
 | `403 Nguồn yêu cầu không được phép` | đang truy cập bằng địa chỉ khác (ví dụ IP) với `APP_URL` | Truy cập đúng `http://localhost:8080` hoặc sửa `APP_URL` |
@@ -353,19 +360,21 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 
 **Đã chạy thật trên bản mã này (Windows 10, PHP 8.5.8, MariaDB 10.11 của XAMPP chạy riêng cổng 3307, Edge tự động hóa):**
 
-* Toàn bộ lệnh ở mục 3 và 5 (CSDL trống → 5 migration → nạp 33 bài → quản trị → dữ liệu thử), kết quả khớp phần mô tả; `npm run build`, `npm run typecheck`, **349 kiểm thử API đạt, 0 lỗi**.
+* Toàn bộ lệnh ở mục 3 và 5 (CSDL trống → 5 migration của thời điểm đó → nạp 33 bài → quản trị → dữ liệu thử), kết quả khớp phần mô tả; `npm run build`, `npm run typecheck`, **349 kiểm thử API đạt, 0 lỗi**.
 * Trên Edge: đăng nhập quản trị, tình nguyện viên, người thẩm định bằng giao diện; bảng chỉ số ra đúng **93,3% / 86,7% / 46,7%** với dữ liệu thử; người thẩm định tự duyệt bài #9 → đăng → khách mở `/bai/9` thấy bài; Công an không thấy yêu cầu của Ban chỉ đạo; học viên đăng nhập bằng số điện thoại + PIN; tải ảnh PNG lên thành WebP 720 px và gắn vào bước; xác nhận thay có PDF; in lịch lớp, phiếu, bộ thẻ QR, báo cáo chỉ số (xuất PDF kiểm tra bố cục); trang `/khan-cap` mở được khi ngắt mạng; kiểm tra khả năng tiếp cận tự động (axe-core) **0 vi phạm** trên 8 trang ở 100% và 150%, không cuộn ngang ở 360 px.
 
 **Bản vá hoàn thiện Đợt 1** (CSDL mới, Chrome tự động hóa): **354 kiểm thử API đạt**; menu quản trị và tình nguyện viên thấy đủ tab ở 1024 px; nút **Đăng bài** tự bật sau khi người thẩm định duyệt ở cửa sổ khác; axe-core **0 vi phạm** qua 50 lượt quét (khách ở 100/115/132%, các tab quản trị, tình nguyện viên, người thẩm định).
+
+**Bản vá lần 2** (CSDL mới 6 migration, Chrome tự động hóa với micro giả lập): **382 kiểm thử API đạt**; `/de/bai/0` hiện cả bài, không gọi giọng đọc máy; ghi âm trên trình duyệt (M4A, và nhánh dự phòng WAV), tải tệp, duyệt, đăng rồi khách nghe được; tình nguyện viên không thay được âm thanh đã có; tệp giả dạng MP3 và tệp quá 10 MB bị chặn; axe-core **0 vi phạm**, không cuộn ngang ở 360 px qua 21 lượt quét.
 
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 
 1. **XAMPP trên máy anh:** em dùng chương trình MariaDB trong thư mục XAMPP nhưng chạy riêng, chưa qua *XAMPP Control Panel* của anh. Cổng 3306 và mật khẩu `root` trên máy anh có thể khác.
 2. **Firefox, Safari chưa thử** (đã thử Edge và Chrome). Cookie đăng nhập đặt cờ `Secure`: trên `http://localhost` các trình duyệt chính coi là an toàn nên thường vẫn hoạt động, nhưng em chưa thử ngoài Edge và Chrome. Nếu đăng nhập không giữ phiên, báo em.
-3. **Điện thoại thật chưa thử.** Quét mã QR bằng điện thoại **không vào được `localhost` của máy tính**; để thử bằng điện thoại cần chạy `php -S 0.0.0.0:8080 …`, mở bằng địa chỉ mạng LAN của máy, và cookie `Secure` trên `http` thường **không hoạt động** ngoài localhost. Muốn thử đúng nghĩa cần bản có HTTPS (hosting). Ở máy tính, dùng liên kết `…/dang-nhap#t=…` hoặc số điện thoại + PIN.
-4. **Giọng đọc tiếng Việt:** trên máy em Windows chưa có giọng Việt, nên chưa nghe được âm thanh; chỉ xác nhận trang hiện đúng thông báo thay thế. Máy anh cài giọng "Vietnamese" trong *Settings → Time & language → Speech* thì mới nghe.
+3. **Điện thoại thật chưa thử.** Quét mã QR bằng điện thoại **không vào được `localhost` của máy tính**; để thử bằng điện thoại cần chạy `php -d upload_max_filesize=12M -d post_max_size=13M -S 0.0.0.0:8080 …`, mở bằng địa chỉ mạng LAN của máy, và cookie `Secure` trên `http` thường **không hoạt động** ngoài localhost. Muốn thử đúng nghĩa cần bản có HTTPS (hosting). Ở máy tính, dùng liên kết `…/dang-nhap#t=…` hoặc số điện thoại + PIN.
+4. **Ghi âm bằng micro thật chưa thử:** em dùng micro giả lập của Chrome, nên chất lượng tiếng thật và việc ghi âm trên điện thoại, Safari anh cần thử lại. Ghi âm trên trình duyệt chỉ chạy ở `localhost` hoặc HTTPS.
 5. **Máy in thật chưa thử:** em chỉ xuất PDF khổ A4 để kiểm tra bố cục. Cỡ thẻ 90 mm × 50 mm, lề và nét cắt nên in thử một trang rồi đo.
 6. **Camera điện thoại cho "Chụp hoặc chọn ảnh":** trên máy tính nút mở hộp chọn tệp; việc mở camera sau trên điện thoại em chưa thử.
 7. **Đăng nhập Google, thư khôi phục mật khẩu (SMTP), đồng bộ tin** cần cấu hình bên ngoài, em không thử.
-8. **Hạn chế đã biết:** phiếu quan sát **chưa có hàng đợi khi mất mạng**; 24 bài Đợt 1 **chưa có ảnh Android** và **chưa được cơ quan nào duyệt**; chưa có bài y tế nào đã được Trạm y tế xác nhận.
+8. **Hạn chế đã biết:** phiếu quan sát **chưa có hàng đợi khi mất mạng**; 24 bài Đợt 1 **chưa có ảnh Android** (đang hiện sơ đồ minh họa) và **chưa được cơ quan nào duyệt**; chưa có bài y tế nào đã được Trạm y tế xác nhận.
 9. **Nội dung chuyên môn** (VNeID, tên mục trong Cài đặt, quy trình báo công an, kênh đặt lịch khám) chỉ là bản nháp để các cơ quan xác minh.

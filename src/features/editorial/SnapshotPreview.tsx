@@ -13,6 +13,7 @@ export const SnapshotPreview: React.FC<{ snapshot: ReviewSnapshot }> = ({ snapsh
   return (
     <article className="space-y-4 text-gray-900">
       <h3 className="text-xl font-black">{snapshot.title}</h3>
+      {snapshot.audio_url && <audio controls preload="none" src={snapshot.audio_url} aria-label="Âm thanh cả bài" className="w-full" />}
       <div className="whitespace-pre-line bg-gray-50 border border-gray-300 rounded-2xl p-4">{snapshot.body}</div>
       {Object.entries(snapshot.variants ?? {}).map(([level, v]) => (
         <section key={level} className="space-y-2">
@@ -24,6 +25,7 @@ export const SnapshotPreview: React.FC<{ snapshot: ReviewSnapshot }> = ({ snapsh
               <li key={i}>
                 {s.text}
                 {s.image_url && <img src={s.image_url} alt={s.image_alt ?? ''} className="mt-2 max-w-[240px] rounded-xl border" />}
+                {s.audio_url && <audio controls preload="none" src={s.audio_url} aria-label={`Âm thanh bước ${i + 1}`} className="mt-2 w-full max-w-sm" />}
                 {s.ios_note && <p className="text-sm text-sky-900">iPhone: {s.ios_note}</p>}
               </li>
             ))}

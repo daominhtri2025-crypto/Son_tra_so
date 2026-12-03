@@ -33,26 +33,6 @@ final class EditorialController
         return Response::json(200, ['lesson' => $this->editorial->updateMeta($this->authenticator->required($req), (int) $params['no'], $req->body)]);
     }
 
-    /** GET /photo-tasks?level=easy|full — các bước còn thiếu ảnh Android, kèm hướng dẫn chụp. */
-    public function photoTasks(Request $req, array $params): Response
-    {
-        return Response::json(200, $this->editorial->photoTasks($this->authenticator->required($req), $req->query['level'] ?? null));
-    }
-
-    /** PUT /photo-tasks/{no}/{level}/{step} {imageUrl, imageAlt} */
-    public function setStepImage(Request $req, array $params): Response
-    {
-        $result = $this->editorial->setStepImage(
-            $this->authenticator->required($req),
-            (int) $params['no'],
-            (string) $params['level'],
-            (int) $params['step'],
-            $req->body['imageUrl'] ?? null,
-            $req->body['imageAlt'] ?? null,
-        );
-        return Response::json(200, $result);
-    }
-
     /** POST /admin/lessons/{no}/tested */
     public function markTested(Request $req, array $params): Response
     {

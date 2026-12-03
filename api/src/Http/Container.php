@@ -9,6 +9,7 @@ use SonTra\Controllers\AssessmentController;
 use SonTra\Controllers\AuthController;
 use SonTra\Controllers\CommunityController;
 use SonTra\Controllers\EditorialController;
+use SonTra\Controllers\LessonMediaController;
 use SonTra\Controllers\SupportController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
@@ -42,6 +43,7 @@ use SonTra\Services\AuthService;
 use SonTra\Services\CardLoginService;
 use SonTra\Services\ClassService;
 use SonTra\Services\EditorialService;
+use SonTra\Services\LessonMediaService;
 use SonTra\Services\JobsService;
 use SonTra\Services\SupportService;
 use SonTra\Services\CommunityService;
@@ -156,6 +158,12 @@ final class Container
                 $this->get(LessonService::class),
                 $this->get(AuditRepository::class),
             ),
+            LessonMediaService::class => new LessonMediaService(
+                $this->get(LessonRepository::class),
+                $this->get(LessonContentRepository::class),
+                $this->get(LessonService::class),
+                $this->get(AuditRepository::class),
+            ),
             SupportService::class => new SupportService(
                 $this->get(SupportRepository::class),
                 $this->get(SettingsRepository::class),
@@ -201,6 +209,10 @@ final class Container
                 $this->get(Authenticator::class),
                 $this->get(EditorialService::class),
                 $this->get(AccountService::class),
+            ),
+            LessonMediaController::class => new LessonMediaController(
+                $this->get(Authenticator::class),
+                $this->get(LessonMediaService::class),
             ),
             SupportController::class => new SupportController(
                 $this->get(Authenticator::class),

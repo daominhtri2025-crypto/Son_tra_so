@@ -9,7 +9,7 @@ use SonTra\Support\HttpException;
 use SonTra\Support\Ids;
 
 /**
- * Lưu tệp âm thanh bài học trên ổ đĩa hosting (không lưu vào CSDL).
+ * Lưu tệp âm thanh, ảnh bài học và minh chứng trên ổ đĩa hosting (không lưu vào CSDL).
  * Video KHÔNG tải lên: dùng liên kết YouTube hoặc URL khác để tiết kiệm dung lượng hosting.
  * Quyết định dựa trên CHỮ KÝ tệp (magic bytes), không dựa trên đuôi hay Content-Type (đặc tả mục 8.3).
  * Giới hạn âm thanh: 10 MB (đặc tả mục 3.2).
@@ -63,6 +63,12 @@ final class MediaService
         ];
     }
 
+    /** Đường dẫn do chính máy chủ sinh ra khi tải lên, đúng loại tệp. */
+    public static function isStored(mixed $url, string $kind): bool
+    {
+        return is_string($url) && preg_match('#^' . preg_quote(self::publicPrefix(), '#') . '/' . $kind . '-[A-Za-z0-9._-]+$#', $url) === 1;
+    }
+
     /** Trả về đuôi tệp âm thanh nếu chữ ký khớp, ngược lại null. */
     public static function detectExtension(string $kind, string $head): ?string
     {
@@ -88,7 +94,7 @@ final class MediaService
         if (substr($head, 0, 4) === 'OggS') {
             return 'ogg';
         }
-        if (substr($head, 4, 4) === 'ftyp' && in_array(substr($head, 8, 4), ['M4A ', 'mp42', 'isom'], true)) {
+        if (substr($head, 4, 4) === 'ftyp' && in_array(substr($head, 8, 4), ['M4A ', 'mp41', 'mp42', 'isom', 'iso2', 'iso5', 'iso6'], true)) {
             return 'm4a';
         }
         return null;
