@@ -31,7 +31,7 @@ final class LessonContentRepository
                 'steps' => [],
             ];
         }
-        $stmt = $pdo->prepare('SELECT level, step_no, text, image_url, image_alt, ios_note FROM lesson_steps WHERE lesson_no = ? ORDER BY level, step_no');
+        $stmt = $pdo->prepare('SELECT level, step_no, text, image_url, image_alt, photo_brief, ios_note FROM lesson_steps WHERE lesson_no = ? ORDER BY level, step_no');
         $stmt->execute([$lessonNo]);
         foreach ($stmt->fetchAll() as $s) {
             $variants[$s['level']] ??= ['goal' => null, 'prepare' => null, 'safety_note' => null, 'practice' => null, 'steps' => []];
@@ -39,6 +39,7 @@ final class LessonContentRepository
                 'text' => $s['text'],
                 'image_url' => $s['image_url'],
                 'image_alt' => $s['image_alt'],
+                'photo_brief' => $s['photo_brief'],
                 'ios_note' => $s['ios_note'],
             ];
         }
@@ -55,14 +56,54 @@ final class LessonContentRepository
             'INSERT INTO lesson_variants (lesson_no, level, goal, prepare_text, safety_note, practice) VALUES (?, ?, ?, ?, ?, ?)'
         );
         $insertStep = $pdo->prepare(
-            'INSERT INTO lesson_steps (lesson_no, level, step_no, text, image_url, image_alt, ios_note) VALUES (?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO lesson_steps (lesson_no, level, step_no, text, image_url, image_alt, photo_brief, ios_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?)'
         );
         foreach ($variants as $level => $v) {
             $insertVariant->execute([$lessonNo, $level, $v['goal'], $v['prepare'], $v['safety_note'], $v['practice']]);
             foreach ($v['steps'] as $i => $step) {
-                $insertStep->execute([$lessonNo, $level, $i + 1, $step['text'], $step['image_url'], $step['image_alt'], $step['ios_note']]);
+                $insertStep->execute([$lessonNo, $level, $i + 1, $step['text'], $step['image_url'], $step['image_alt'], $step['photo_brief'] ?? null, $step['ios_note']]);
             }
         }
+    }
+
+    /**
+     * Các bước có hướng dẫn chụp ảnh. $level = null: cả hai mức. $onlyMissing: chỉ bước chưa có ảnh.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function photoSteps(?string $level, bool $onlyMissing): array
+    {
+        $where = ['s.photo_brief IS NOT NULL', 'l.deleted_at IS NULL'];
+        $values = [];
+        if ($level !== null) {
+            $where[] = 's.level = ?';
+            $values[] = $level;
+        }
+        if ($onlyMissing) {
+            $where[] = 's.image_url IS NULL';
+        }
+        $stmt = Database::connection()->prepare(
+            'SELECT s.lesson_no, s.level, s.step_no, s.text, s.image_url, s.photo_brief, l.title, l.status
+             FROM lesson_steps s JOIN lessons l ON l.lesson_no = s.lesson_no
+             WHERE ' . implode(' AND ', $where) . ' ORDER BY s.lesson_no, s.level, s.step_no'
+        );
+        $stmt->execute($values);
+        return $stmt->fetchAll();
+    }
+
+    /** @return array<string, mixed>|null */
+    public function findStep(int $lessonNo, string $level, int $stepNo): ?array
+    {
+        $stmt = Database::connection()->prepare('SELECT * FROM lesson_steps WHERE lesson_no = ? AND level = ? AND step_no = ?');
+        $stmt->execute([$lessonNo, $level, $stepNo]);
+        $row = $stmt->fetch();
+        return $row === false ? null : $row;
+    }
+
+    public function setStepImage(int $lessonNo, string $level, int $stepNo, string $imageUrl, string $imageAlt): void
+    {
+        Database::connection()->prepare('UPDATE lesson_steps SET image_url = ?, image_alt = ? WHERE lesson_no = ? AND level = ? AND step_no = ?')
+            ->execute([$imageUrl, $imageAlt, $lessonNo, $level, $stepNo]);
     }
 
     /** @return array{version_id:int, snapshot: array<string, mixed>, published_at:string}|null */

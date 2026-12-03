@@ -45,6 +45,7 @@ const CardIssuer = lazy(() => import('./features/volunteer/CardIssuer').then((m)
 const SupportQueue = lazy(() => import('./features/support/SupportQueue').then((m) => ({ default: m.SupportQueue })));
 const ClassesPanel = lazy(() => import('./features/classes/ClassesPanel').then((m) => ({ default: m.ClassesPanel })));
 const ObservationForm = lazy(() => import('./features/pilot/ObservationForm').then((m) => ({ default: m.ObservationForm })));
+const PhotoTasks = lazy(() => import('./features/editorial/PhotoTasks').then((m) => ({ default: m.PhotoTasks })));
 const BatchCards = lazy(() => import('./features/pilot/BatchCards').then((m) => ({ default: m.BatchCards })));
 const ReviewerPortal = lazy(() => import('./features/editorial/ReviewerPortal').then((m) => ({ default: m.ReviewerPortal })));
 
@@ -117,7 +118,7 @@ export default function App() {
   const [persona, setPersona] = useState<Persona | null>(loadPersona);
   // B1: tiến độ khi chưa đăng nhập, lưu trên trình duyệt
   const [guestProgress, setGuestProgress] = useState<GuestProgress[]>(loadGuestProgress);
-  const [volunteerTab, setVolunteerTab] = useState<'assessments' | 'observe' | 'cards' | 'batch' | 'support' | 'classes'>('observe');
+  const [volunteerTab, setVolunteerTab] = useState<'assessments' | 'observe' | 'cards' | 'batch' | 'photos' | 'support' | 'classes'>('observe');
   const [openHeroNews, setOpenHeroNews] = useState<NewsItem | null>(null);
   // Liên kết chia sẻ /bai/<số> (ví dụ từ nhóm Zalo) mở thẳng bài đó.
   const sharedLessonNo = lessonNoFromPath(path);
@@ -650,6 +651,7 @@ export default function App() {
                     ['observe', 'Phiếu trước – sau'],
                     ['cards', 'Cấp thẻ học viên'],
                     ['batch', 'In thẻ hàng loạt'],
+                    ['photos', 'Ảnh cần chụp'],
                     ['assessments', 'Phiếu 5 nhiệm vụ (cũ)'],
                     ['support', 'Nhờ gọi lại'],
                     ['classes', 'Lớp học & in phiếu'],
@@ -670,6 +672,8 @@ export default function App() {
                   <ObservationForm />
                 ) : volunteerTab === 'batch' ? (
                   <BatchCards />
+                ) : volunteerTab === 'photos' ? (
+                  <PhotoTasks />
                 ) : volunteerTab === 'support' ? (
                   <SupportQueue />
                 ) : volunteerTab === 'classes' ? (

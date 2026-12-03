@@ -31,25 +31,29 @@
        "text": "Mở ứng dụng có hình ống nghe (Điện thoại).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình chính Android, khoanh biểu tượng hình ống nghe (ứng dụng Điện thoại)."
       },
       {
        "text": "Chạm vào tên người thân trong danh bạ, rồi chạm hình ống nghe màu xanh để gọi.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Danh bạ với vài tên mẫu; ngón tay chỉ vào tên và biểu tượng ống nghe xanh (dùng danh bạ giả lập)."
       },
       {
        "text": "Khi có người gọi đến, vuốt hoặc chạm vào nút màu xanh để nghe, nút màu đỏ để từ chối.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình có cuộc gọi đến: hai nút xanh (nghe) và đỏ (từ chối) rõ nét."
       },
       {
        "text": "Muốn tắt máy sau khi nói xong, chạm nút màu đỏ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình đang gọi, khoanh nút đỏ kết thúc và nút loa ngoài."
       }
      ]
     },
@@ -63,31 +67,36 @@
        "text": "Mở ứng dụng Điện thoại (biểu tượng hình ống nghe).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở ứng dụng Điện thoại (biểu tượng hình ống nghe)."
       },
       {
        "text": "Chọn Danh bạ, chạm vào tên người thân, rồi chạm biểu tượng ống nghe để gọi.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chọn Danh bạ, chạm vào tên người thân, rồi chạm biểu tượng ống nghe để gọi."
       },
       {
        "text": "Hoặc chọn Bàn phím, bấm từng số, rồi chạm nút gọi màu xanh.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Hoặc chọn Bàn phím, bấm từng số, rồi chạm nút gọi màu xanh."
       },
       {
        "text": "Khi có cuộc gọi đến, chạm nút xanh để nghe, nút đỏ để từ chối. Một số máy phải vuốt nút sang bên.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: nghe bằng cách vuốt nút xanh sang phải, hoặc chạm 'Trả lời' khi máy đang mở."
+       "ios_note": "Trên iPhone: nghe bằng cách vuốt nút xanh sang phải, hoặc chạm 'Trả lời' khi máy đang mở.",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Khi có cuộc gọi đến, chạm nút xanh để nghe, nút đỏ để từ chối. Một số máy phải vuốt nút sang bên."
       },
       {
        "text": "Muốn nghe rõ hơn, chạm biểu tượng loa ngoài. Nói xong chạm nút đỏ để kết thúc.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Muốn nghe rõ hơn, chạm biểu tượng loa ngoài. Nói xong chạm nút đỏ để kết thúc."
       }
      ]
     }
@@ -124,25 +133,29 @@
        "text": "Mở ứng dụng Tin nhắn hoặc Zalo và chọn người cần nhắn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ứng dụng Tin nhắn (hoặc Zalo) đang mở một cuộc trò chuyện mẫu."
       },
       {
        "text": "Chạm vào ô soạn tin để hiện bàn phím.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ô soạn tin với bàn phím hiện lên."
       },
       {
        "text": "Chạm biểu tượng micro trên bàn phím, nói rõ từng câu ngắn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: biểu tượng micro nằm ở góc dưới bên phải bàn phím."
+       "ios_note": "Trên iPhone: biểu tượng micro nằm ở góc dưới bên phải bàn phím.",
+       "photo_brief": "Bàn phím Android, khoanh biểu tượng micro; có thể thêm ảnh khi đang nói."
       },
       {
        "text": "Đọc lại tin, sửa chữ sai nếu có, rồi mới chạm nút gửi.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Tin đã nhập bằng giọng nói, con trỏ ở chỗ cần sửa, nút gửi được khoanh."
       }
      ]
     },
@@ -156,31 +169,36 @@
        "text": "Mở ứng dụng Tin nhắn hoặc Zalo, chọn người cần nhắn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở ứng dụng Tin nhắn hoặc Zalo, chọn người cần nhắn."
       },
       {
        "text": "Chạm vào ô soạn tin để bàn phím hiện lên.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chạm vào ô soạn tin để bàn phím hiện lên."
       },
       {
        "text": "Chạm biểu tượng micro trên bàn phím, nói chậm, rõ từng câu ngắn. Nói 'chấm' hoặc 'phẩy' nếu cần dấu câu.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: biểu tượng micro nằm ở góc dưới bên phải bàn phím."
+       "ios_note": "Trên iPhone: biểu tượng micro nằm ở góc dưới bên phải bàn phím.",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chạm biểu tượng micro trên bàn phím, nói chậm, rõ từng câu ngắn. Nói 'chấm' hoặc 'phẩy' nếu cần dấu câu."
       },
       {
        "text": "Đọc lại tin nhắn. Chạm vào chỗ sai để sửa bằng bàn phím.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Đọc lại tin nhắn. Chạm vào chỗ sai để sửa bằng bàn phím."
       },
       {
        "text": "Kiểm tra đúng người nhận rồi mới chạm nút gửi.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Kiểm tra đúng người nhận rồi mới chạm nút gửi."
       }
      ]
     }
@@ -217,19 +235,22 @@
        "text": "Mở ứng dụng CH Play (hình tam giác nhiều màu).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: mở App Store (biểu tượng chữ A màu xanh)."
+       "ios_note": "Trên iPhone: mở App Store (biểu tượng chữ A màu xanh).",
+       "photo_brief": "Màn hình chính, khoanh biểu tượng CH Play."
       },
       {
        "text": "Chạm vào ô tìm kiếm và gõ tên ứng dụng cần tải.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "CH Play với ô tìm kiếm và tên ứng dụng mẫu (ví dụ Zalo) đã gõ."
       },
       {
        "text": "Xem kỹ tên nhà phát hành có đúng cơ quan hay công ty thật không, rồi mới chạm Cài đặt.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Trang ứng dụng: khoanh tên nhà phát hành, số lượt tải và nút Cài đặt."
       }
      ]
     },
@@ -243,31 +264,36 @@
        "text": "Mở CH Play (hình tam giác nhiều màu).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: mở App Store (biểu tượng chữ A màu xanh)."
+       "ios_note": "Trên iPhone: mở App Store (biểu tượng chữ A màu xanh).",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở CH Play (hình tam giác nhiều màu)."
       },
       {
        "text": "Chạm ô tìm kiếm, gõ đúng tên ứng dụng cần tải.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chạm ô tìm kiếm, gõ đúng tên ứng dụng cần tải."
       },
       {
        "text": "Xem kỹ tên nhà phát hành. Ứng dụng của cơ quan nhà nước hoặc ngân hàng phải ghi đúng tên đơn vị đó.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xem kỹ tên nhà phát hành. Ứng dụng của cơ quan nhà nước hoặc ngân hàng phải ghi đúng tên đơn vị đó."
       },
       {
        "text": "Xem số lượt tải và đánh giá. Ứng dụng giả thường có rất ít lượt tải hoặc tên viết sai chính tả.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xem số lượt tải và đánh giá. Ứng dụng giả thường có rất ít lượt tải hoặc tên viết sai chính tả."
       },
       {
        "text": "Chạm Cài đặt và chờ máy tải xong. Nếu máy hỏi quyền truy cập, chỉ cho quyền thật sự cần.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: chạm Nhận, rồi xác nhận bằng mật khẩu, Face ID hoặc Touch ID."
+       "ios_note": "Trên iPhone: chạm Nhận, rồi xác nhận bằng mật khẩu, Face ID hoặc Touch ID.",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chạm Cài đặt và chờ máy tải xong. Nếu máy hỏi quyền truy cập, chỉ cho quyền thật sự cần."
       }
      ]
     }
@@ -304,19 +330,22 @@
        "text": "Nhìn hình pin ở góc màn hình để biết còn bao nhiêu phần trăm.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Thanh trạng thái có biểu tượng pin; kéo bảng thông báo xuống để thấy phần trăm pin."
       },
       {
        "text": "Khi pin dưới 20%, cắm sạc bằng bộ sạc của máy.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Điện thoại đang sạc, hiện biểu tượng sạc trên màn hình khóa (có thể chụp bằng ảnh máy thật)."
       },
       {
        "text": "Rút sạc khi đầy và không để máy dưới gối khi sạc.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh minh họa: điện thoại sạc trên mặt bàn phẳng, thoáng, không để dưới gối."
       }
      ]
     },
@@ -330,31 +359,36 @@
        "text": "Nhìn biểu tượng pin ở góc trên màn hình. Vuốt từ trên xuống để xem phần trăm pin.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nhìn biểu tượng pin ở góc trên màn hình. Vuốt từ trên xuống để xem phần trăm pin."
       },
       {
        "text": "Khi pin còn dưới 20%, cắm sạc bằng củ sạc và dây đi kèm máy.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Khi pin còn dưới 20%, cắm sạc bằng củ sạc và dây đi kèm máy."
       },
       {
        "text": "Đặt máy ở nơi thoáng, không để dưới gối hoặc trên chăn khi đang sạc.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Đặt máy ở nơi thoáng, không để dưới gối hoặc trên chăn khi đang sạc."
       },
       {
        "text": "Pin đầy thì rút sạc. Nếu máy nóng bất thường hoặc có mùi lạ, rút sạc ngay và nhờ người có kinh nghiệm xem giúp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Pin đầy thì rút sạc. Nếu máy nóng bất thường hoặc có mùi lạ, rút sạc ngay và nhờ người có kinh nghiệm xem giúp."
       },
       {
        "text": "Bật chế độ Tiết kiệm pin khi đi xa mà chưa có chỗ sạc.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: Cài đặt → Pin → Chế độ nguồn điện thấp."
+       "ios_note": "Trên iPhone: Cài đặt → Pin → Chế độ nguồn điện thấp.",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Bật chế độ Tiết kiệm pin khi đi xa mà chưa có chỗ sạc."
       }
      ]
     }
@@ -391,19 +425,22 @@
        "text": "Vào Cài đặt, tìm mục Cập nhật phần mềm.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Cài đặt, mục Cập nhật phần mềm (hoặc Giới thiệu về điện thoại)."
       },
       {
        "text": "Nếu có bản mới, kết nối Wifi và cắm sạc rồi chạm Tải về và cài đặt.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình có bản cập nhật mới, khoanh nút Tải về và cài đặt, kèm biểu tượng Wifi và pin."
       },
       {
        "text": "Khi máy báo đầy bộ nhớ, nhờ người thân xóa bớt ảnh và video đã sao lưu.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Cài đặt → Bộ nhớ, thể hiện danh sách thứ chiếm nhiều chỗ (ảnh, video)."
       }
      ]
     },
@@ -417,31 +454,36 @@
        "text": "Vào Cài đặt, kéo xuống chọn Cập nhật phần mềm (có thể nằm trong mục Giới thiệu về điện thoại).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: Cài đặt → Cài đặt chung → Cập nhật phần mềm."
+       "ios_note": "Trên iPhone: Cài đặt → Cài đặt chung → Cập nhật phần mềm.",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Vào Cài đặt, kéo xuống chọn Cập nhật phần mềm (có thể nằm trong mục Giới thiệu về điện thoại)."
       },
       {
        "text": "Nếu có bản mới, nối Wifi và cắm sạc để máy không tắt giữa chừng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nếu có bản mới, nối Wifi và cắm sạc để máy không tắt giữa chừng."
       },
       {
        "text": "Chạm Tải về và cài đặt. Máy có thể tự khởi động lại, bác chờ cho xong.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chạm Tải về và cài đặt. Máy có thể tự khởi động lại, bác chờ cho xong."
       },
       {
        "text": "Khi máy báo hết bộ nhớ, vào Cài đặt → Bộ nhớ để xem thứ gì chiếm nhiều chỗ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Khi máy báo hết bộ nhớ, vào Cài đặt → Bộ nhớ để xem thứ gì chiếm nhiều chỗ."
       },
       {
        "text": "Chỉ xóa ảnh, video đã sao lưu hoặc không cần nữa. Nếu chưa chắc, bác nhờ người thân xem cùng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chỉ xóa ảnh, video đã sao lưu hoặc không cần nữa. Nếu chưa chắc, bác nhờ người thân xem cùng."
       }
      ]
     }
@@ -478,19 +520,22 @@
        "text": "Mở ứng dụng Máy ảnh.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình chính, khoanh biểu tượng Máy ảnh."
       },
       {
        "text": "Hướng máy vào vật cần chụp, chạm vào chỗ muốn rõ nét rồi chạm nút tròn lớn để chụp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình Máy ảnh, khung vàng lấy nét và nút chụp tròn lớn được khoanh."
       },
       {
        "text": "Chạm hình thu nhỏ ở góc để xem lại ảnh vừa chụp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Thư viện ảnh với ảnh vừa chụp, khoanh biểu tượng thùng rác (xóa ảnh)."
       }
      ]
     },
@@ -504,31 +549,36 @@
        "text": "Mở ứng dụng Máy ảnh (biểu tượng hình máy ảnh).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở ứng dụng Máy ảnh (biểu tượng hình máy ảnh)."
       },
       {
        "text": "Cầm máy hai tay cho vững, hướng vào vật cần chụp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Cầm máy hai tay cho vững, hướng vào vật cần chụp."
       },
       {
        "text": "Chạm vào chỗ muốn rõ nét trên màn hình, đợi khung vàng hiện ra.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chạm vào chỗ muốn rõ nét trên màn hình, đợi khung vàng hiện ra."
       },
       {
        "text": "Chạm nút tròn lớn để chụp. Muốn đổi sang camera trước để tự chụp, chạm biểu tượng hai mũi tên xoay.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chạm nút tròn lớn để chụp. Muốn đổi sang camera trước để tự chụp, chạm biểu tượng hai mũi tên xoay."
       },
       {
        "text": "Xem lại ảnh: chạm hình nhỏ ở góc hoặc mở ứng dụng Thư viện (Ảnh). Muốn xóa ảnh hỏng, chạm biểu tượng thùng rác.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xem lại ảnh: chạm hình nhỏ ở góc hoặc mở ứng dụng Thư viện (Ảnh). Muốn xóa ảnh hỏng, chạm biểu tượng thùng rác."
       }
      ]
     }
@@ -565,19 +615,22 @@
        "text": "Vào Cài đặt, tìm mục Khóa màn hình hoặc Mật khẩu và bảo mật.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Cài đặt → Màn hình khóa (hoặc Bảo mật), mục Kiểu khóa màn hình."
       },
       {
        "text": "Chọn mã gồm 6 số khó đoán hoặc vân tay.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: Cài đặt → Face ID và Mật mã (hoặc Touch ID và Mật mã)."
+       "ios_note": "Trên iPhone: Cài đặt → Face ID và Mật mã (hoặc Touch ID và Mật mã).",
+       "photo_brief": "Màn hình chọn kiểu khóa: PIN, hình vẽ, vân tay; khoanh lựa chọn PIN 6 số."
       },
       {
        "text": "Nhập lại mã lần nữa để xác nhận và ghi mã vào chỗ chỉ mình bác biết.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình nhập lại mã để xác nhận (nhập số mẫu, không chụp mã thật)."
       }
      ]
     },
@@ -591,31 +644,36 @@
        "text": "Vào Cài đặt, tìm mục Khóa màn hình (hoặc Bảo mật và quyền riêng tư).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": "Trên iPhone: Cài đặt → Face ID và Mật mã (hoặc Touch ID và Mật mã)."
+       "ios_note": "Trên iPhone: Cài đặt → Face ID và Mật mã (hoặc Touch ID và Mật mã).",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Vào Cài đặt, tìm mục Khóa màn hình (hoặc Bảo mật và quyền riêng tư)."
       },
       {
        "text": "Chọn kiểu khóa: mã số, hình vẽ, hoặc vân tay. Mã số 6 chữ số thường dễ nhớ mà khó đoán hơn hình vẽ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chọn kiểu khóa: mã số, hình vẽ, hoặc vân tay. Mã số 6 chữ số thường dễ nhớ mà khó đoán hơn hình vẽ."
       },
       {
        "text": "Tránh ngày sinh, 123456, hoặc số điện thoại. Chọn dãy số chỉ bác biết.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Tránh ngày sinh, 123456, hoặc số điện thoại. Chọn dãy số chỉ bác biết."
       },
       {
        "text": "Nhập lại lần hai để xác nhận. Thử khóa màn hình rồi mở lại để chắc mã đúng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nhập lại lần hai để xác nhận. Thử khóa màn hình rồi mở lại để chắc mã đúng."
       },
       {
        "text": "Đặt thời gian tự khóa ngắn, khoảng 30 giây đến 1 phút.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Đặt thời gian tự khóa ngắn, khoảng 30 giây đến 1 phút."
       }
      ]
     }
@@ -652,19 +710,22 @@
        "text": "Mỗi tài khoản quan trọng (ngân hàng, Zalo, email) nên có mật khẩu khác nhau.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh minh họa mật khẩu tốt: một câu dài dễ nhớ (dùng ví dụ giả, không phải mật khẩu thật)."
       },
       {
        "text": "Mật khẩu nên dài, dễ nhớ với bác nhưng người khác khó đoán, ví dụ một câu bác thuộc lòng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Cài đặt bảo mật của một tài khoản mẫu, khoanh mục Xác thực hai lớp."
       },
       {
        "text": "Bật xác thực hai lớp ở nơi có mục này. Mã gửi về điện thoại là của riêng bác.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Tin nhắn mã OTP mẫu (số giả) kèm dòng cảnh báo 'không đọc mã này cho ai'."
       }
      ]
     },
@@ -678,31 +739,36 @@
        "text": "Giải thích: mật khẩu là chìa khóa. Dùng chung một chìa cho nhiều cửa thì mất một chỗ là mất tất cả.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Giải thích: mật khẩu là chìa khóa. Dùng chung một chìa cho nhiều cửa thì mất một chỗ là mất tất cả."
       },
       {
        "text": "Đặt mật khẩu dài từ 10 ký tự, nên là một câu bác dễ nhớ, không dùng ngày sinh hay tên mình.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Đặt mật khẩu dài từ 10 ký tự, nên là một câu bác dễ nhớ, không dùng ngày sinh hay tên mình."
       },
       {
        "text": "Ghi mật khẩu vào sổ cất kín ở nhà, không chụp ảnh gửi qua Zalo.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Ghi mật khẩu vào sổ cất kín ở nhà, không chụp ảnh gửi qua Zalo."
       },
       {
        "text": "Xác thực hai lớp là: ngoài mật khẩu còn cần một mã gửi về điện thoại. Vào Cài đặt bảo mật của tài khoản để bật.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xác thực hai lớp là: ngoài mật khẩu còn cần một mã gửi về điện thoại. Vào Cài đặt bảo mật của tài khoản để bật."
       },
       {
        "text": "Không bao giờ đọc mã gửi về điện thoại cho người khác, kể cả khi họ nói đang giúp bác.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Không bao giờ đọc mã gửi về điện thoại cho người khác, kể cả khi họ nói đang giúp bác."
       }
      ]
     }
@@ -739,19 +805,22 @@
        "text": "Tin báo trúng thưởng khi bác không tham gia gì là tin giả.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh tin nhắn lừa đảo MẪU tự soạn: 'Chúc mừng bạn trúng thưởng… chuyển phí để nhận' (không dùng tin thật của ai)."
       },
       {
        "text": "Việc nhẹ lương cao mà bắt bác đóng tiền trước là lừa đảo.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh tin nhắn mẫu: 'việc nhẹ lương cao, đóng phí giữ chỗ', khoanh dấu hiệu bắt đóng tiền trước."
       },
       {
        "text": "Gặp tin lạ thì không bấm link, không trả lời, báo cho người thân.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh tin nhắn mẫu có đường link lạ, khoanh phần link; hiện nút Chặn và Báo cáo."
       }
      ]
     },
@@ -765,31 +834,36 @@
        "text": "Kẻ lừa đảo thường nhắn: trúng thưởng, nhận quà, việc nhẹ lương cao, hỗ trợ vay nhanh.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Kẻ lừa đảo thường nhắn: trúng thưởng, nhận quà, việc nhẹ lương cao, hỗ trợ vay nhanh."
       },
       {
        "text": "Dấu hiệu chung: thúc giục làm ngay, hứa lợi nhuận lớn, yêu cầu chuyển tiền trước hoặc đọc mã.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Dấu hiệu chung: thúc giục làm ngay, hứa lợi nhuận lớn, yêu cầu chuyển tiền trước hoặc đọc mã."
       },
       {
        "text": "Không bấm vào đường link trong tin nhắn lạ, dù link trông giống trang thật.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Không bấm vào đường link trong tin nhắn lạ, dù link trông giống trang thật."
       },
       {
        "text": "Không kết bạn, không nhập nhóm do người lạ mời làm nhiệm vụ kiếm tiền.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Không kết bạn, không nhập nhóm do người lạ mời làm nhiệm vụ kiếm tiền."
       },
       {
        "text": "Cần xác minh, hãy hỏi người thân hoặc gọi tình nguyện viên tổ dân phố trước khi làm theo.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Cần xác minh, hãy hỏi người thân hoặc gọi tình nguyện viên tổ dân phố trước khi làm theo."
       }
      ]
     }
@@ -826,19 +900,22 @@
        "text": "Căn cước, thẻ ngân hàng, mã OTP là thông tin phải giữ kín.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh minh họa các giấy tờ cần giữ kín (căn cước giả/mẫu, thẻ ngân hàng giả)."
       },
       {
        "text": "Trước khi đăng ảnh lên mạng, xem trong ảnh có giấy tờ, số nhà hay biển số xe không.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh đăng mẫu có lộ biển số xe và số nhà; khoanh chỗ cần che."
       },
       {
        "text": "Bác có quyền hỏi nơi giữ dữ liệu của mình và đề nghị xóa khi không cần.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình Quyền riêng tư của ứng dụng Sơn Trà Số với các nút Xem, Tải, Xóa dữ liệu."
       }
      ]
     },
@@ -852,31 +929,36 @@
        "text": "Thông tin phải giữ kín: số căn cước, số thẻ ngân hàng, mã OTP, mật khẩu.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Thông tin phải giữ kín: số căn cước, số thẻ ngân hàng, mã OTP, mật khẩu."
       },
       {
        "text": "Trước khi đăng ảnh, nhìn kỹ xem có giấy tờ, địa chỉ nhà, biển số xe, vé có mã vạch trong ảnh không.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Trước khi đăng ảnh, nhìn kỹ xem có giấy tờ, địa chỉ nhà, biển số xe, vé có mã vạch trong ảnh không."
       },
       {
        "text": "Không gửi ảnh giấy tờ cho người lạ qua Zalo, kể cả khi họ nói cần để 'xác minh'.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Không gửi ảnh giấy tờ cho người lạ qua Zalo, kể cả khi họ nói cần để 'xác minh'."
       },
       {
        "text": "Khi cơ quan thật cần giấy tờ, họ hướng dẫn rõ nơi nộp chính thức. Bác có thể hỏi lại tình nguyện viên hoặc gọi 1022.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Khi cơ quan thật cần giấy tờ, họ hướng dẫn rõ nơi nộp chính thức. Bác có thể hỏi lại tình nguyện viên hoặc gọi 1022."
       },
       {
        "text": "Bác có quyền xem, tải về và xóa dữ liệu của mình trên ứng dụng Sơn Trà Số (mục Quyền riêng tư).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Bác có quyền xem, tải về và xóa dữ liệu của mình trên ứng dụng Sơn Trà Số (mục Quyền riêng tư)."
       }
      ]
     }
@@ -913,19 +995,22 @@
        "text": "Ngừng ngay mọi giao dịch và không đọc thêm mã cho ai.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh màn hình ứng dụng ngân hàng mẫu: chỗ tạm khóa thẻ (bản demo)."
       },
       {
        "text": "Gọi tổng đài ngân hàng (số in sau thẻ) để khóa thẻ, tài khoản.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Mặt sau thẻ ngân hàng giả/mẫu, khoanh số tổng đài in sau thẻ."
       },
       {
        "text": "Báo Công an phường, giữ lại tin nhắn, số điện thoại, số tài khoản của người lạ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Trang Tôi vừa bị lừa của ứng dụng Sơn Trà Số, khoanh các nút gọi 113 và ngân hàng."
       }
      ]
     },
@@ -939,31 +1024,36 @@
        "text": "Bình tĩnh. Ngừng ngay chuyển tiền và không đọc thêm mã xác thực nào.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Bình tĩnh. Ngừng ngay chuyển tiền và không đọc thêm mã xác thực nào."
       },
       {
        "text": "Gọi tổng đài ngân hàng theo số in sau thẻ để báo khóa thẻ hoặc tạm dừng giao dịch.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Gọi tổng đài ngân hàng theo số in sau thẻ để báo khóa thẻ hoặc tạm dừng giao dịch."
       },
       {
        "text": "Giữ nguyên tin nhắn, cuộc trò chuyện, số tài khoản nhận tiền. Không xóa để làm bằng chứng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Giữ nguyên tin nhắn, cuộc trò chuyện, số tài khoản nhận tiền. Không xóa để làm bằng chứng."
       },
       {
        "text": "Đến Công an phường hoặc gọi 113 để trình báo. Mang theo căn cước và các bằng chứng đã giữ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Đến Công an phường hoặc gọi 113 để trình báo. Mang theo căn cước và các bằng chứng đã giữ."
       },
       {
        "text": "Nhờ người thân hoặc tình nguyện viên đi cùng. Cẩn thận người lạ nhận 'giúp lấy lại tiền' vì có thể là lừa lần hai.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nhờ người thân hoặc tình nguyện viên đi cùng. Cẩn thận người lạ nhận 'giúp lấy lại tiền' vì có thể là lừa lần hai."
       }
      ]
     }
@@ -1000,19 +1090,22 @@
        "text": "Có người nhắn hoặc gọi video xưng là con cháu và nhờ chuyển tiền gấp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh giao diện Zalo mẫu: tin nhắn 'con ơi cho mẹ mượn tiền gấp, đừng nói với ai' (tin tự soạn)."
       },
       {
        "text": "Cúp máy và gọi lại bằng số điện thoại cũ mà bác đã lưu.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Danh bạ với số điện thoại cũ đã lưu; khoanh nút Gọi."
       },
       {
        "text": "Hỏi một câu chỉ người thật biết, hoặc hỏi người nhà khác.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh mẫu một cuộc gọi video đáng ngờ, khoanh dấu hiệu hình giật, tiếng ngắt quãng."
       }
      ]
     },
@@ -1026,31 +1119,36 @@
        "text": "Kẻ xấu có thể chiếm tài khoản Zalo hoặc giả hình, giả giọng người thân để xin tiền gấp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Kẻ xấu có thể chiếm tài khoản Zalo hoặc giả hình, giả giọng người thân để xin tiền gấp."
       },
       {
        "text": "Dấu hiệu: nói gấp, bảo đừng kể ai, hình hoặc tiếng hơi giật, câu chuyện khác thường.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Dấu hiệu: nói gấp, bảo đừng kể ai, hình hoặc tiếng hơi giật, câu chuyện khác thường."
       },
       {
        "text": "Việc cần làm: bình tĩnh, cúp máy, gọi lại bằng số điện thoại cũ đã lưu trong danh bạ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Việc cần làm: bình tĩnh, cúp máy, gọi lại bằng số điện thoại cũ đã lưu trong danh bạ."
       },
       {
        "text": "Hỏi một câu chỉ người thật biết, hoặc hỏi người nhà khác xem có đúng không.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Hỏi một câu chỉ người thật biết, hoặc hỏi người nhà khác xem có đúng không."
       },
       {
        "text": "Chưa kiểm tra xong thì chưa chuyển tiền. Gia đình có thể thống nhất trước một 'câu hỏi bí mật' chung.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chưa kiểm tra xong thì chưa chuyển tiền. Gia đình có thể thống nhất trước một 'câu hỏi bí mật' chung."
       }
      ]
     }
@@ -1087,19 +1185,22 @@
        "text": "Mở CH Play hoặc App Store và gõ VNeID.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "CH Play với ô tìm kiếm gõ 'VNeID'."
       },
       {
        "text": "Chọn ứng dụng do Bộ Công an phát hành rồi chạm Cài đặt.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Trang ứng dụng VNeID: khoanh tên nhà phát hành (cơ quan thuộc Bộ Công an) và nút Cài đặt."
       },
       {
        "text": "Dùng tài khoản VNeID cần được xác thực tại cơ quan Công an. Nếu chưa có, hỏi tại Công an phường.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình đầu của VNeID sau khi mở (chưa nhập thông tin cá nhân)."
       }
      ]
     },
@@ -1113,31 +1214,36 @@
        "text": "Mở CH Play hoặc App Store, gõ VNeID vào ô tìm kiếm.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở CH Play hoặc App Store, gõ VNeID vào ô tìm kiếm."
       },
       {
        "text": "Kiểm tra nhà phát hành là cơ quan thuộc Bộ Công an, rồi chạm Cài đặt.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Kiểm tra nhà phát hành là cơ quan thuộc Bộ Công an, rồi chạm Cài đặt."
       },
       {
        "text": "Mở ứng dụng và làm theo hướng dẫn tạo hoặc kích hoạt tài khoản.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở ứng dụng và làm theo hướng dẫn tạo hoặc kích hoạt tài khoản."
       },
       {
        "text": "Một số chức năng cần tài khoản định danh điện tử đã được xác thực tại cơ quan Công an. Bác hỏi Công an phường để biết thủ tục hiện hành.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Một số chức năng cần tài khoản định danh điện tử đã được xác thực tại cơ quan Công an. Bác hỏi Công an phường để biết thủ tục hiện hành."
       },
       {
        "text": "Không cho ai mượn máy khi VNeID đang mở, không đọc mã xác thực cho người khác.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Không cho ai mượn máy khi VNeID đang mở, không đọc mã xác thực cho người khác."
       }
      ]
     }
@@ -1174,19 +1280,22 @@
        "text": "Mở ứng dụng VNeID và đăng nhập bằng mật khẩu hoặc sinh trắc học.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình đăng nhập VNeID (không chụp lúc đang nhập mật khẩu)."
       },
       {
        "text": "Chọn mục Ví giấy tờ hoặc Giấy tờ đã tích hợp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Mục Ví giấy tờ (hoặc tên tương đương) trên màn hình chính VNeID; che hết thông tin cá nhân."
       },
       {
        "text": "Chọn loại giấy tờ cần xem. Tắt màn hình khi xem xong.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình xem một giấy tờ với toàn bộ họ tên, số, ảnh đã che."
       }
      ]
     },
@@ -1200,31 +1309,36 @@
        "text": "Mở VNeID, đăng nhập bằng mật khẩu hoặc vân tay, khuôn mặt (nếu đã cài).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở VNeID, đăng nhập bằng mật khẩu hoặc vân tay, khuôn mặt (nếu đã cài)."
       },
       {
        "text": "Chọn mục Ví giấy tờ (tên mục có thể thay đổi theo phiên bản).",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chọn mục Ví giấy tờ (tên mục có thể thay đổi theo phiên bản)."
       },
       {
        "text": "Chọn giấy tờ cần xem, ví dụ căn cước hoặc bảo hiểm y tế nếu đã tích hợp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chọn giấy tờ cần xem, ví dụ căn cước hoặc bảo hiểm y tế nếu đã tích hợp."
       },
       {
        "text": "Khi cơ quan chức năng yêu cầu, bác mở mã QR trong ứng dụng để họ quét. Bác chủ động mở, không đưa mật khẩu.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Khi cơ quan chức năng yêu cầu, bác mở mã QR trong ứng dụng để họ quét. Bác chủ động mở, không đưa mật khẩu."
       },
       {
        "text": "Xem xong thoát ứng dụng và khóa màn hình.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xem xong thoát ứng dụng và khóa màn hình."
       }
      ]
     }
@@ -1261,19 +1375,22 @@
        "text": "Mở trang dịch vụ công chính thức hoặc ứng dụng mà bác cần.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Trang dịch vụ công chính thức, khoanh thanh địa chỉ để thấy tên miền thật."
       },
       {
        "text": "Khi trang hỏi đăng nhập bằng VNeID, bác mở VNeID để xác nhận.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình trang chọn Đăng nhập bằng VNeID."
       },
       {
        "text": "Không làm theo nếu trang yêu cầu gửi mã hoặc ảnh giấy tờ cho người khác.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình xác nhận trong ứng dụng VNeID, che thông tin cá nhân."
       }
      ]
     },
@@ -1287,31 +1404,36 @@
        "text": "Vào trang dịch vụ công chính thức (bác nhờ tình nguyện viên chỉ đúng địa chỉ) hoặc ứng dụng cần dùng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Vào trang dịch vụ công chính thức (bác nhờ tình nguyện viên chỉ đúng địa chỉ) hoặc ứng dụng cần dùng."
       },
       {
        "text": "Chọn đăng nhập bằng VNeID nếu trang có hỗ trợ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chọn đăng nhập bằng VNeID nếu trang có hỗ trợ."
       },
       {
        "text": "Mở VNeID trên điện thoại để xác nhận theo hướng dẫn trên màn hình.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở VNeID trên điện thoại để xác nhận theo hướng dẫn trên màn hình."
       },
       {
        "text": "Làm theo từng bước của trang, đọc kỹ trước khi bấm đồng ý chia sẻ thông tin.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Làm theo từng bước của trang, đọc kỹ trước khi bấm đồng ý chia sẻ thông tin."
       },
       {
        "text": "Xong việc, đăng xuất khỏi trang. Có thắc mắc thì gọi Tổng đài 1022 hoặc nhờ tình nguyện viên.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xong việc, đăng xuất khỏi trang. Có thắc mắc thì gọi Tổng đài 1022 hoặc nhờ tình nguyện viên."
       }
      ]
     }
@@ -1348,19 +1470,22 @@
        "text": "Mở ứng dụng ngân hàng của bác và đăng nhập.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình chính của một ứng dụng ngân hàng (dùng tài khoản thử), che số dư và tên."
       },
       {
        "text": "Chọn Chuyển tiền, nhập số tài khoản người nhận và số tiền.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình Chuyển tiền: ô số tài khoản, số tiền, đã dùng dữ liệu giả."
       },
       {
        "text": "Đọc kỹ tên người nhận ngân hàng hiện ra có đúng người cần chuyển không, rồi mới xác nhận.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình xác nhận hiện tên người nhận, khoanh tên và số tiền cần kiểm tra."
       }
      ]
     },
@@ -1374,31 +1499,36 @@
        "text": "Mở ứng dụng ngân hàng chính thức của bác và đăng nhập bằng mật khẩu hoặc vân tay.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở ứng dụng ngân hàng chính thức của bác và đăng nhập bằng mật khẩu hoặc vân tay."
       },
       {
        "text": "Chọn Chuyển tiền, nhập số tài khoản và chọn đúng ngân hàng của người nhận.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chọn Chuyển tiền, nhập số tài khoản và chọn đúng ngân hàng của người nhận."
       },
       {
        "text": "Nhập số tiền. Đếm lại số 0, ví dụ 500.000 khác 5.000.000.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nhập số tiền. Đếm lại số 0, ví dụ 500.000 khác 5.000.000."
       },
       {
        "text": "Xem tên người nhận do ngân hàng hiện ra. Nếu khác người bác định chuyển, dừng lại.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xem tên người nhận do ngân hàng hiện ra. Nếu khác người bác định chuyển, dừng lại."
       },
       {
        "text": "Xác nhận bằng mã hoặc sinh trắc học nếu ngân hàng yêu cầu. Lưu biên lai khi xong.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xác nhận bằng mã hoặc sinh trắc học nếu ngân hàng yêu cầu. Lưu biên lai khi xong."
       }
      ]
     }
@@ -1435,19 +1565,22 @@
        "text": "Muốn biết tiền đã về, mở ứng dụng ngân hàng xem số dư và lịch sử giao dịch.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ứng dụng ngân hàng, mục Lịch sử giao dịch (dùng tài khoản thử, che số tiền thật)."
       },
       {
        "text": "Không tin ảnh chụp 'đã chuyển' do người khác gửi cho bác.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh chụp màn hình 'chuyển khoản thành công' MẪU do khách gửi, cạnh số dư chưa đổi."
       },
       {
        "text": "Nếu có người nói chuyển nhầm xin trả lại, hãy gọi ngân hàng trước khi làm gì.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Ảnh tin nhắn mẫu 'chuyển nhầm, xin trả lại', khoanh dấu hiệu thúc giục."
       }
      ]
     },
@@ -1461,31 +1594,36 @@
        "text": "Khi bán hàng hoặc nhận tiền, mở ứng dụng ngân hàng của chính bác để xem số dư và lịch sử giao dịch.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Khi bán hàng hoặc nhận tiền, mở ứng dụng ngân hàng của chính bác để xem số dư và lịch sử giao dịch."
       },
       {
        "text": "Không tin ảnh chụp màn hình 'đã chuyển thành công' do khách gửi, vì ảnh có thể làm giả.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Không tin ảnh chụp màn hình 'đã chuyển thành công' do khách gửi, vì ảnh có thể làm giả."
       },
       {
        "text": "Tin nhắn báo tiền về qua tin nhắn lạ có thể giả. Chỉ tin thông báo trong ứng dụng ngân hàng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Tin nhắn báo tiền về qua tin nhắn lạ có thể giả. Chỉ tin thông báo trong ứng dụng ngân hàng."
       },
       {
        "text": "Nếu ai đó nói chuyển nhầm và xin bác chuyển lại, đừng chuyển ngay. Gọi tổng đài ngân hàng hỏi cách xử lý đúng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nếu ai đó nói chuyển nhầm và xin bác chuyển lại, đừng chuyển ngay. Gọi tổng đài ngân hàng hỏi cách xử lý đúng."
       },
       {
        "text": "Nhờ ngân hàng hoặc Công an phường hướng dẫn nếu có tranh chấp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nhờ ngân hàng hoặc Công an phường hướng dẫn nếu có tranh chấp."
       }
      ]
     }
@@ -1522,19 +1660,22 @@
        "text": "Hỏi người học muốn làm việc gì và dạy đúng việc đó.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Nói chậm, mỗi lần một thao tác. Để người học tự chạm vào màn hình.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Làm xong cho người học làm lại một lần nữa, rồi khen và hẹn buổi sau.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       }
      ]
     },
@@ -1548,31 +1689,36 @@
        "text": "Bắt đầu bằng việc người học đang cần (ví dụ gọi video cho con). Việc họ thấy cần sẽ dễ nhớ hơn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Nói chậm, mỗi lần một thao tác. Chờ người học làm xong rồi mới nói bước tiếp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Để họ tự cầm máy, tự chạm. Chỉ chỉ tay, không giật máy làm thay.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Dùng từ đời thường: 'chạm', 'vuốt', 'hình ống nghe'. Tránh từ chuyên môn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Cuối buổi cho họ làm lại một lần không có người chỉ. Ghi chú lại chỗ họ còn vướng để buổi sau tập tiếp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       }
      ]
     }
@@ -1609,19 +1755,22 @@
        "text": "Dấu hiệu: họ có vẻ hoảng, giấu việc, hoặc đang nghe điện thoại và làm theo chỉ dẫn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Nhẹ nhàng hỏi: 'Bác đang nói chuyện với ai vậy?', xin họ tạm dừng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Hướng dẫn gọi lại số chính thức, báo Công an phường nếu đã mất tiền.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       }
      ]
     },
@@ -1635,31 +1784,36 @@
        "text": "Dấu hiệu thường gặp: hoảng hốt, vội vàng đi rút tiền, giấu việc, nghe điện thoại liên tục.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Có người đang gọi bảo họ không được nói với ai, bắt chuyển tiền hoặc đọc mã.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Nhẹ nhàng xin họ tạm dừng cuộc gọi. Không quát, không trách để họ không giấu thêm.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Cho họ gọi lại bằng số chính thức hoặc tổng đài in trên thẻ. Nếu đã chuyển tiền, hướng dẫn khóa thẻ và báo Công an phường.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Ghi lại ca để báo điều phối viên và bổ sung vào câu hỏi thường gặp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       }
      ]
     }
@@ -1696,19 +1850,22 @@
        "text": "Mở hàng đợi, nhận ca, đọc kỹ họ cần giúp gì.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình hàng đợi Nhờ gọi lại của Sơn Trà Số (dùng dữ liệu thử), khoanh nút Tôi nhận."
       },
       {
        "text": "Gọi lại, giới thiệu mình là tình nguyện viên của tổ, hỏi từng bước họ đang gặp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Ghi kết quả: đã giải quyết, không nghe máy, hay cần hẹn gặp trực tiếp.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình ghi kết quả cuộc gọi với các nút Đã gọi, Không nghe máy, Đã giải quyết."
       }
      ]
     },
@@ -1722,31 +1879,36 @@
        "text": "Mở Nhờ gọi lại, chọn ca mới nhất của tổ mình rồi bấm 'Tôi nhận'.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Đọc kỹ điều người dân cần. Chuẩn bị sẵn bài học liên quan nếu có.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Gọi lại, giới thiệu: 'Cháu là tình nguyện viên của tổ dân phố, bác có nhờ gọi lại ạ'.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Hỏi bác đang thấy gì trên màn hình, hướng dẫn từng bước. Không xin mật khẩu hay mã OTP.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Ghi kết quả vào hệ thống. Nếu không nghe máy, thử lại sau và ghi 'không liên lạc được'. Việc cần gặp trực tiếp thì hẹn tại lớp học của tổ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       }
      ]
     }
@@ -1783,19 +1945,22 @@
        "text": "Chỉ ghi thông tin cần thiết: tên, số điện thoại (nếu bác đồng ý), năm sinh theo khoảng.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Cho người dân nghe chính sách quyền riêng tư và hỏi đồng ý trước khi tạo hồ sơ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": "Màn hình tạo hồ sơ học viên có ô đồng ý quyền riêng tư (dữ liệu thử)."
       },
       {
        "text": "Không chụp ảnh giấy tờ. Cất phiếu giấy cẩn thận, nhập xong hủy theo hướng dẫn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       }
      ]
     },
@@ -1809,31 +1974,342 @@
        "text": "Chỉ thu thập thông tin cần thiết: tên, số điện thoại nếu người dân đồng ý, khoảng năm sinh.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Không ghi số căn cước, không chụp ảnh giấy tờ hay ảnh giao dịch.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Đọc cho người dân nghe chính sách quyền riêng tư bằng lời dễ hiểu, hỏi đồng ý rồi mới tạo hồ sơ.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "In thẻ QR và PIN xong đưa trực tiếp, không gửi PIN qua Zalo hay tin nhắn.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
       },
       {
        "text": "Phiếu giấy chứa tên và số điện thoại phải cất kín; nhập vào hệ thống xong, hủy theo hướng dẫn của điều phối viên.",
        "image_url": null,
        "image_alt": null,
-       "ios_note": null
+       "ios_note": null,
+       "photo_brief": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 30,
+   "title": "Đặt lịch khám bệnh trực tuyến",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": "health",
+   "audience": "learner",
+   "body": "Mục tiêu: Đặt được lịch khám qua kênh chính thức, không phải xếp hàng sớm và không mất tiền cho người lạ.\n\n1. Hỏi Trạm y tế phường hoặc xem thông báo của cơ sở khám để biết kênh đặt lịch chính thức (trang web, ứng dụng hoặc số điện thoại).\n2. Tự gõ địa chỉ hoặc tải ứng dụng từ CH Play, App Store; không bấm đường link do người lạ gửi.\n3. Chọn Đặt lịch khám, chọn chuyên khoa, ngày và khung giờ còn trống.\n4. Nhập họ tên, năm sinh, số điện thoại và lý do khám ngắn gọn. Không nhập mã OTP, mật khẩu hay số thẻ ngân hàng nếu chỉ để đặt lịch.\n5. Kiểm tra lại ngày giờ rồi xác nhận. Lưu mã hẹn hoặc chụp màn hình xác nhận.\n6. Đến đúng giờ, mang theo căn cước và thẻ bảo hiểm y tế. Nếu bận, hủy hoặc đổi lịch để người khác có chỗ.",
+   "quiz": {
+    "question": "Có người lạ nhắn bác phải chuyển tiền 'giữ chỗ' mới được khám. Bác nên:",
+    "options": [
+     "Chuyển ngay để khỏi mất lượt",
+     "Không chuyển, hỏi lại Trạm y tế phường hoặc cơ sở khám bằng số điện thoại chính thức",
+     "Gửi ảnh căn cước cho họ",
+     "Đưa mã OTP cho họ"
+    ],
+    "correctChoice": 1,
+    "explanation": "Kênh đặt lịch chính thức không bắt người bệnh chuyển tiền cho người lạ để 'giữ chỗ'. Hãy hỏi lại bằng số điện thoại chính thức."
+   },
+   "next_step": "Hỏi Trạm y tế phường: cơ sở nào ở gần mình cho đặt lịch trực tuyến và đặt bằng cách nào?",
+   "variants": {
+    "easy": {
+     "goal": "Đặt được lịch khám qua kênh chính thức, không phải xếp hàng sớm và không mất tiền cho người lạ.",
+     "prepare": null,
+     "safety_note": "Chỉ đặt lịch qua trang hoặc ứng dụng chính thức của cơ sở y tế (hỏi Trạm y tế phường để biết kênh đúng). Không chuyển tiền 'giữ chỗ' cho người lạ nhắn tin hoặc gọi điện.",
+     "practice": "Cùng người thân thử đặt một lịch khám mẫu (không cần xác nhận) để biết các bước.",
+     "steps": [
+      {
+       "text": "Hỏi Trạm y tế phường hoặc xem thông báo của cơ sở khám để biết kênh đặt lịch chính thức.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Ảnh trang thông báo của Trạm y tế phường hoặc cơ sở khám nêu kênh đặt lịch (cần Trạm y tế cung cấp)."
+      },
+      {
+       "text": "Mở kênh đó, chọn Đặt lịch khám, chọn ngày và giờ còn trống.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Màn hình chọn ngày và giờ trống của kênh đặt lịch chính thức (dùng tài khoản thử)."
+      },
+      {
+       "text": "Nhập họ tên, năm sinh, số điện thoại. Không nhập mã OTP hay mật khẩu ngân hàng ở bước này.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Màn hình nhập họ tên, năm sinh, số điện thoại bằng dữ liệu giả; khoanh dòng 'không cần OTP'."
+      },
+      {
+       "text": "Lưu mã hẹn hoặc chụp màn hình xác nhận. Đến đúng giờ, mang theo căn cước và thẻ bảo hiểm y tế.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: chụp màn hình bằng cách bấm nút nguồn và nút tăng âm lượng cùng lúc.",
+       "photo_brief": "Màn hình xác nhận có mã hẹn, thể hiện cách chụp màn hình lưu lại (che thông tin cá nhân)."
+      }
+     ]
+    },
+    "full": {
+     "goal": "Đặt được lịch khám qua kênh chính thức, không phải xếp hàng sớm và không mất tiền cho người lạ.",
+     "prepare": null,
+     "safety_note": "Chỉ đặt lịch qua trang hoặc ứng dụng chính thức của cơ sở y tế (hỏi Trạm y tế phường để biết kênh đúng). Không chuyển tiền 'giữ chỗ' cho người lạ nhắn tin hoặc gọi điện.",
+     "practice": "Cùng người thân thử đặt một lịch khám mẫu (không cần xác nhận) để biết các bước.",
+     "steps": [
+      {
+       "text": "Hỏi Trạm y tế phường hoặc xem thông báo của cơ sở khám để biết kênh đặt lịch chính thức (trang web, ứng dụng hoặc số điện thoại).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Hỏi Trạm y tế phường hoặc xem thông báo của cơ sở khám để biết kênh đặt lịch chính thức (trang web, ứng dụng hoặc số điện thoại)."
+      },
+      {
+       "text": "Tự gõ địa chỉ hoặc tải ứng dụng từ CH Play, App Store; không bấm đường link do người lạ gửi.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Tự gõ địa chỉ hoặc tải ứng dụng từ CH Play, App Store; không bấm đường link do người lạ gửi."
+      },
+      {
+       "text": "Chọn Đặt lịch khám, chọn chuyên khoa, ngày và khung giờ còn trống.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Chọn Đặt lịch khám, chọn chuyên khoa, ngày và khung giờ còn trống."
+      },
+      {
+       "text": "Nhập họ tên, năm sinh, số điện thoại và lý do khám ngắn gọn. Không nhập mã OTP, mật khẩu hay số thẻ ngân hàng nếu chỉ để đặt lịch.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nhập họ tên, năm sinh, số điện thoại và lý do khám ngắn gọn. Không nhập mã OTP, mật khẩu hay số thẻ ngân hàng nếu chỉ để đặt lịch."
+      },
+      {
+       "text": "Kiểm tra lại ngày giờ rồi xác nhận. Lưu mã hẹn hoặc chụp màn hình xác nhận.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: chụp màn hình bằng cách bấm nút nguồn và nút tăng âm lượng cùng lúc.",
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Kiểm tra lại ngày giờ rồi xác nhận. Lưu mã hẹn hoặc chụp màn hình xác nhận."
+      },
+      {
+       "text": "Đến đúng giờ, mang theo căn cước và thẻ bảo hiểm y tế. Nếu bận, hủy hoặc đổi lịch để người khác có chỗ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Đến đúng giờ, mang theo căn cước và thẻ bảo hiểm y tế. Nếu bận, hủy hoặc đổi lịch để người khác có chỗ."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 31,
+   "title": "Dùng Sổ sức khỏe điện tử trên VNeID",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": "health",
+   "audience": "learner",
+   "body": "Mục tiêu: Biết mở và xem thông tin sức khỏe của mình trong ứng dụng VNeID khi cơ sở y tế đã liên thông.\n\n1. Mở VNeID và đăng nhập bằng mật khẩu hoặc vân tay, khuôn mặt (nếu đã cài).\n2. Tìm mục sức khỏe hoặc Sổ sức khỏe điện tử; tên và vị trí mục có thể thay đổi theo phiên bản ứng dụng.\n3. Xem các thông tin đã liên thông, ví dụ tiêm chủng hoặc lịch sử khám, nếu cơ sở y tế đã cập nhật.\n4. Nếu chưa thấy hoặc thấy sai, đừng tự sửa: hỏi Trạm y tế phường hoặc cơ sở đã khám để được kiểm tra và cập nhật.\n5. Khi đi khám, bác chủ động mở màn hình cho nhân viên y tế xem. Xong thì thoát ứng dụng và khóa màn hình.",
+   "quiz": {
+    "question": "Thông tin sức khỏe trong VNeID của bác nên cho ai xem?",
+    "options": [
+     "Bất kỳ ai nhắn tin xin xem",
+     "Chỉ nhân viên y tế khi bác chủ động mở, khi cần khám chữa bệnh",
+     "Đăng lên mạng xã hội",
+     "Người lạ tự xưng là cán bộ kiểm tra"
+    ],
+    "correctChoice": 1,
+    "explanation": "Thông tin sức khỏe là dữ liệu nhạy cảm. Chỉ mở cho người cần biết khi khám chữa bệnh, không gửi hay chụp cho người lạ."
+   },
+   "next_step": "Bác hỏi Trạm y tế phường: sổ sức khỏe điện tử của mình đã có những thông tin nào?",
+   "variants": {
+    "easy": {
+     "goal": "Biết mở và xem thông tin sức khỏe của mình trong ứng dụng VNeID khi cơ sở y tế đã liên thông.",
+     "prepare": null,
+     "safety_note": "Thông tin sức khỏe rất nhạy cảm. Chỉ cho bác sĩ, nhân viên y tế xem khi chính bác chủ động mở; không chụp màn hình gửi người lạ.",
+     "practice": "Mở VNeID cùng tình nguyện viên và tìm mục sức khỏe.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng VNeID và đăng nhập.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Màn hình đăng nhập VNeID, không có thông tin cá nhân."
+      },
+      {
+       "text": "Tìm mục sức khỏe hoặc Sổ sức khỏe điện tử (tên mục có thể khác theo phiên bản).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Màn hình mục sức khỏe/Sổ sức khỏe điện tử trên VNeID, che hết thông tin cá nhân (cần phiên bản hiện hành)."
+      },
+      {
+       "text": "Xem thông tin tiêm chủng, khám bệnh nếu đã có. Chưa thấy thì hỏi Trạm y tế phường.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Màn hình xem thông tin tiêm chủng hoặc khám bệnh, che hết dữ liệu thật."
+      },
+      {
+       "text": "Xem xong thoát ứng dụng và khóa màn hình.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Màn hình thoát ứng dụng và khóa màn hình."
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết mở và xem thông tin sức khỏe của mình trong ứng dụng VNeID khi cơ sở y tế đã liên thông.",
+     "prepare": null,
+     "safety_note": "Thông tin sức khỏe rất nhạy cảm. Chỉ cho bác sĩ, nhân viên y tế xem khi chính bác chủ động mở; không chụp màn hình gửi người lạ.",
+     "practice": "Mở VNeID cùng tình nguyện viên và tìm mục sức khỏe.",
+     "steps": [
+      {
+       "text": "Mở VNeID và đăng nhập bằng mật khẩu hoặc vân tay, khuôn mặt (nếu đã cài).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Mở VNeID và đăng nhập bằng mật khẩu hoặc vân tay, khuôn mặt (nếu đã cài)."
+      },
+      {
+       "text": "Tìm mục sức khỏe hoặc Sổ sức khỏe điện tử; tên và vị trí mục có thể thay đổi theo phiên bản ứng dụng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Tìm mục sức khỏe hoặc Sổ sức khỏe điện tử; tên và vị trí mục có thể thay đổi theo phiên bản ứng dụng."
+      },
+      {
+       "text": "Xem các thông tin đã liên thông, ví dụ tiêm chủng hoặc lịch sử khám, nếu cơ sở y tế đã cập nhật.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Xem các thông tin đã liên thông, ví dụ tiêm chủng hoặc lịch sử khám, nếu cơ sở y tế đã cập nhật."
+      },
+      {
+       "text": "Nếu chưa thấy hoặc thấy sai, đừng tự sửa: hỏi Trạm y tế phường hoặc cơ sở đã khám để được kiểm tra và cập nhật.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Nếu chưa thấy hoặc thấy sai, đừng tự sửa: hỏi Trạm y tế phường hoặc cơ sở đã khám để được kiểm tra và cập nhật."
+      },
+      {
+       "text": "Khi đi khám, bác chủ động mở màn hình cho nhân viên y tế xem. Xong thì thoát ứng dụng và khóa màn hình.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Khi đi khám, bác chủ động mở màn hình cho nhân viên y tế xem. Xong thì thoát ứng dụng và khóa màn hình."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 32,
+   "title": "Nhận diện quảng cáo và tin giả về sức khỏe",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": "health",
+   "audience": "learner",
+   "body": "Mục tiêu: Nhận ra quảng cáo, tin đồn về bệnh và thuốc để không mất tiền, không hại sức khỏe.\n\n1. Dấu hiệu đáng ngờ: hứa chữa khỏi mọi bệnh, khỏi cần đi khám, giá rẻ bất ngờ, chỉ bán qua tin nhắn hoặc livestream.\n2. Video có 'bác sĩ', người nổi tiếng khen thuốc có thể là ghép hình, ghép giọng. Đừng tin chỉ vì nhìn giống người thật.\n3. Tin đồn về dịch bệnh, thực phẩm gây bệnh: xem tin có từ cơ quan y tế chính thống không (Bộ Y tế, Trạm y tế, bệnh viện).\n4. Không ngừng hoặc tự đổi thuốc đang dùng vì quảng cáo. Hỏi bác sĩ hoặc dược sĩ trước.\n5. Gặp tin đáng ngờ, đừng chia sẻ tiếp vào nhóm Zalo. Nhờ Trạm y tế phường hoặc tình nguyện viên kiểm tra giúp.",
+   "quiz": {
+    "question": "Quảng cáo nói 'uống một liều khỏi hẳn tiểu đường, bỏ hết thuốc'. Bác nên:",
+    "options": [
+     "Bỏ thuốc và mua ngay",
+     "Không bỏ thuốc, hỏi bác sĩ hoặc Trạm y tế phường trước",
+     "Chia sẻ vào nhóm Zalo cho mọi người",
+     "Chuyển tiền đặt cọc"
+    ],
+    "correctChoice": 1,
+    "explanation": "Không có thuốc nào nên dùng để thay thế thuốc điều trị khi chưa hỏi bác sĩ. Ngừng thuốc theo quảng cáo có thể rất nguy hiểm."
+   },
+   "next_step": "Xem lại nhóm Zalo của bác: có tin quảng cáo chữa bệnh nào đã được chia sẻ không?",
+   "variants": {
+    "easy": {
+     "goal": "Nhận ra quảng cáo, tin đồn về bệnh và thuốc để không mất tiền, không hại sức khỏe.",
+     "prepare": null,
+     "safety_note": "Không ngừng thuốc đang dùng theo lời quảng cáo. Hỏi bác sĩ hoặc dược sĩ trước khi dùng thuốc hay thực phẩm chức năng.",
+     "practice": "Đọc một quảng cáo mẫu và chỉ ra 2 dấu hiệu đáng ngờ.",
+     "steps": [
+      {
+       "text": "Quảng cáo 'chữa khỏi mọi bệnh', 'thần dược', 'không cần đi khám' là dấu hiệu đáng ngờ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Ảnh quảng cáo MẪU tự soạn: 'thần dược chữa khỏi mọi bệnh', khoanh cụm từ đáng ngờ."
+      },
+      {
+       "text": "Người nổi tiếng hoặc 'bác sĩ' trong video quảng cáo chưa chắc là thật.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Ảnh video quảng cáo mẫu có 'bác sĩ' (dùng minh họa, không dùng người thật), chú thích dấu hiệu ghép hình."
+      },
+      {
+       "text": "Muốn chắc chắn, hỏi bác sĩ, dược sĩ hoặc Trạm y tế phường trước khi mua và dùng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Trang thông tin của Bộ Y tế hoặc Trạm y tế phường; khoanh tên miền chính thống."
+      }
+     ]
+    },
+    "full": {
+     "goal": "Nhận ra quảng cáo, tin đồn về bệnh và thuốc để không mất tiền, không hại sức khỏe.",
+     "prepare": null,
+     "safety_note": "Không ngừng thuốc đang dùng theo lời quảng cáo. Hỏi bác sĩ hoặc dược sĩ trước khi dùng thuốc hay thực phẩm chức năng.",
+     "practice": "Đọc một quảng cáo mẫu và chỉ ra 2 dấu hiệu đáng ngờ.",
+     "steps": [
+      {
+       "text": "Dấu hiệu đáng ngờ: hứa chữa khỏi mọi bệnh, khỏi cần đi khám, giá rẻ bất ngờ, chỉ bán qua tin nhắn hoặc livestream.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Dấu hiệu đáng ngờ: hứa chữa khỏi mọi bệnh, khỏi cần đi khám, giá rẻ bất ngờ, chỉ bán qua tin nhắn hoặc livestream."
+      },
+      {
+       "text": "Video có 'bác sĩ', người nổi tiếng khen thuốc có thể là ghép hình, ghép giọng. Đừng tin chỉ vì nhìn giống người thật.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Video có 'bác sĩ', người nổi tiếng khen thuốc có thể là ghép hình, ghép giọng. Đừng tin chỉ vì nhìn giống người thật."
+      },
+      {
+       "text": "Tin đồn về dịch bệnh, thực phẩm gây bệnh: xem tin có từ cơ quan y tế chính thống không (Bộ Y tế, Trạm y tế, bệnh viện).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Tin đồn về dịch bệnh, thực phẩm gây bệnh: xem tin có từ cơ quan y tế chính thống không (Bộ Y tế, Trạm y tế, bệnh viện)."
+      },
+      {
+       "text": "Không ngừng hoặc tự đổi thuốc đang dùng vì quảng cáo. Hỏi bác sĩ hoặc dược sĩ trước.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Không ngừng hoặc tự đổi thuốc đang dùng vì quảng cáo. Hỏi bác sĩ hoặc dược sĩ trước."
+      },
+      {
+       "text": "Gặp tin đáng ngờ, đừng chia sẻ tiếp vào nhóm Zalo. Nhờ Trạm y tế phường hoặc tình nguyện viên kiểm tra giúp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null,
+       "photo_brief": "Chụp màn hình Android ứng với bước này; dùng lại ảnh của bản dễ nếu cùng màn hình. Nội dung bước: Gặp tin đáng ngờ, đừng chia sẻ tiếp vào nhóm Zalo. Nhờ Trạm y tế phường hoặc tình nguyện viên kiểm tra giúp."
       }
      ]
     }

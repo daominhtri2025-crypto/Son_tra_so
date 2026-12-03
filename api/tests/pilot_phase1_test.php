@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Kiểm thử Giai đoạn 1: khung 8 miền M0–M7, gói "An toàn số tối thiểu", 21 bài Đợt 1 ở trạng thái nháp,
+ * Kiểm thử Giai đoạn 1: khung 8 miền M0–M7, gói "An toàn số tối thiểu", 24 bài Đợt 1 (kể cả 3 bài y tế) ở trạng thái nháp, danh sách ảnh Android cần chụp,
  * thẩm định bài y tế, phiếu quan sát trước–sau, in thẻ hàng loạt theo tổ và chỉ số (a), (b), (c) với ẩn nhóm < 5.
  * Được run.php nạp sau editorial_support_test.php (dùng $router, $pdo, $container, $adminCookie, $volCookie, $volId, call(), cookieFrom()).
  */
@@ -25,7 +25,7 @@ $g = PrivacyGuard::apply(['a' => ['numerator' => 1, 'denominator' => 2], 'b' => 
 check($g['a']['suppressed'] && $g['b']['suppressed'], 'Mọi ô đều dưới 5 thì đều bị ẩn');
 check(PrivacyGuard::percent(1, 3) === 33.3 && PrivacyGuard::percent(1, 0) === null, 'Tỷ lệ phần trăm làm tròn 1 chữ số; mẫu số 0 → null');
 
-echo "[Tích hợp] Khung năng lực và 21 bài Đợt 1 (nháp)\n";
+echo "[Tích hợp] Khung năng lực và 24 bài Đợt 1 (nháp)\n";
 $r = call($router, 'GET', '/competency', [], null, [], '10.8.0.1');
 $codes = array_column($r->body['areas'], 'code');
 check($r->status === 200 && $codes === ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'], 'Khung có đủ 8 miền M0–M7, công khai');
@@ -44,12 +44,12 @@ $publicBefore = count(call($router, 'GET', '/lessons', [], null, [], '10.8.0.2')
 $seeder = $container->get(ContentSeeder::class);
 $seedFile = __DIR__ . '/../database/seed/lessons_phase1.json';
 $res = $seeder->seed($seedFile);
-check($res['inserted'] === 21 && $res['areasAssigned'] === 9 && $res['bundleLessons'] === 8, 'Nạp 21 bài, gán miền cho 9 bài cũ, gói có 8 bài');
+check($res['inserted'] === 24 && $res['areasAssigned'] === 9 && $res['bundleLessons'] === 8, 'Nạp 24 bài, gán miền cho 9 bài cũ, gói có 8 bài');
 $res = $seeder->seed($seedFile);
 check($res['inserted'] === 0, 'Nạp lại: không thêm trùng, không ghi đè');
-check(count(call($router, 'GET', '/lessons', [], null, [], '10.8.0.3')->body['lessons']) === $publicBefore, 'Bài mới là nháp: người học chưa thấy bài nào trong 21 bài (chưa qua thẩm định)');
+check(count(call($router, 'GET', '/lessons', [], null, [], '10.8.0.3')->body['lessons']) === $publicBefore, 'Bài mới là nháp: người học chưa thấy bài nào trong 24 bài (chưa qua thẩm định)');
 $statuses = $pdo->query("SELECT status, COUNT(*) FROM lessons WHERE lesson_no >= 9 GROUP BY status")->fetchAll(PDO::FETCH_KEY_PAIR);
-check($statuses === ['draft' => 21], 'Cả 21 bài ở trạng thái nháp, không tự coi là đã duyệt');
+check($statuses === ['draft' => 24], 'Cả 24 bài ở trạng thái nháp, không tự coi là đã duyệt');
 $r = call($router, 'POST', '/lessons/15/check', ['choice' => 0], null, [], '10.8.0.4');
 check($r->status === 404, 'Chưa đăng thì không chấm được (không lộ đáp án bài nháp)');
 $noVariant = (int) $pdo->query("SELECT COUNT(*) FROM lessons l WHERE l.lesson_no >= 9 AND ((SELECT COUNT(*) FROM lesson_steps s WHERE s.lesson_no = l.lesson_no AND s.level = 'easy') = 0
@@ -62,15 +62,23 @@ check($m5 === 8, 'Gói "An toàn số tối thiểu" gồm đúng 8 bài thuộc
 $volunteerLessons = (int) $pdo->query("SELECT COUNT(*) FROM lessons WHERE audience = 'volunteer'")->fetchColumn();
 check($volunteerLessons === 4, 'Có 4 bài khóa nòng cốt dành cho tình nguyện viên');
 $r = call($router, 'GET', '/admin/lessons', [], $adminCookie, [], '10.8.0.5');
-check(count($r->body['lessons']) === $publicBefore + 21 && $r->body['lessons'][count($r->body['lessons']) - 1]['status'] === 'draft', 'Quản trị thấy cả 21 bài nháp');
+check(count($r->body['lessons']) === $publicBefore + 24 && $r->body['lessons'][count($r->body['lessons']) - 1]['status'] === 'draft', 'Quản trị thấy cả 24 bài nháp');
 $exams = $pdo->query('SELECT quiz_json FROM lessons WHERE lesson_no >= 9')->fetchAll(PDO::FETCH_COLUMN);
 $badQuiz = array_filter($exams, static function (string $json): bool {
     $q = json_decode($json, true);
     return !isset($q['options'][$q['correctChoice']]) || count($q['options']) < 2;
 });
-check($badQuiz === [], 'Câu hỏi của 21 bài đều có đáp án đúng nằm trong phương án');
+check($badQuiz === [], 'Câu hỏi của 24 bài đều có đáp án đúng nằm trong phương án');
 
 echo "[Tích hợp] Thẩm định bài y tế: Trạm y tế phường\n";
+$health = $pdo->query("SELECT lesson_no, status, area_code FROM lessons WHERE review_tag = 'health' ORDER BY lesson_no")->fetchAll();
+check(count($health) === 3 && array_column($health, 'lesson_no') === [30, 31, 32] && array_unique(array_column($health, 'status')) === ['draft'] && array_unique(array_column($health, 'area_code')) === ['M5'],
+    '3 bài y tế số (30–32) thuộc miền M5, gắn thẻ y tế, trạng thái nháp');
+$healthLevels = $pdo->query("SELECT COUNT(DISTINCT CONCAT(lesson_no, level)) FROM lesson_steps WHERE lesson_no IN (30, 31, 32)")->fetchColumn();
+check((int) $healthLevels === 6, 'Bài y tế đều có đủ bản dễ và bản đầy đủ');
+call($router, 'POST', '/admin/lessons/30/tested', [], $adminCookie, [], '10.8.1.30');
+call($router, 'POST', '/admin/lessons/30/submit-review', [], $adminCookie, [], '10.8.1.31');
+check($pdo->query("SELECT GROUP_CONCAT(org) FROM review_requests WHERE lesson_no = 30 AND status = 'pending'")->fetchColumn() === 'health', 'Bài y tế 30 gửi đúng Trạm y tế phường (không gửi Công an)');
 $r = call($router, 'PUT', '/admin/lessons/21/meta', ['review_tag' => 'khong-co'], $adminCookie, [], '10.8.1.1');
 check($r->status === 400, 'Thẻ thẩm định không hợp lệ bị từ chối');
 $r = call($router, 'PUT', '/admin/lessons/21/meta', ['area_code' => 'M9'], $adminCookie, [], '10.8.1.2');
@@ -267,3 +275,45 @@ $delCookie = cookieFrom(call($router, 'POST', '/auth/phone', ['phone' => $learne
 $r = call($router, 'POST', '/me/delete', ['confirm' => 'XÓA'], $delCookie, [], '10.8.8.4');
 $kept = $pdo->query("SELECT COUNT(*), SUM(note IS NOT NULL) FROM assessment_sessions WHERE learner_id = '{$learnerWithNote}'")->fetch(PDO::FETCH_NUM);
 check($r->status === 200 && (int) $kept[0] === 2 && (int) $kept[1] === 0, 'Xóa tài khoản: giữ mức đo ẩn danh, xóa ghi chú tự do');
+
+echo "[Tích hợp] Danh sách ảnh Android cần chụp\n";
+$r = call($router, 'GET', '/photo-tasks', [], $guestCookie, [], '10.9.0.1');
+check($r->status === 403, 'Học viên không xem được danh sách ảnh cần chụp');
+$r = call($router, 'GET', '/photo-tasks', [], $volCookie, [], '10.9.0.2', ['level' => 'easy']);
+$easyTasks = $r->body['tasks'] ?? [];
+check($r->status === 200 && $r->body['total'] === count($easyTasks) && $r->body['done'] === 0 && count($easyTasks) >= 60, 'Tình nguyện viên xem được danh sách: ' . count($easyTasks) . ' bước bản dễ cần ảnh');
+check(array_unique(array_column($easyTasks, 'level')) === ['easy'] && strlen($easyTasks[0]['brief']) > 20, 'Mỗi việc có mô tả cụ thể cần chụp gì');
+check(array_diff(array_unique(array_column($easyTasks, 'lesson')), range(9, 32)) === [], 'Danh sách chỉ gồm các bài Đợt 1 mới (9–32)');
+$noPhoto = (int) $pdo->query("SELECT COUNT(*) FROM lesson_steps WHERE lesson_no IN (26, 27) AND photo_brief IS NOT NULL")->fetchColumn();
+check($noPhoto === 0, 'Bài khóa nòng cốt chỉ có lời nói (26, 27) không bị yêu cầu chụp ảnh');
+$r = call($router, 'GET', '/photo-tasks', [], $adminCookie, [], '10.9.0.3', ['level' => 'full']);
+check($r->status === 200 && $r->body['total'] > 40 && array_unique(array_column($r->body['tasks'], 'level')) === ['full'], 'Lọc theo bản đầy đủ');
+
+$img1 = \SonTra\Services\MediaService::publicPrefix() . '/image-aaaaaaaaaaaaaaaaaaaa.webp';
+$img2 = \SonTra\Services\MediaService::publicPrefix() . '/image-bbbbbbbbbbbbbbbbbbbb.webp';
+$r = call($router, 'PUT', '/photo-tasks/9/easy/1', ['imageUrl' => 'https://ngoai.example/a.jpg', 'imageAlt' => 'Màn hình chính Android'], $volCookie, [], '10.9.1.1');
+check($r->status === 400, 'Ảnh phải là ảnh đã tải lên hệ thống');
+$r = call($router, 'PUT', '/photo-tasks/9/easy/1', ['imageUrl' => $img1, 'imageAlt' => ''], $volCookie, [], '10.9.1.2');
+check($r->status === 400, 'Ảnh phải có mô tả');
+$r = call($router, 'PUT', '/photo-tasks/9/easy/99', ['imageUrl' => $img1, 'imageAlt' => 'Màn hình chính Android'], $volCookie, [], '10.9.1.3');
+check($r->status === 404, 'Bước không tồn tại → 404');
+$r = call($router, 'PUT', '/photo-tasks/9/easy/1', ['imageUrl' => $img1, 'imageAlt' => 'Màn hình chính Android, khoanh biểu tượng Điện thoại'], $volCookie, [], '10.9.1.4');
+check($r->status === 200 && $pdo->query("SELECT status FROM lessons WHERE lesson_no = 9")->fetchColumn() === 'draft', 'Tình nguyện viên gắn ảnh vào bước còn trống; bài vẫn là nháp');
+$r = call($router, 'GET', '/photo-tasks', [], $volCookie, [], '10.9.1.5', ['level' => 'easy']);
+check($r->body['done'] === 1 && $r->body['total'] === count($easyTasks), 'Số bước đã có ảnh tăng lên 1');
+$r = call($router, 'PUT', '/photo-tasks/9/easy/1', ['imageUrl' => $img2, 'imageAlt' => 'Ảnh thay thế'], $volCookie, [], '10.9.1.6');
+check($r->status === 403, 'Tình nguyện viên không ghi đè ảnh đã có');
+$r = call($router, 'PUT', '/photo-tasks/9/easy/1', ['imageUrl' => $img2, 'imageAlt' => 'Ảnh thay thế'], $adminCookie, [], '10.9.1.7');
+check($r->status === 200 && $pdo->query("SELECT image_url FROM lesson_steps WHERE lesson_no = 9 AND level = 'easy' AND step_no = 1")->fetchColumn() === $img2, 'Quản trị viên thay được ảnh');
+$r = call($router, 'PUT', '/photo-tasks/9/easy/2', ['imageUrl' => $img1, 'imageAlt' => 'Danh bạ mẫu'], $guestCookie, [], '10.9.1.8');
+check($r->status === 403, 'Học viên không gắn được ảnh');
+
+// Bài đang thẩm định: gắn ảnh là sửa nội dung, bài về nháp và yêu cầu thẩm định cũ hết hiệu lực.
+$before = $pdo->query("SELECT status FROM lessons WHERE lesson_no = 15")->fetchColumn();
+$r = call($router, 'PUT', '/photo-tasks/15/easy/1', ['imageUrl' => $img1, 'imageAlt' => 'Cài đặt, màn hình khóa'], $adminCookie, [], '10.9.1.9');
+$after = $pdo->query("SELECT status FROM lessons WHERE lesson_no = 15")->fetchColumn();
+$superseded = (int) $pdo->query("SELECT COUNT(*) FROM review_requests WHERE lesson_no = 15 AND status = 'superseded'")->fetchColumn();
+check($before === 'in_review' && $after === 'draft' && $superseded >= 1 && $r->status === 200, 'Gắn ảnh vào bài đang thẩm định: bài về nháp, yêu cầu cũ hết hiệu lực');
+$view = call($router, 'GET', '/admin/lessons', [], $adminCookie, [], '10.9.2.1')->body['lessons'];
+$l9 = array_values(array_filter($view, static fn(array $l): bool => $l['lesson'] === 9))[0];
+check(($l9['variants']['easy']['steps'][1]['photo_brief'] ?? '') !== '' && $l9['variants']['easy']['steps'][0]['image_url'] === $img2, 'Quản trị thấy cả mô tả cần chụp lẫn ảnh đã gắn');

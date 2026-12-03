@@ -67,7 +67,12 @@ final class ContentController
     /** Tệp đa phương tiện gửi dạng multipart/form-data: fields "kind" (video|audio) và "file". */
     public function uploadMedia(Request $req, array $params): Response
     {
-        $this->requireAdmin($req);
+        // Quản trị viên tải mọi loại; tình nguyện viên chỉ tải ảnh minh họa (chụp Android) cho bước học.
+        $account = $this->authenticator->required($req);
+        $isPhoto = $account['role'] === 'volunteer' && (int) $account['must_change'] === 0 && ($_POST['kind'] ?? '') === 'image';
+        if ($account['role'] !== 'admin' && !$isPhoto) {
+            throw new HttpException(403, 'Chỉ Quản trị viên được tải tệp đa phương tiện (tình nguyện viên chỉ tải được ảnh minh họa).');
+        }
         $file = $_FILES['file'] ?? null;
         if (!is_array($file) || ($file['error'] ?? UPLOAD_ERR_NO_FILE) !== UPLOAD_ERR_OK) {
             throw new HttpException(400, 'Tải tệp lên thất bại hoặc tệp vượt giới hạn máy chủ (upload_max_filesize).');

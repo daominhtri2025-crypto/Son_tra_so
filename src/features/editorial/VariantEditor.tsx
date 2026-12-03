@@ -142,6 +142,12 @@ export const VariantEditor: React.FC<{ initial: Variants; onSave: (variants: Var
                     Bỏ ảnh
                   </button>
                 )}
+                {step.photo_brief && !step.image_url && (
+                  <p className="text-sm text-gray-900 bg-amber-50 border border-amber-600 rounded-xl p-2">
+                    <strong>Cần chụp: </strong>
+                    {step.photo_brief}
+                  </p>
+                )}
                 <input
                   className={field}
                   placeholder="Mô tả ảnh cho người dùng trình đọc màn hình (bắt buộc khi có ảnh)"
