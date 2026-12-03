@@ -79,7 +79,7 @@ export const GoogleSignInButton: React.FC<Props> = ({ onCredential, onError }) =
 
   if (!CLIENT_ID) {
     return (
-      <p className="text-xs text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
+      <p className="text-sm text-amber-700 bg-amber-50 border border-amber-200 rounded-xl p-3">
         Đăng nhập Google chưa được cấu hình trên hệ thống. Vui lòng dùng email và mật khẩu.
       </p>
     );
@@ -88,7 +88,7 @@ export const GoogleSignInButton: React.FC<Props> = ({ onCredential, onError }) =
   return (
     <div className="flex flex-col items-center gap-2 min-h-[44px]">
       <div ref={containerRef} />
-      {!ready && <span className="text-xs text-gray-500">Đang tải dịch vụ đăng nhập Google…</span>}
+      {!ready && <span className="text-sm text-gray-500">Đang tải dịch vụ đăng nhập Google…</span>}
     </div>
   );
 };

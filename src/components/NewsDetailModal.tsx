@@ -37,7 +37,7 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
           type="button"
           onClick={onClose}
           aria-label="Đóng"
-          className="absolute right-4 top-4 text-gray-400 hover:text-gray-700 min-h-[44px] min-w-[44px] flex items-center justify-center"
+          className="absolute right-4 top-4 text-gray-600 hover:text-gray-700 min-h-[44px] min-w-[44px] flex items-center justify-center"
         >
           <X className="w-5 h-5" />
         </button>
@@ -46,7 +46,7 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
           <img src={item.image_url} alt={item.title} className="w-full max-h-80 object-cover rounded-2xl" />
         )}
 
-        <p className="text-xs text-gray-500">{formatUtcPlus7(item.published_at)}</p>
+        <p className="text-sm text-gray-500">{formatUtcPlus7(item.published_at)}</p>
         <h2 id="news-detail-title" className="text-xl sm:text-2xl font-black text-gray-900 leading-snug pr-8">
           {item.title}
         </h2>

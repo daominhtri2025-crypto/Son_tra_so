@@ -37,7 +37,7 @@ export const AccessDenied: React.FC<AccessDeniedProps> = ({
       </div>
 
       <div className="space-y-2">
-        <span className="bg-rose-100 text-rose-800 text-xs font-black uppercase px-3 py-1 rounded-full font-mono">
+        <span className="bg-rose-100 text-rose-800 text-sm font-black uppercase px-3 py-1 rounded-full font-mono">
           HTTP 403 FORBIDDEN — TRUY CẬP BỊ TỪ CHỐI
         </span>
         <h2 className="text-2xl font-black text-gray-900">
@@ -48,13 +48,13 @@ export const AccessDenied: React.FC<AccessDeniedProps> = ({
         </p>
       </div>
 
-      <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-left text-xs sm:text-sm text-rose-950 space-y-2">
+      <div className="bg-rose-50 border border-rose-200 rounded-2xl p-4 text-left text-sm text-rose-950 space-y-2">
         <div className="flex items-center gap-2 font-bold text-rose-900">
           <Lock className="w-4 h-4 text-rose-600 shrink-0" />
           <span>Lý do từ chối truy cập:</span>
         </div>
         <p className="font-medium pl-6">{reason}</p>
-        <div className="pt-2 border-t border-rose-200/80 flex flex-wrap justify-between text-xs text-rose-800">
+        <div className="pt-2 border-t border-rose-200/80 flex flex-wrap justify-between text-sm text-rose-800">
           <span>Vai trò phiên hiện tại: <strong>{roleNames[currentRole] || currentRole}</strong></span>
           <span>Phân hệ yêu cầu: <strong>{roleNames[targetRole] || targetRole}</strong></span>
         </div>

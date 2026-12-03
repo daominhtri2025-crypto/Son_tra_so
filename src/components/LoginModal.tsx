@@ -9,6 +9,7 @@
  */
 
 import React, { useEffect, useState } from 'react';
+import { navigate, PATHS } from '../shared/navigation';
 import { GoogleSignInButton, GOOGLE_SIGNIN_ENABLED } from './GoogleSignInButton';
 import { ForgotPasswordForm } from './PasswordResetModal';
 import { Role } from '../types';
@@ -46,6 +47,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
   const [email, setEmail] = useState<string>('');
   const [password, setPassword] = useState<string>('');
   const [fullName, setFullName] = useState<string>('');
+  const [acceptPrivacy, setAcceptPrivacy] = useState<boolean>(false);
 
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [successMessage, setSuccessMessage] = useState<string | null>(null);
@@ -108,7 +110,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       const response = await apiClient.request({
         method: 'POST',
         path: '/auth/register',
-        body: { email, password, fullName },
+        body: { email, password, fullName, acceptPrivacy },
       });
 
       if (response.status === 201) {
@@ -160,7 +162,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         <button
           type="button"
           onClick={onClose}
-          className="absolute right-5 top-5 p-2 rounded-full text-gray-400 hover:text-gray-600 hover:bg-gray-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
+          className="absolute right-5 top-5 p-2 rounded-full text-gray-600 hover:text-gray-600 hover:bg-gray-100 transition min-h-[44px] min-w-[44px] flex items-center justify-center"
           aria-label="Đóng cửa sổ"
         >
           <X className="w-5 h-5" />
@@ -168,13 +170,13 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
         {/* Tiêu đề */}
         <div>
-          <span className="bg-emerald-100 text-emerald-800 text-xs font-bold px-2.5 py-1 rounded-md uppercase font-mono">
+          <span className="bg-emerald-100 text-emerald-800 text-sm font-bold px-2.5 py-1 rounded-md uppercase font-mono">
             Hệ thống Định danh Sơn Trà Số
           </span>
           <h3 className="text-2xl font-black text-gray-900 mt-1">
             Đăng nhập / Đăng ký Tài khoản
           </h3>
-          <p className="text-xs sm:text-sm text-gray-600 mt-1">
+          <p className="text-sm text-gray-600 mt-1">
             Chọn đúng vai trò và phương thức xác thực để truy cập phân hệ được cấp quyền.
           </p>
         </div>
@@ -184,39 +186,39 @@ export const LoginModal: React.FC<LoginModalProps> = ({
           <button
             type="button"
             onClick={() => handleTabChange('learner')}
-            className={`min-h-[44px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 transition ${
+            className={`min-h-[44px] py-2 px-3 rounded-xl text-sm font-bold flex flex-col items-center justify-center gap-1 transition ${
               activeTab === 'learner'
                 ? 'bg-white text-emerald-950 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <BookOpen className="w-4 h-4 text-emerald-600" />
+            <BookOpen className="w-4 h-4 text-emerald-700" />
             <span>Học viên</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange('volunteer')}
-            className={`min-h-[44px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 transition ${
+            className={`min-h-[44px] py-2 px-3 rounded-xl text-sm font-bold flex flex-col items-center justify-center gap-1 transition ${
               activeTab === 'volunteer'
                 ? 'bg-white text-emerald-950 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <UserCheck className="w-4 h-4 text-amber-600" />
+            <UserCheck className="w-4 h-4 text-amber-700" />
             <span>Tình nguyện viên</span>
           </button>
 
           <button
             type="button"
             onClick={() => handleTabChange('admin')}
-            className={`min-h-[44px] py-2 px-3 rounded-xl text-xs sm:text-sm font-bold flex flex-col items-center justify-center gap-1 transition ${
+            className={`min-h-[44px] py-2 px-3 rounded-xl text-sm font-bold flex flex-col items-center justify-center gap-1 transition ${
               activeTab === 'admin'
                 ? 'bg-white text-emerald-950 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <Shield className="w-4 h-4 text-purple-600" />
+            <Shield className="w-4 h-4 text-purple-700" />
             <span>Quản trị viên</span>
           </button>
         </div>
@@ -224,7 +226,17 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         {/* PHÂN HỆ HỌC VIÊN: HỖ TRỢ XÁC THỰC KÉP */}
         {activeTab === 'learner' && (
           <div className="space-y-4">
-            <div className="flex items-center gap-2 border-b border-gray-100 pb-2 text-xs font-bold text-gray-500">
+            <button
+              type="button"
+              onClick={() => {
+                onClose();
+                navigate(PATHS.cardLogin);
+              }}
+              className="w-full min-h-[52px] rounded-xl bg-amber-400 hover:bg-amber-300 text-gray-950 font-black flex items-center justify-center gap-2"
+            >
+              <KeyRound className="w-5 h-5" aria-hidden="true" /> Có thẻ học viên hoặc mã PIN? Đăng nhập tại đây
+            </button>
+            <div className="flex items-center gap-2 border-b border-gray-100 pb-2 text-sm font-bold text-gray-500">
               {GOOGLE_SIGNIN_ENABLED && (
                 <>
                   <button
@@ -238,7 +250,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   >
                     Tài khoản Google
                   </button>
-                  <span className="text-gray-300">|</span>
+                  <span className="text-gray-500">|</span>
                 </>
               )}
               <button
@@ -252,7 +264,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               >
                 Đăng nhập Email / Mã số
               </button>
-              <span className="text-gray-300">|</span>
+              <span className="text-gray-500">|</span>
               <button
                 type="button"
                 onClick={() => setLearnerAuthMode('register')}
@@ -269,8 +281,12 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             {/* Chế độ 1: Google Identity Services (máy chủ xác minh ID token) */}
             {learnerAuthMode === 'google' && (
               <div className="space-y-4 py-2">
-                <p className="text-xs text-gray-600 text-center">
-                  Đăng nhập bằng tài khoản Google. Máy chủ xác minh tài khoản với Google và tự tạo hồ sơ học viên ở lần đầu.
+                <p className="text-sm text-gray-600 text-center">
+                  Đăng nhập bằng tài khoản Google. Lần đầu đăng nhập, hệ thống tạo hồ sơ học viên và bạn đồng ý với{' '}
+                  <a href={PATHS.privacy} target="_blank" rel="noreferrer" className="font-bold text-emerald-900 underline">
+                    chính sách quyền riêng tư
+                  </a>
+                  .
                 </p>
                 <GoogleSignInButton onCredential={handleGoogleCredential} onError={setErrorMessage} />
               </div>
@@ -282,9 +298,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             {learnerAuthMode === 'login' && !showForgot && (
               <form onSubmit={handleLoginSubmit} className="space-y-3">
                 <div>
-                  <label htmlFor="login-email" className="block text-xs font-bold text-gray-700 mb-1">Email</label>
+                  <label htmlFor="login-email" className="block text-sm font-bold text-gray-700 mb-1">Email</label>
                   <div className="relative">
-                    <User className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+                    <User className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
                     <input
                       id="login-email"
                       type="email"
@@ -297,7 +313,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   </div>
                 </div>
                 <div>
-                  <label htmlFor="login-password" className="block text-xs font-bold text-gray-700 mb-1">Mật khẩu</label>
+                  <label htmlFor="login-password" className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu</label>
                   <input
                     id="login-password"
                     type="password"
@@ -316,7 +332,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <KeyRound className="w-4 h-4" />
                   Đăng nhập
                 </button>
-                <button type="button" onClick={() => setShowForgot(true)} className="w-full text-xs font-semibold text-emerald-800 underline">
+                <button type="button" onClick={() => setShowForgot(true)} className="w-full text-sm font-semibold text-emerald-800 underline">
                   Quên mật khẩu?
                 </button>
               </form>
@@ -326,7 +342,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             {learnerAuthMode === 'register' && (
               <form onSubmit={handleRegisterLearner} className="space-y-3">
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Họ và tên học viên:</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Họ và tên học viên:</label>
                   <input
                     type="text"
                     value={fullName}
@@ -338,7 +354,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Địa chỉ Email:</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Địa chỉ Email:</label>
                   <input
                     type="email"
                     value={email}
@@ -350,8 +366,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
 
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">
-                    Mật khẩu (10 - 200 ký tự - PBKDF2 100k vòng):
+                  <label className="block text-sm font-bold text-gray-700 mb-1">
+                    Mật khẩu (ít nhất 10 ký tự):
                   </label>
                   <input
                     type="password"
@@ -364,6 +380,23 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     required
                   />
                 </div>
+
+                <label className="flex items-start gap-2 text-sm text-gray-800">
+                  <input
+                    type="checkbox"
+                    checked={acceptPrivacy}
+                    onChange={(e) => setAcceptPrivacy(e.target.checked)}
+                    className="w-5 h-5 mt-0.5 shrink-0"
+                    required
+                  />
+                  <span>
+                    Tôi đã đọc và đồng ý với{' '}
+                    <a href={PATHS.privacy} target="_blank" rel="noreferrer" className="font-bold text-emerald-900 underline">
+                      chính sách quyền riêng tư
+                    </a>
+                    .
+                  </span>
+                </label>
 
                 <button
                   type="submit"
@@ -381,15 +414,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         {/* PHÂN HỆ TÌNH NGUYỆN VIÊN (QUẢN LÝ BỞI ADMIN) */}
         {activeTab === 'volunteer' && (
           <div className="space-y-4">
-            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs">
+            <div className="p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-sm">
               <strong>Lưu ý bảo mật:</strong> Tình nguyện viên <em>KHÔNG tự đăng ký</em> tài khoản. Toàn bộ tài khoản tình nguyện viên do Quản trị viên cấp phát trực tiếp.
             </div>
 
             <form onSubmit={handleLoginSubmit} className="space-y-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Email tình nguyện viên:</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Email tình nguyện viên:</label>
                 <div className="relative">
-                  <Mail className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+                  <Mail className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
                   <input
                     type="email"
                     value={email}
@@ -401,9 +434,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               </div>
 
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Mật khẩu:</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu:</label>
                 <div className="relative">
-                  <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+                  <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
                   <input
                     type="password"
                     value={password}
@@ -430,9 +463,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
         {activeTab === 'admin' && (
           <form onSubmit={handleLoginSubmit} className="space-y-3">
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Email Quản trị viên:</label>
+              <label className="block text-sm font-bold text-gray-700 mb-1">Email Quản trị viên:</label>
               <div className="relative">
-                <Mail className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+                <Mail className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
                 <input
                   type="email"
                   value={email}
@@ -444,9 +477,9 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Mật khẩu Quản trị:</label>
+              <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu Quản trị:</label>
               <div className="relative">
-                <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+                <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
                 <input
                   type="password"
                   value={password}
@@ -470,15 +503,15 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
         {/* Thông báo lỗi / thành công */}
         {errorMessage && (
-          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
+          <div className="p-3.5 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-2">
             <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
             <span>{errorMessage}</span>
           </div>
         )}
 
         {successMessage && (
-          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-xs flex items-start gap-2">
-            <CheckCircle className="w-4 h-4 text-emerald-600 shrink-0 mt-0.5" />
+          <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-emerald-800 text-sm flex items-start gap-2">
+            <CheckCircle className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
             <span>{successMessage}</span>
           </div>
         )}
