@@ -64,8 +64,10 @@ final class PilotRepository
     }
 
     /**
-     * Số học viên đang hoạt động theo tổ thí điểm và số thuộc nhóm yếu thế
-     * (người cao tuổi, người kém công nghệ, hoặc tự khai nhóm ưu tiên).
+     * Số học viên đang hoạt động theo tổ thí điểm và số thuộc nhóm yếu thế, tính theo SỐ NGƯỜI DUY NHẤT (mỗi hồ sơ một dòng):
+     * người cao tuổi, người kém kỹ năng số (gồm thu nhập thấp, khuyết tật nhẹ), hoặc người thuộc nhóm ưu tiên 1 do
+     * tự chọn khi vào hệ thống hay do tình nguyện viên, tổ dân phố ghi nhận trên phiếu giấy (priority_flag).
+     * Một người thuộc nhiều nhóm cùng lúc vẫn chỉ được đếm một lần (chủ dự án chốt 03/12/2026).
      *
      * @return array<int, array{total:int, priority:int}> group_id → số liệu
      */

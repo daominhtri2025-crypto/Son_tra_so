@@ -209,6 +209,25 @@ check($m['c']['total']['denominator'] === 15 && $m['c']['total']['numerator'] ==
 check($c['Tổ thí điểm 2']['suppressed'] && $c['Tổ thí điểm 1']['suppressed'], '(c) Cùng quy tắc ẩn nhóm nhỏ');
 check(!str_contains(json_encode($r->body), $learners['P1'][0]['id']) && !str_contains(json_encode($r->body), 'Học viên P1'), 'Bảng chỉ số không chứa dữ liệu định danh');
 check((int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action = 'metrics.view'")->fetchColumn() >= 1, 'Mỗi lần xem bảng chỉ số được ghi nhật ký');
+// (c) tính theo số người duy nhất: người vừa cao tuổi vừa tự khai ưu tiên chỉ đếm một lần.
+$pdo->exec("UPDATE residential_groups SET is_pilot = 0 WHERE id IN ({$groupIds['P1']}, {$groupIds['P2']}, {$groupIds['P3']})");
+$g4 = call($router, 'POST', '/admin/groups', ['name' => 'Tổ thí điểm 4'], $adminCookie, [], '10.8.6.10')->body['group']['id'];
+call($router, 'PUT', "/admin/groups/{$g4}/pilot", ['isPilot' => true], $adminCookie, [], '10.8.6.11');
+$mix = [
+    ['persona' => 'elder', 'priority' => true],      // cao tuổi + tự khai ưu tiên: đếm 1 lần
+    ['persona' => 'elder', 'priority' => true],      // như trên
+    ['persona' => 'elder'],                          // chỉ cao tuổi
+    ['persona' => 'low_digital', 'priority' => true], // kém kỹ năng số + ưu tiên
+    ['persona' => 'worker'],                         // không thuộc nhóm yếu thế
+];
+foreach ($mix as $i => $extra) {
+    call($router, 'POST', '/volunteer/learners', ['fullName' => "Học viên T4-{$i}", 'phone' => sprintf('0905 118 %03d', $i), 'groupId' => $g4, 'consent' => true] + $extra, $adminCookie, [], '10.8.6.12');
+}
+$r = call($router, 'GET', '/admin/pilot/metrics', [], $adminCookie, [], '10.8.6.13');
+$c4 = $r->body['metrics']['c']['total'];
+check($c4['denominator'] === 5 && $c4['numerator'] === 4 && $c4['percent'] === 80.0, '(c) Số người duy nhất: 4/5 người thuộc nhóm yếu thế, người thuộc nhiều nhóm chỉ đếm một lần');
+$pdo->exec("UPDATE residential_groups SET is_pilot = 0 WHERE id = {$g4}");
+$pdo->exec("UPDATE residential_groups SET is_pilot = 1 WHERE id IN ({$groupIds['P2']})");
 $pdo->exec("UPDATE residential_groups SET is_pilot = 0 WHERE id IN ({$groupIds['P1']}, {$groupIds['P3']})");
 $r = call($router, 'GET', '/admin/pilot/metrics', [], $adminCookie, [], '10.8.6.3');
 check($r->body['metrics']['a']['total']['suppressed'] === true && $r->body['metrics']['a']['total']['display'] === '< 5', 'Chỉ còn tổ 2 người là thí điểm: tổng chung cũng hiển thị "< 5"');
