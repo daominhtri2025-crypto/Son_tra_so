@@ -11,6 +11,7 @@ require __DIR__ . '/../bootstrap.php';
 
 use SonTra\Support\Database;
 use SonTra\Support\Env;
+use SonTra\Support\Migrator;
 
 if (PHP_SAPI !== 'cli') {
     exit("Chỉ chạy từ dòng lệnh.\n");
@@ -49,13 +50,20 @@ if (extension_loaded('pdo_mysql') && Env::get('DB_NAME') !== '') {
         $databases = $pdo->query('SHOW DATABASES')->fetchAll(\PDO::FETCH_COLUMN);
         echo "         Các CSDL trên máy chủ này: " . implode(', ', array_diff($databases, ['information_schema', 'mysql', 'performance_schema', 'sys'])) . "\n";
         echo "         → Nếu CSDL '" . Env::get('DB_NAME') . "' không có trong danh sách trên, bạn đang nhìn nhầm máy chủ (ví dụ SQL Server). Tạo CSDL bằng: php api/bin/create_database.php\n";
-        $tables = $pdo->query('SHOW TABLES')->fetchAll(\PDO::FETCH_COLUMN);
-        $required = ['accounts', 'sessions', 'rate_limits', 'lessons', 'lesson_versions', 'learner_progress', 'assessments', 'news', 'password_resets'];
-        $missing = array_diff($required, $tables);
-        $line($missing === [], 'Đủ 9 bảng' . ($missing ? ' (thiếu: ' . implode(', ', $missing) . ')' : ''), 'Chạy: php api/bin/migrate.php');
-        if ($missing === []) {
+        // Trạng thái migration: thiếu migration nào thì báo đúng tên để chạy migrate.php.
+        $migrator = Migrator::forApp($pdo);
+        $applied = $migrator->applied();
+        $pending = array_values(array_filter($migrator->available(), static fn(array $m): bool => !isset($applied[$m['version']])));
+        $line(
+            $pending === [],
+            'Cơ sở dữ liệu đã áp dụng đủ ' . count($migrator->available()) . ' migration' . ($pending ? ' (chưa chạy: ' . implode(', ', array_column($pending, 'name')) . ')' : ''),
+            'Chạy: php api/bin/migrate.php'
+        );
+        if ($pending === []) {
             $count = (int) $pdo->query('SELECT COUNT(*) FROM lessons')->fetchColumn();
-            $line($count > 0, "Có nội dung bài học ({$count} bài)", 'Chạy: php api/bin/seed.php');
+            $line($count > 0, "Có nội dung bài học ({$count} bài)", 'Chạy: php api/bin/seed.php rồi php api/bin/seed_phase1.php');
+            $admins = (int) $pdo->query("SELECT COUNT(*) FROM accounts WHERE role = 'admin' AND active = 1")->fetchColumn();
+            $line($admins > 0, "Có tài khoản Quản trị viên ({$admins})", 'Chạy: php api/bin/create_admin.php email@vi-du.vn "Họ và tên"');
         }
     } catch (\Throwable $e) {
         $line(false, 'Kết nối MySQL: ' . $e->getMessage(), 'Kiểm tra MySQL đang chạy, DB_USER, DB_PASS, DB_NAME trong api/.env.');

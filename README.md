@@ -31,3 +31,7 @@ Xem **[docs/HUONG_DAN_TRIEN_KHAI.md](docs/HUONG_DAN_TRIEN_KHAI.md)**. Tóm tắt
 - `docs/SUA_LOI.md`: ánh xạ phát hiện → cách sửa → bằng chứng kiểm thử.
 - `docs/BAO_CAO_PHAN_TICH_SON_TRA_SO.md`: phân tích mã nguồn ban đầu.
 - `docs/spec/MASTER_SPEC_SON_TRA_SO_d7642915.md`: đặc tả chính thức (lưu ý: mô tả kiến trúc Next.js/D1 khác với mã hiện tại).
+
+## Chạy và kiểm tra trên máy Windows
+
+Xem **[docs/HUONG_DAN_CHAY_VA_KIEM_TRA.md](docs/HUONG_DAN_CHAY_VA_KIEM_TRA.md)**: đồng bộ mã, cấu hình, CSDL, dữ liệu thử, kiểm thử tự động và checklist kiểm tra thủ công.

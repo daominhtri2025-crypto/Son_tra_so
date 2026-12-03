@@ -1,0 +1,368 @@
+# Hướng dẫn chạy và kiểm tra Sơn Trà Số trên máy Windows
+
+Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
+
+Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột phải vào thư mục → *Open in Terminal*, hoặc gõ `powershell` vào thanh địa chỉ của File Explorer). Các lệnh và kết quả mong đợi đã được chạy thử thật trên bản mã này (xem mục 9 để biết cái gì đã và chưa kiểm chứng).
+
+**Tóm tắt 10 bước (lần đầu):**
+
+```powershell
+cd "D:\CLAUDE COWORD\Son_tra_so"
+git fetch origin
+git checkout claude/huong-dan-chay-local     # hoặc nhánh chính nếu đã merge, xem mục 1
+git pull
+npm install
+copy api\.env.example api\.env               # rồi sửa theo mục 2
+php api\bin\create_database.php
+php api\bin\migrate.php
+php api\bin\seed.php
+php api\bin\seed_phase1.php
+npm run build
+```
+
+---
+
+## 0. Cần có sẵn
+
+| Phần mềm | Yêu cầu | Kiểm tra bằng lệnh |
+|---|---|---|
+| PHP | 8.1 trở lên (đã thử với 8.5.8), bật `pdo_mysql`, `mbstring`, `curl`, `fileinfo`, `dom` | `php -v` và `php -m \| findstr /i "pdo_mysql mbstring curl fileinfo dom"` |
+| Node.js + npm | bản hiện hành (đã thử với Node 26, npm đi kèm) | `node -v` và `npm -v` |
+| XAMPP | chỉ cần **MySQL (MariaDB)**; không cần Apache | mở *XAMPP Control Panel* |
+| Git | bản hiện hành | `git --version` |
+| Trình duyệt | Edge hoặc Chrome | |
+
+Nếu `php -m` thiếu `pdo_mysql`: chạy `php --ini` để biết tệp `php.ini` đang dùng, mở tệp đó, bỏ dấu `;` ở đầu dòng `extension=pdo_mysql`, rồi mở lại PowerShell.
+
+> Ứng dụng chạy bằng **PHP dùng dòng lệnh của máy anh** (máy chủ tích hợp `php -S`), không cần đặt vào `htdocs` của XAMPP. XAMPP chỉ để cấp MySQL.
+
+---
+
+## 1. Đồng bộ mã nguồn
+
+```powershell
+cd "D:\CLAUDE COWORD\Son_tra_so"
+git status
+git fetch origin
+```
+
+`git status` phải báo `nothing to commit, working tree clean` (các tệp `api\.env`, `dist\`, `node_modules\`, `uploads\`, `release\` được Git bỏ qua nên không tính). Nếu có thay đổi lạ, **dừng lại** và gửi ảnh chụp màn hình cho em, đừng gõ lệnh xóa.
+
+**Trường hợp A: anh đã merge PR #2 → #7 vào nhánh chính** (tên nhánh chính của kho là `claude/son-tra-so-code-analysis-xzgo0g`):
+
+```powershell
+git checkout claude/son-tra-so-code-analysis-xzgo0g
+git pull origin claude/son-tra-so-code-analysis-xzgo0g
+```
+
+**Trường hợp B: chưa merge hết, muốn thử trước.** Nhánh `claude/huong-dan-chay-local` (PR #7) chứa **toàn bộ** thay đổi của PR #2 đến PR #6 cộng hướng dẫn này và công cụ dữ liệu thử:
+
+```powershell
+git checkout claude/huong-dan-chay-local
+git pull origin claude/huong-dan-chay-local
+```
+
+(Chỉ muốn thử đúng PR #6, không có hướng dẫn và dữ liệu thử: `git checkout claude/giai-doan-1-hoan-thien`.)
+
+**Kiểm tra đã kéo đúng:**
+
+```powershell
+git log --oneline -3
+dir api\database\migrations
+```
+
+Phải thấy 5 tệp migration `0001_baseline.sql` … `0005_danh_sach_anh_can_chup.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
+
+> Lưu ý: nhánh chính từng bị ghi đè lịch sử một lần vào sáng 03/12/2026 (xóa thư mục `docs/`). Nếu `git pull` báo `diverged` hoặc xung đột, **đừng** dùng `git reset --hard` hay `git push --force`; gửi nguyên văn thông báo cho em xử lý.
+
+Cài thư viện giao diện (mỗi lần `package.json` đổi thì chạy lại):
+
+```powershell
+npm install
+```
+
+---
+
+## 2. Tệp cấu hình môi trường
+
+Kho **không còn** chứa `api/.env` (PR #2 đã gỡ). Tệp cấu hình thật chỉ nằm trên máy anh và bị Git bỏ qua.
+
+> **Cảnh báo:** tệp `api\.env` hiện có trong thư mục của anh có thể là **bản cũ lấy từ lịch sử Git**, trỏ tới tên CSDL của hosting (`qiogdglehosting_…`). Đừng dùng nó để chạy local. Sao lưu rồi thay bằng tệp mẫu:
+
+```powershell
+if (Test-Path api\.env) { copy api\.env api\.env.cu }
+copy api\.env.example api\.env
+notepad api\.env
+```
+
+Các dòng cần xem trong `api\.env` (giá trị mặc định của tệp mẫu đã đúng với XAMPP):
+
+| Biến | Giá trị cho máy local | Ghi chú |
+|---|---|---|
+| `APP_URL` | `http://localhost:8080` | sửa từ `3000` trong tệp mẫu cho khớp cổng ở mục 4 |
+| `DB_HOST` | `127.0.0.1` | |
+| `DB_PORT` | `3306` | cổng MySQL của XAMPP; **không** dùng 1433 (SQL Server) |
+| `DB_NAME` | `sontra_so` | |
+| `DB_USER` | `root` | |
+| `DB_PASS` | (để trống) | mật khẩu root mặc định của XAMPP là rỗng; nếu anh đã đặt mật khẩu thì điền vào |
+| `PWNED_CHECK_ENABLED` | `true` | kiểm tra mật khẩu bị rò rỉ qua internet; mất mạng thì tự bỏ qua (có in dòng `[SonTra] Không kiểm tra được mật khẩu…`, vô hại). Muốn yên lặng: đặt `false` |
+| `JOBS_TOKEN` | để trống | chỉ cần nếu muốn thử `POST /api/jobs/run` (mục 6.G) |
+
+Các biến `SMTP_*`, `GOOGLE_CLIENT_ID`, `NEWS_*` để trống: đăng nhập Google, gửi thư khôi phục mật khẩu và đồng bộ tin sẽ không hoạt động, **không ảnh hưởng** các luồng kiểm tra bên dưới.
+
+**Cấu hình giao diện (không bắt buộc):** muốn nút "Gọi hỗ trợ" mặc định là số của tổ hỗ trợ thay vì 1022, tạo tệp `.env` ở **thư mục gốc** (không phải `api\.env`):
+
+```powershell
+Set-Content .env "VITE_SUPPORT_PHONE=0905123456"
+```
+
+rồi chạy lại `npm run build`. (Số do Quản trị đặt trong ứng dụng sẽ được ưu tiên hơn số này.)
+
+**Bật MySQL của XAMPP:** mở *XAMPP Control Panel*, bấm **Start** ở dòng **MySQL** (chữ chuyển nền xanh). Nếu cổng 3306 bị chiếm, XAMPP báo lỗi; khi đó đổi cổng MySQL trong XAMPP rồi sửa `DB_PORT`.
+
+Kiểm tra tổng quát:
+
+```powershell
+php api\bin\doctor.php
+```
+
+Chưa tạo CSDL thì sẽ báo lỗi ở mục kết nối hoặc migration, bình thường; làm tiếp mục 3 rồi chạy lại.
+
+---
+
+## 3. Tạo CSDL, chạy migration, nạp dữ liệu Đợt 1
+
+```powershell
+php api\bin\create_database.php
+php api\bin\migrate.php
+php api\bin\seed.php
+php api\bin\seed_phase1.php
+```
+
+Kết quả mong đợi (lần đầu):
+
+```
+Đã có CSDL 'sontra_so' (utf8mb4). Tiếp theo: php api/bin/migrate.php
+Đã áp dụng 5 migration:
+  - 0001_baseline
+  - 0002_the_hoc_vien_va_quyen_rieng_tu
+  - 0003_bien_tap_ho_tro_lop_hoc
+  - 0004_khung_nang_luc_thi_diem
+  - 0005_danh_sach_anh_can_chup
+Đã thêm 9 bài học mới (tổng 9 trong tệp seed).
+Đã thêm 24 bài nháp (chưa được cơ quan chuyên môn duyệt), bổ sung hướng dẫn chụp ảnh cho 0 bước, gán miền cho 9 bài cũ, gói An toàn số tối thiểu có 8 bài.
+```
+
+Các lệnh này **chạy lại an toàn** (không nhân đôi, không ghi đè). `php api\bin\migrate.php --status` liệt kê migration nào đã/chưa áp dụng. Sau mỗi lần `git pull` có thêm tệp migration, chạy lại `migrate.php`.
+
+Sau bước này CSDL có (đã đếm trên CSDL thật):
+
+* **33 bài**: 9 bài cũ đã đăng + **24 bài Đợt 1 ở trạng thái NHÁP** (số 9 đến 32), trong đó có **3 bài y tế** (số 30, 31, 32, thẻ "y tế" → Trạm y tế phường duyệt) và 4 bài khóa nòng cốt cho tình nguyện viên (26–29). Người học **chưa thấy** 24 bài nháp cho tới khi qua thẩm định và đăng (xem 6.D).
+* **Khung 8 miền M0–M7**, 4 mức 0–3, gói bắt buộc **"An toàn số tối thiểu"** (8 bài M5).
+* Mỗi bài có **bản dễ** (`easy`) và **bản đầy đủ** (`full`), ghi chú iPhone; **67 bước bản dễ** có mô tả ảnh Android cần chụp (đếm lại bằng tab "Ảnh cần chụp", mục 6.C).
+* Quy tắc thẩm định: nhóm bài 1–3 → Ban chỉ đạo phường; nhóm 4 → Ngân hàng; nhóm 5 → Công an phường; bài thẻ "y tế" → Trạm y tế phường.
+
+### 3.1. Tài khoản Quản trị đầu tiên
+
+Kho **không có tài khoản mẫu cố định** (không có mật khẩu mặc định). Tạo Quản trị viên (mật khẩu từ 10 ký tự, tự chọn):
+
+```powershell
+$env:SONTRA_ADMIN_PASSWORD = "DatMatKhauCuaAnhO-Day-2026"
+php api\bin\create_admin.php admin@sontra.local "Quản trị Thử"
+Remove-Item Env:SONTRA_ADMIN_PASSWORD
+```
+
+Kết quả: `Đã tạo tài khoản Quản trị viên admin@sontra.local.` (chạy lại với cùng email là đặt lại mật khẩu).
+
+### 3.2. Dữ liệu thử (tình nguyện viên, 4 người thẩm định, 3 tổ thí điểm, 15 học viên)
+
+Để khỏi tạo tay, có lệnh nạp dữ liệu thử **chỉ chạy khi `APP_URL` là localhost** và có cờ `--yes`:
+
+```powershell
+php api\bin\seed_demo.php --yes
+```
+
+Lệnh in ra **một lần** (hãy chép lại ngay) bảng tài khoản và 3 học viên thử, dạng:
+
+```
+TÀI KHOẢN:
+  Tình nguyện viên (tổ thí điểm 1)   tnv.thu@sontra.local          Thu-xxxxxxxxxxxx-Aa1
+  Người thẩm định: Ban chỉ đạo phường tham-dinh-ward@sontra.local  Thu-xxxxxxxxxxxx-Aa1
+  Người thẩm định: Công an phường    tham-dinh-police@sontra.local Thu-xxxxxxxxxxxx-Aa1
+  Người thẩm định: Ngân hàng         tham-dinh-bank@sontra.local   Thu-xxxxxxxxxxxx-Aa1
+  Người thẩm định: Trạm y tế phường  tham-dinh-health@sontra.local Thu-xxxxxxxxxxxx-Aa1
+HỌC VIÊN THỬ: Học viên thử 1-1  0905 000 001  PIN xxxxxx   http://localhost:8080/dang-nhap#t=…
+```
+
+Mật khẩu và PIN **sinh ngẫu nhiên mỗi lần**, nên bảng trên chỉ là mẫu. Muốn lưu lại: `php api\bin\seed_demo.php --yes | Out-File -Encoding utf8 tai-khoan-thu.txt` (nhớ xóa tệp sau khi dùng; tệp này không được đưa lên Git). Lệnh tạo: 1 tình nguyện viên giao cho **Tổ thí điểm 1**, 4 người thẩm định (mỗi cơ quan một người), **3 tổ thí điểm** (6, 2 và 7 người, `Tổ thí điểm 1/2/3`), 15 học viên (4 người cao tuổi ở tổ 1, 3 người ưu tiên ở tổ 3) kèm **phiếu trước–sau** để bảng chỉ số có số liệu. Chạy lần hai sẽ báo "Đã có dữ liệu thử" và không tạo thêm. Muốn làm lại từ đầu: xóa CSDL trong phpMyAdmin (`http://localhost/phpmyadmin` khi Apache của XAMPP bật) hoặc dùng tên `DB_NAME` khác rồi làm lại mục 3.
+
+Kiểm tra lại toàn bộ:
+
+```powershell
+php api\bin\doctor.php
+```
+
+Dòng cuối phải là `Môi trường sẵn sàng.` (gồm: đủ migration, có bài học, có Quản trị viên).
+
+---
+
+## 4. Build giao diện và khởi động máy chủ
+
+```powershell
+npm run build
+php -S 127.0.0.1:8080 -t dist scripts/php-dev-router.php
+```
+
+* Lệnh đầu kiểm tra kiểu TypeScript rồi build ra thư mục `dist\`. Kết quả mong đợi: dòng cuối `✓ built in …ms`, tệp `index-….js` khoảng 369 kB (106 kB sau gzip).
+* Lệnh thứ hai chạy máy chủ **trong cửa sổ đó**, để nguyên cửa sổ; **Ctrl + C** để dừng. Nó phục vụ cả giao diện (`dist\`) và API (`/api/...`) trên cùng cổng.
+* Mở trình duyệt: **http://localhost:8080**
+
+Dùng cổng khác: đổi `8080` trong lệnh và trong `APP_URL`. (`APP_URL` chỉ cần cho `seed_demo.php` và địa chỉ in trên thẻ QR; kiểm tra "Origin" của API cũng chấp nhận địa chỉ đang truy cập.)
+
+**Không dùng `npm run dev`** để thử đầy đủ: máy chủ phát triển Vite (cổng 3000) trong kho **không có proxy tới API**, nên đăng nhập và mọi chức năng cần API sẽ lỗi. Luôn dùng `npm run build` + `php -S` như trên. Sau mỗi lần `git pull` hoặc sửa mã giao diện: chạy lại `npm run build` (không cần tắt máy chủ PHP) rồi tải lại trang bằng **Ctrl + F5**.
+
+**Mỗi lần mở lại máy:** bật MySQL trong XAMPP, mở PowerShell, `cd "D:\CLAUDE COWORD\Son_tra_so"`, chạy lệnh `php -S …`. (Trong Git Bash có sẵn `bash scripts/start-local.sh`: tự chạy `doctor.php` rồi mới khởi động.)
+
+Ảnh tải lên được lưu ở `D:\CLAUDE COWORD\Son_tra_so\uploads\media\` (Git bỏ qua thư mục này).
+
+---
+
+## 5. Chạy bộ kiểm thử tự động
+
+> **Bộ kiểm thử XÓA SẠCH dữ liệu của CSDL nó chạy.** Vì vậy nó **từ chối chạy** nếu tên CSDL không kết thúc bằng `_test`. Luôn chạy trên CSDL riêng `sontra_test`, không phải `sontra_so`.
+
+```powershell
+$env:DB_NAME = "sontra_test"
+php api\bin\create_database.php
+npm run api:test
+Remove-Item Env:DB_NAME
+```
+
+(Biến môi trường `DB_NAME` được ưu tiên hơn giá trị trong `api\.env`, nên không cần sửa tệp.) Kết quả mong đợi, dòng cuối cùng:
+
+```
+TẤT CẢ ĐẠT: 349 đạt, 0 lỗi.
+```
+
+Con số "349" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
+
+Kiểm tra kiểu và build giao diện:
+
+```powershell
+npm run typecheck
+npm run build
+```
+
+Cả hai không được in lỗi. (`npm test` chạy typecheck rồi API test, nhưng bắt buộc có `DB_NAME` kết thúc `_test` như trên.)
+
+---
+
+## 6. Checklist kiểm tra thủ công
+
+Chuẩn bị: máy chủ đang chạy (mục 4), đã nạp dữ liệu thử (mục 3.2), trình duyệt ở **http://localhost:8080**. Đăng nhập bằng nút **Đăng nhập** trên đầu trang; ở cửa sổ đăng nhập, **tab nào cũng được** (Học viên / Tình nguyện viên / Quản trị viên): hệ thống xác định vai trò theo tài khoản. Tab "Học viên" có thêm đăng ký bằng email; người thẩm định và tình nguyện viên dùng tab "Tình nguyện viên".
+
+Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar*) để xem trên màn hình 360 px.
+
+### A. Người dân, không cần đăng nhập
+
+- [ ] **A1. Trang chủ.** Đầu trang có các nút: **Học từng bước**, **Tôi vừa bị lừa**, **Gọi hỗ trợ 1022**, **Nhờ gọi lại**, **Quyền riêng tư**; ba nút **A A A** chọn cỡ chữ.
+- [ ] **A2. "Tôi là ai".** Khung "Bác/anh/chị là ai?" → bấm **Tôi là người cao tuổi**: chữ tự to lên (125%), hiện "Gợi ý cho: người cao tuổi" cùng tối đa 3 bài gợi ý và nút **Học theo từng bước (Chế độ dễ dùng)**. Nút **Chọn lại** đổi nhóm. Sau khi tải lại trang (F5) lựa chọn vẫn còn.
+- [ ] **A3. Cỡ chữ to.** Bấm nút **A** thứ ba (150%): **toàn bộ** chữ trên trang to lên, không có chữ nhỏ li ti; trang **không cuộn ngang** ở 360 px. Bấm A đầu tiên về 100%. Lựa chọn được nhớ sau F5.
+- [ ] **A4. Học không đăng nhập.** Chọn một bài (chỉ thấy 9 bài cũ lúc đầu), đọc, trả lời câu trắc nghiệm: có chấm đúng/sai, dòng "Đang học không cần tài khoản…". **F5**: tiến độ còn nguyên. Khung "An toàn số tối thiểu" cho biết phần còn lại **đang chờ thẩm định** (chưa mở).
+- [ ] **A5. Chế độ dễ dùng.** Bấm **Học từng bước** (hoặc vào `http://localhost:8080/de`) → chọn bài: "Bước 1/…", nút lớn **Nghe lại** và **Xong bước này**, cuối bài có câu hỏi, thanh đỏ cố định cuối màn hình **Nhờ người giúp: gọi 1022**. Giọng đọc dùng giọng tiếng Việt của **máy anh**; nếu Windows chưa có giọng Việt, trang hiện dòng "Máy này chưa có giọng đọc tiếng Việt" và nút Nghe lại không phát tiếng (xem mục 9).
+- [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có nút gọi 113, 1022 và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
+- [ ] **A7. Nhờ gọi lại.** Bấm **Nhờ gọi lại** (`/nho-goi-lai`) → điền họ tên, số điện thoại (ví dụ `0905 111 222`), nội dung, tick đồng ý → **Gửi yêu cầu** → "Đã nhận yêu cầu". (Xem yêu cầu này ở mục 6.C, bước C7.)
+- [ ] **A8. Quyền riêng tư.** `/quyen-rieng-tu`: chính sách bằng lời dễ hiểu; khách chỉ thấy nút Đăng nhập.
+
+### B. Học viên có thẻ QR hoặc số điện thoại
+
+- [ ] **B1.** `http://localhost:8080/dang-nhap`: nhập số điện thoại của học viên thử (ví dụ `0905 000 001`) và PIN 6 số do `seed_demo.php` in ra → **Vào học**: vào trang chủ, thấy "Mã học viên: ST-HV-…". Nhập sai PIN 5 lần liên tiếp bị khóa 15 phút (thông báo 423).
+- [ ] **B2. Liên kết thẻ.** Dán địa chỉ `http://localhost:8080/dang-nhap#t=…` (in kèm học viên thử) vào thanh địa chỉ: chỉ cần nhập PIN. (Quét bằng điện thoại thật: xem mục 9.)
+- [ ] **B3. Gộp tiến độ.** Làm một bài khi **chưa đăng nhập**, rồi đăng nhập ở `/dang-nhap`: hiện thông báo "Đã chuyển N bài đã học trên máy này vào tài khoản."
+- [ ] **B4. Dữ liệu của tôi.** `/quyen-rieng-tu` (đã đăng nhập): **Xem dữ liệu**, **Tải về máy** (tệp JSON), **Xóa vĩnh viễn** (gõ `XÓA`). Thử xóa trên **học viên thử cuối cùng**; sau đó đăng nhập lại bị từ chối.
+
+### C. Tình nguyện viên (đăng nhập `tnv.thu@sontra.local`)
+
+Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ hàng loạt**, **Ảnh cần chụp**, **Phiếu 5 nhiệm vụ (cũ)**, **Nhờ gọi lại**, **Lớp học & in phiếu**.
+
+- [ ] **C1. Cấp thẻ QR + PIN, chọn nhóm yếu thế.** Tab *Cấp thẻ học viên*: nhập họ tên, số điện thoại mới (ví dụ `0905 222 333`), chọn **Tổ thí điểm 1**, **Nhóm đối tượng** (ví dụ *Người cao tuổi*), **Khoảng năm sinh** (ví dụ `1950-1959`), tick **Thuộc nhóm ưu tiên**, tick đã đọc chính sách → **Tạo hồ sơ và cấp thẻ**. Hiện **PIN 6 số** và thẻ có mã QR → **In thẻ** (hộp thoại in; chọn *Save as PDF* nếu chưa có máy in). Đóng khung là **không xem lại được PIN**.
+- [ ] **C2. Tra cứu và cấp lại PIN.** Cùng tab: ô "Tra cứu học viên bằng số điện thoại" → **Cấp lại PIN**, **In thêm thẻ**, **Thu hồi thẻ cũ, in thẻ mới**, **Thu hồi mọi thẻ**.
+- [ ] **C3. Phiếu trước – sau.** Tab *Phiếu trước – sau* → chọn **Tổ thí điểm 1** → chọn một học viên (hiện "Trước: n · Sau: n") → chọn lần đo, chấm mức 0–3 cho từng miền (để **"Chưa đánh giá"** nếu không quan sát) và 4 câu tự tin 1–5 → **Lưu phiếu** → "Đã lưu phiếu…". Danh sách chỉ có tổ của tình nguyện viên (Tổ 1).
+- [ ] **C4. In thẻ QR hàng loạt.** Tab *In thẻ hàng loạt* → chọn tổ → chọn người (mặc định chọn cả tổ) → **Cấp thẻ cho n người** → **In bộ thẻ (A4)** (mở cửa sổ in; cho phép cửa sổ bật lên nếu trình duyệt chặn): mỗi thẻ có QR, tên, mã học viên, PIN. **Lưu ý:** việc này **cấp PIN mới** cho những người được chọn (PIN cũ vô hiệu).
+- [ ] **C5. Ảnh Android cần chụp.** Tab *Ảnh cần chụp*: "Đã có ảnh 0/67 bước (bản dễ)"; mỗi việc ghi rõ **Cần chụp: …**. Chọn một việc → **Chụp hoặc chọn ảnh** → chọn một ảnh JPG/PNG bất kỳ trên máy: hiện "Đã gắn ảnh vào bài …"; số đếm tăng; tệp `uploads\media\image-….webp` xuất hiện (đã **nén WebP rộng tối đa 720 px**). **In danh sách (A4)** in các bước còn thiếu. (Trên máy tính nút mở hộp chọn tệp; trên điện thoại mở camera sau.)
+- [ ] **C6. Lớp học và phiếu giấy.** Tab *Lớp học & in phiếu*: **Thêm buổi học** (tổ, tên, địa điểm, thời gian, bài học) → bấm **Lịch lớp Tổ thí điểm 1**, **Phiếu đăng ký trống**, **Phiếu đánh giá trống** (in A4). Ở buổi vừa tạo: **Đăng ký & điểm danh** → nhập một dòng từ phiếu giấy, tick **Có mặt**.
+- [ ] **C7. Hàng đợi nhờ gọi lại.** Tab *Nhờ gọi lại*: thấy yêu cầu A7 (người không rõ tổ cũng hiện) → bấm **Tôi nhận**, **Đã gọi**, **Đã giải quyết**.
+
+### D. Biên tập và thẩm định (đăng nhập Quản trị `admin@sontra.local`)
+
+- [ ] **D1. Xem 24 bài Đợt 1.** Tab **Biên tập & Thẩm định**: danh sách bên trái có bài #0–#32; bài #9–#32 nhãn **Nháp**. Chọn bài #9: thanh trạng thái *Nháp → Đã kiểm tra → Đang thẩm định → Đã duyệt → Đã đăng*; ở dưới có khối soạn **Bản dễ** / **Bản đầy đủ** (số bước), mục tiêu, lưu ý an toàn, ghi chú iPhone, khung **"Cần chụp: …"** dưới bước chưa có ảnh. Bài #30, #31, #32 là 3 bài y tế (ô "Phân loại bài" ghi "Bài y tế → Trạm y tế phường").
+- [ ] **D2. Cách 1: người thẩm định tự duyệt trên web.** Với bài #9: bấm **Đã thử với người dân** → **Gửi thẩm định** (báo "Đã chụp phiên bản…"). Mở một **cửa sổ ẩn danh**, đăng nhập `tham-dinh-ward@sontra.local` → màn "Thẩm định chuyên môn" → **Xem** (thấy đúng bản chụp kèm đáp án) → **Duyệt phiên bản này**. Quay lại cửa sổ quản trị, **bấm F5** (trang quản trị chưa tự làm mới sau khi người khác duyệt), mở lại tab Biên tập, chọn bài #9: trạng thái *Đã duyệt* → **Đăng bài**. Cửa sổ khách mở `http://localhost:8080/bai/9`: thấy bài. Người thẩm định **Công an** đăng nhập thì **không** thấy yêu cầu này.
+- [ ] **D3. Cách 2: điều phối viên xác nhận thay, kèm minh chứng.** Với bài #15 (nhóm 5, cần Công an): *Đã thử* → *Gửi thẩm định* → ở khung "Thẩm định phiên bản …" bấm **Xác nhận thay** → nhập **Tên cơ quan**, **Người duyệt**, **Ngày duyệt** (không được ở tương lai), **tải một tệp PDF hoặc ảnh** làm minh chứng → **Ghi nhận đã duyệt** → **Đăng bài**. Thiếu minh chứng thì nút Ghi nhận đã duyệt bị khóa.
+- [ ] **D4. Theo cơ quan.** Bài #24 (chuyển khoản, nhóm 4) khi gửi chỉ có yêu cầu cho **Ngân hàng** (đăng nhập `tham-dinh-bank@…` để thấy); bài #30 (y tế) chỉ có yêu cầu cho **Trạm y tế phường** (`tham-dinh-health@…`); bài #22 (VNeID, nhóm 2) cho Ban chỉ đạo phường. Chưa đủ duyệt thì **Đăng bài** bị từ chối.
+- [ ] **D5. Khóa phiên bản.** Sau khi đăng #9, sửa tiêu đề hoặc nội dung ở tab *Quản lý Bài học*: khách mở `/bai/9` **vẫn thấy bản cũ**; bài quay về *Nháp* và phải duyệt lại mới đổi.
+- [ ] **D6. Ảnh trong màn Biên tập.** Ảnh gắn ở C5 hiện trong khối soạn của bài; Quản trị thay được ảnh, tình nguyện viên chỉ điền chỗ trống.
+
+### E. Chỉ số Giai đoạn 1
+
+- [ ] **E1.** Tab **Chỉ số Giai đoạn 1** (với dữ liệu thử): **(a) 93,3%** (14/15), **(b) 86,7%** (13/15), **(c) 46,7%** (7/15, chưa đạt chỉ tiêu ≥ 60%). Tổ thí điểm 2 (2 người) hiện **"< 5"**; vì có một tổ bị ẩn, tổ nhỏ nhất còn lại (Tổ 1, 6 người) cũng bị ẩn để không suy ngược từ tổng; không hiện tên hay số người của tổ bị ẩn.
+- [ ] **E2.** Tab *Tổ dân phố & Thẻ học viên*: bỏ tick **Tổ thí điểm Giai đoạn 1** của vài tổ rồi quay lại tab chỉ số (F5): số liệu và danh sách tổ thay đổi theo; chỉ còn dưới 5 người thì cả "Tổng" cũng hiện "< 5". Tick lại như cũ.
+- [ ] **E3.** Nút **In báo cáo** mở bản in A4 có "< 5" ở các ô bị ẩn.
+
+### F. Hỗ trợ và lớp học (Quản trị)
+
+- [ ] **F1.** Tab **Hỗ trợ & Lớp học**: đặt "Số hỗ trợ chung" (ví dụ `0905123456`) → nút **Gọi hỗ trợ** trên đầu trang (F5) đổi sang số đó. Thêm một **ca trực** bao gồm giờ hiện tại → nút Gọi hỗ trợ đổi sang số trong ca; xóa ca thì trở về số chung.
+- [ ] **F2.** Cùng tab: hàng đợi nhờ gọi lại (quản trị thấy mọi tổ) và lịch lớp mọi tổ.
+
+### G. Tác vụ nền
+
+- [ ] **G1.** `php api\bin\jobs.php` in `expiredSessions`, `lessonsDueForReview`… và "Xong lúc …". Mở trang Quản trị cũng tự chạy tác vụ khi lần cuối đã quá 15 phút.
+- [ ] **G2. (tuỳ chọn)** Đặt `JOBS_TOKEN=` một chuỗi ngẫu nhiên từ 32 ký tự trong `api\.env`, khởi động lại `php -S`, rồi:
+  `Invoke-RestMethod -Method Post -Uri http://localhost:8080/api/jobs/run -Headers @{ "X-Jobs-Token" = "<chuỗi đó>"; "Content-Type" = "application/json" } -Body "{}"`.
+  Không đặt token thì đường dẫn này trả 404 (đúng thiết kế).
+
+---
+
+## 7. Dừng và dọn dẹp
+
+* Dừng máy chủ: **Ctrl + C** trong cửa sổ `php -S`. Tắt MySQL: **Stop** trong XAMPP.
+* Làm lại CSDL từ đầu: xóa CSDL `sontra_so` (phpMyAdmin → chọn CSDL → *Operations/Drop*), rồi làm lại mục 3.
+* Xóa ảnh thử: xóa các tệp trong `uploads\media\` (không ảnh hưởng mã).
+
+---
+
+## 8. Sự cố thường gặp
+
+| Triệu chứng | Nguyên nhân thường gặp | Cách xử lý |
+|---|---|---|
+| `Không kết nối được MySQL` | MySQL của XAMPP chưa bật, sai `DB_PORT`, `DB_USER`, `DB_PASS` | Bật MySQL; chạy `php api\bin\doctor.php` xem dòng nào `[LỖI]` |
+| `Thiếu extension pdo_mysql` | `php.ini` chưa bật | Mục 0 |
+| `Mật khẩu … không kiểm tra được với dịch vụ rò rỉ` | máy không có internet | Vô hại; đặt `PWNED_CHECK_ENABLED=false` để yên lặng |
+| Trang trắng hoặc giao diện cũ sau `git pull` | chưa build lại, hoặc Service Worker giữ bản cũ | `npm run build`, rồi **Ctrl + F5**; nếu vẫn cũ: F12 → *Application* → *Service Workers* → *Unregister* → F5 |
+| Đăng nhập báo lỗi ngay, console có lỗi `/api/...` | đang dùng `npm run dev` (không có API) | Dùng `php -S` như mục 4 |
+| `Cổng 8080 đang bận` (`Failed to listen`) | cổng đã dùng | Đổi sang `8081` ở cả lệnh `php -S` và `APP_URL` |
+| Bài mới không hiện cho người học | bài còn **Nháp** (đúng thiết kế) | Gửi thẩm định → duyệt → **Đăng bài** (6.D) |
+| `403 Nguồn yêu cầu không được phép` | đang truy cập bằng địa chỉ khác (ví dụ IP) với `APP_URL` | Truy cập đúng `http://localhost:8080` hoặc sửa `APP_URL` |
+| Bộ kiểm thử báo `DB_NAME phải kết thúc bằng _test` | chưa đặt `$env:DB_NAME` | Mục 5 |
+| Nút in không mở gì | trình duyệt chặn cửa sổ bật lên | Cho phép *Pop-ups* cho `localhost` |
+| Đăng nhập báo "Tài khoản tạm thời bị khóa" | nhập sai 5 lần | Chờ 15 phút, hoặc chạy lại `create_admin.php` (với Quản trị) hay nhờ tình nguyện viên **Cấp lại PIN** (với học viên) |
+
+---
+
+## 9. Đã kiểm chứng gì, chưa kiểm chứng gì
+
+**Đã chạy thật trên bản mã này (Windows 10, PHP 8.5.8, MariaDB 10.11 của XAMPP chạy riêng cổng 3307, Edge tự động hóa):**
+
+* Toàn bộ lệnh ở mục 3 và 5 (CSDL trống → 5 migration → nạp 33 bài → quản trị → dữ liệu thử), kết quả khớp phần mô tả; `npm run build`, `npm run typecheck`, **349 kiểm thử API đạt, 0 lỗi**.
+* Trên Edge: đăng nhập quản trị, tình nguyện viên, người thẩm định bằng giao diện; bảng chỉ số ra đúng **93,3% / 86,7% / 46,7%** với dữ liệu thử; người thẩm định tự duyệt bài #9 → đăng → khách mở `/bai/9` thấy bài; Công an không thấy yêu cầu của Ban chỉ đạo; học viên đăng nhập bằng số điện thoại + PIN; tải ảnh PNG lên thành WebP 720 px và gắn vào bước; xác nhận thay có PDF; in lịch lớp, phiếu, bộ thẻ QR, báo cáo chỉ số (xuất PDF kiểm tra bố cục); trang `/khan-cap` mở được khi ngắt mạng; kiểm tra khả năng tiếp cận tự động (axe-core) **0 vi phạm** trên 8 trang ở 100% và 150%, không cuộn ngang ở 360 px.
+
+**Chưa kiểm chứng, anh lưu ý khi thử:**
+
+1. **XAMPP trên máy anh:** em dùng chương trình MariaDB trong thư mục XAMPP nhưng chạy riêng, chưa qua *XAMPP Control Panel* của anh. Cổng 3306 và mật khẩu `root` trên máy anh có thể khác.
+2. **Chrome, Firefox, Safari chưa thử** (chỉ Edge). Cookie đăng nhập đặt cờ `Secure`: trên `http://localhost` các trình duyệt chính coi là an toàn nên thường vẫn hoạt động, nhưng em chưa thử ngoài Edge. Nếu đăng nhập không giữ phiên, báo em.
+3. **Điện thoại thật chưa thử.** Quét mã QR bằng điện thoại **không vào được `localhost` của máy tính**; để thử bằng điện thoại cần chạy `php -S 0.0.0.0:8080 …`, mở bằng địa chỉ mạng LAN của máy, và cookie `Secure` trên `http` thường **không hoạt động** ngoài localhost. Muốn thử đúng nghĩa cần bản có HTTPS (hosting). Ở máy tính, dùng liên kết `…/dang-nhap#t=…` hoặc số điện thoại + PIN.
+4. **Giọng đọc tiếng Việt:** trên máy em Windows chưa có giọng Việt, nên chưa nghe được âm thanh; chỉ xác nhận trang hiện đúng thông báo thay thế. Máy anh cài giọng "Vietnamese" trong *Settings → Time & language → Speech* thì mới nghe.
+5. **Máy in thật chưa thử:** em chỉ xuất PDF khổ A4 để kiểm tra bố cục. Cỡ thẻ 90 mm × 50 mm, lề và nét cắt nên in thử một trang rồi đo.
+6. **Camera điện thoại cho "Chụp hoặc chọn ảnh":** trên máy tính nút mở hộp chọn tệp; việc mở camera sau trên điện thoại em chưa thử.
+7. **Đăng nhập Google, thư khôi phục mật khẩu (SMTP), đồng bộ tin** cần cấu hình bên ngoài, em không thử.
+8. **Hạn chế đã biết:** trang Quản trị **không tự làm mới** khi người thẩm định vừa duyệt ở cửa sổ khác (cần F5); phiếu quan sát **chưa có hàng đợi khi mất mạng**; 24 bài Đợt 1 **chưa có ảnh Android** và **chưa được cơ quan nào duyệt**; chưa có bài y tế nào đã được Trạm y tế xác nhận.
+9. **Nội dung chuyên môn** (VNeID, tên mục trong Cài đặt, quy trình báo công an, kênh đặt lịch khám) chỉ là bản nháp để các cơ quan xác minh.
