@@ -65,6 +65,8 @@ export interface LessonStep {
   /** Ảnh minh họa (ưu tiên chụp trên Android). */
   image_url?: string | null;
   image_alt?: string | null;
+  /** Biên tập viên đã bỏ ảnh có sẵn trong kho ở bước này. */
+  hide_stock_photo?: boolean;
   /** Tệp âm thanh ghi âm / tải lên cho riêng bước này. */
   audio_url?: string | null;
   /** Hướng dẫn cho người chụp ảnh Android: chụp gì, khoanh hay che chỗ nào (chỉ dùng khi biên tập). */

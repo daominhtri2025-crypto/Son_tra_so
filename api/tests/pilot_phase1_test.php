@@ -448,3 +448,22 @@ call($router, 'POST', "/admin/lessons/{$no}/approve-publish", [], $adminCookie, 
 $pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.8.18')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
 check($pub !== null && $pub['variants']['full']['steps'][1]['image_url'] === $img1, 'Trang học nhận đúng từng bước và ảnh sau khi đăng');
 check((int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action = 'lesson.admin_approve'")->fetchColumn() === 3, 'Mỗi lần Admin duyệt trực tiếp đều ghi audit_log');
+
+// Xóa ảnh gắn nhầm; bỏ ảnh có sẵn trong kho
+$volunteerRemove = call($router, 'DELETE', "/media-slots/{$no}/full/2/image", [], $volCookie, [], '10.9.9.1');
+check($volunteerRemove->status === 403 && $admin1($no)['variants']['full']['steps'][1]['image_url'] === $img1, 'Tình nguyện viên không xóa được ảnh');
+$r = call($router, 'DELETE', "/media-slots/{$no}/full/2/image", [], $adminCookie, [], '10.9.9.2');
+$after = $admin1($no);
+check($r->status === 200 && $after['variants']['full']['steps'][1]['image_url'] === null && $after['status'] === 'draft', 'Quản trị viên xóa ảnh gắn nhầm; bài về nháp');
+$pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.9.3')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
+check($pub !== null && $pub['variants']['full']['steps'][1]['image_url'] === $img1, 'Người học vẫn thấy bản đã đăng cho tới khi duyệt lại');
+$r = call($router, 'DELETE', "/media-slots/{$no}/full/2/image", [], $adminCookie, [], '10.9.9.4');
+check($r->status === 409, 'Bước không còn ảnh: không xóa lần nữa');
+$hidden = $new;
+$hidden['variants']['full']['steps'][0]['hide_stock_photo'] = true;
+$hidden['variants']['full']['steps'][1]['image_url'] = null;
+call($router, 'PUT', "/admin/lessons/{$no}", $hidden, $adminCookie, [], '10.9.9.5');
+call($router, 'POST', "/admin/lessons/{$no}/approve-publish", [], $adminCookie, [], '10.9.9.6');
+$pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.9.7')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
+check($pub !== null && $pub['variants']['full']['steps'][0]['hide_stock_photo'] === true && $pub['variants']['full']['steps'][1]['hide_stock_photo'] === false, 'Lựa chọn bỏ ảnh kho được lưu và tới trang học sau khi đăng');
+check((int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action = 'lesson.step_image_remove'")->fetchColumn() === 1, 'Xóa ảnh có ghi audit_log');

@@ -62,6 +62,7 @@ final class VariantValidator
             'text' => Validator::text($step['text'] ?? null, 'Nội dung bước', 2, 2000),
             'image_url' => $image,
             'image_alt' => $alt,
+            'hide_stock_photo' => ($step['hide_stock_photo'] ?? false) === true,
             'audio_url' => self::stepFile($step['audio_url'] ?? null, 'audio', 'Âm thanh của bước phải được tải lên hệ thống.'),
             'photo_brief' => Validator::optionalText($step['photo_brief'] ?? null, 500),
             'ios_note' => Validator::optionalText($step['ios_note'] ?? null, 1000),

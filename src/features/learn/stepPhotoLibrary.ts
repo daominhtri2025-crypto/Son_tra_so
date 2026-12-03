@@ -3,8 +3,11 @@
  * SPDX-License-Identifier: Apache-2.0
  * Kho ảnh chụp màn hình có sẵn trong mã nguồn (public/images/lessons), chỉ gồm ảnh có giấy phép cho phép dùng lại;
  * nguồn và giấy phép từng ảnh ghi ở docs/NGUON_ANH.md. Ảnh được chọn theo số bài và chữ của bước, nên sửa nội dung
- * bước thành việc khác thì ảnh không còn bám theo. Ảnh do biên tập viên tải lên luôn được ưu tiên hơn ảnh trong kho.
+ * bước thành việc khác thì ảnh không còn bám theo. Ảnh do biên tập viên tải lên luôn được ưu tiên hơn ảnh trong kho;
+ * biên tập viên bỏ được ảnh kho ở từng bước (hide_stock_photo).
  */
+
+import { LessonStep } from '../../types';
 
 export interface LibraryPhoto {
   src: string;
@@ -47,12 +50,6 @@ const CAMERA = photo(
   `${HOME}Chạm biểu tượng Máy ảnh được khoanh đỏ.`,
   ANDROID_GO,
 );
-const SETTINGS = photo(
-  'bieu-tuong-cai-dat',
-  'Danh sách ứng dụng trên điện thoại, khoanh đỏ biểu tượng Cài đặt hình bánh răng',
-  'Mở Cài đặt (máy tiếng Anh ghi Settings), biểu tượng bánh răng được khoanh đỏ. Màu biểu tượng mỗi máy có thể khác.',
-  'The LineageOS Project, Apache 2.0, Wikimedia Commons',
-);
 const UPDATE = photo(
   'cap-nhat-phan-mem',
   'Màn hình báo có bản cập nhật, khoanh đỏ nút Download and install ở góc dưới bên phải',
@@ -74,19 +71,21 @@ const BATTERY = photo(
 
 /** [số bài, dấu hiệu trong chữ của bước, ảnh]. */
 const LIBRARY: Array<[number, RegExp, LibraryPhoto]> = [
-  [0, /(tăng cỡ chữ|bật âm lượng)[\s\S]*cài đặt|^vào cài đặt/i, SETTINGS],
   [3, /(bấm|gọi)( số)? 1022/i, DIAL],
   [9, /mở ứng dụng có hình ống nghe/i, PHONE],
   [10, /mở ứng dụng tin nhắn/i, MESSAGES],
   [11, /mở ứng dụng ch play/i, PLAY],
   [12, /nhìn hình pin/i, BATTERY],
-  [13, /vào cài đặt/i, SETTINGS],
   [13, /tải về và cài đặt/i, UPDATE],
   [14, /mở ứng dụng máy ảnh/i, CAMERA],
-  [15, /vào cài đặt/i, SETTINGS],
   [21, /mở ch play/i, PLAY],
 ];
 
 export function libraryPhotoFor(lessonNo: number, stepText: string): LibraryPhoto | null {
   return LIBRARY.find(([no, pattern]) => no === lessonNo && pattern.test(stepText))?.[2] ?? null;
+}
+
+/** Ảnh kho đang hiện ở bước này: không có nếu bước đã có ảnh tải lên hoặc ảnh kho bị bỏ. */
+export function stockPhotoOf(lessonNo: number, step: LessonStep): LibraryPhoto | null {
+  return step.image_url || step.hide_stock_photo ? null : libraryPhotoFor(lessonNo, step.text);
 }

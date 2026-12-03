@@ -7,10 +7,10 @@
 
 import React from 'react';
 import { LessonStep } from '../../types';
-import { libraryPhotoFor } from './stepPhotoLibrary';
+import { stockPhotoOf } from './stepPhotoLibrary';
 
 export const StepPhoto: React.FC<{ step: LessonStep; number: number; lessonNo: number }> = ({ step, number, lessonNo }) => {
-  const stored = step.image_url ? null : libraryPhotoFor(lessonNo, step.text);
+  const stored = stockPhotoOf(lessonNo, step);
   const src = step.image_url || stored?.src;
   if (!src) return null;
 

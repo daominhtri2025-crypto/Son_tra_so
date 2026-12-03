@@ -71,7 +71,7 @@ git log --oneline -3
 dir api\database\migrations
 ```
 
-Phải thấy 7 tệp migration `0001_baseline.sql` … `0007_admin_duyet_truc_tiep.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
+Phải thấy 8 tệp migration `0001_baseline.sql` … `0008_bo_anh_kho.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
 
 > Lưu ý: nhánh chính từng bị ghi đè lịch sử một lần vào sáng 03/12/2026 (xóa thư mục `docs/`). Nếu `git pull` báo `diverged` hoặc xung đột, **đừng** dùng `git reset --hard` hay `git push --force`; gửi nguyên văn thông báo cho em xử lý.
 
@@ -143,7 +143,7 @@ Kết quả mong đợi (lần đầu):
 
 ```
 Đã có CSDL 'sontra_so' (utf8mb4). Tiếp theo: php api/bin/migrate.php
-Đã áp dụng 7 migration:
+Đã áp dụng 8 migration:
   - 0001_baseline
   - 0002_the_hoc_vien_va_quyen_rieng_tu
   - 0003_bien_tap_ho_tro_lop_hoc
@@ -151,6 +151,7 @@ Kết quả mong đợi (lần đầu):
   - 0005_danh_sach_anh_can_chup
   - 0006_ghi_am_tung_buoc
   - 0007_admin_duyet_truc_tiep
+  - 0008_bo_anh_kho
 Đã thêm 9 bài học mới (tổng 9 trong tệp seed).
 Đã thêm 24 bài nháp (chưa được cơ quan chuyên môn duyệt), bổ sung hướng dẫn chụp ảnh cho 0 bước, gán miền cho 9 bài cũ, gói An toàn số tối thiểu có 8 bài.
 ```
@@ -244,10 +245,10 @@ Remove-Item Env:DB_NAME
 (Biến môi trường `DB_NAME` được ưu tiên hơn giá trị trong `api\.env`, nên không cần sửa tệp.) Kết quả mong đợi, dòng cuối cùng:
 
 ```
-TẤT CẢ ĐẠT: 396 đạt, 0 lỗi.
+TẤT CẢ ĐẠT: 402 đạt, 0 lỗi.
 ```
 
-Con số "396" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
+Con số "402" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
 
 Kiểm tra kiểu và build giao diện:
 
@@ -273,8 +274,9 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 - [ ] **A3. Cỡ chữ to.** Bấm nút **A** thứ ba (132%): **toàn bộ** chữ trên trang to lên, không có chữ nhỏ li ti; trang **không cuộn ngang** ở 360 px. Bấm A đầu tiên về 100%. Lựa chọn được nhớ sau F5.
 - [ ] **A4. Học không đăng nhập.** Chọn một bài (chỉ thấy 9 bài cũ lúc đầu), đọc, trả lời câu trắc nghiệm: có chấm đúng/sai, dòng "Đang học không cần tài khoản…". **F5**: tiến độ còn nguyên. Khung "An toàn số tối thiểu" cho biết phần còn lại **đang chờ thẩm định** (chưa mở).
 - [ ] **A5. Chế độ dễ dùng.** Bấm **Học từng bước** (hoặc vào `http://localhost:8080/de`): bài xếp dạng thẻ theo **miền năng lực** (M0, M1…), mỗi thẻ có mô tả ngắn và nhãn **Chưa học / Đang học / Đã học** → chọn bài (ví dụ `/de/bai/0`): **cả bài nằm trên một trang cuộn**: Mục tiêu, Lưu ý an toàn (nếu có), các thẻ **Bước 1, Bước 2…**, Bác tự làm thử, Câu hỏi thực hành, nút **Đã hiểu, hoàn thành bài học**; khung cố định cuối màn hình **Nhờ giúp: bấm (0236) 1022** kèm **Sao chép số** và **Nhờ gọi lại**. Bài chưa có tệp ghi âm thì **không có nút nghe nào** và không còn thông báo về giọng đọc của máy.
-- [ ] **A5b. Hình của bước.** Các bước nằm trong **một khối liền**, ngăn nhau bằng đường kẻ mảnh; hình **căn giữa**, không còn nút phóng to. Chỉ hiện **ảnh thật**: một số bước có ảnh chụp màn hình kèm dòng ghi nguồn (ví dụ bài #0 bước 1, 2; bài #3 bước 1), các bước còn lại **chỉ có chữ**, không có sơ đồ hay khung trống. Ảnh do biên tập viên tải lên hiện ở đúng bước và được ưu tiên hơn ảnh trong kho. Nguồn, giấy phép và danh sách bước cần chụp: `docs\NGUON_ANH.md`.
+- [ ] **A5b. Hình của bước.** Các bước nằm trong **một khối liền**, ngăn nhau bằng đường kẻ mảnh; hình **căn giữa**, không còn nút phóng to. Chỉ hiện **ảnh thật**: một số bước có ảnh chụp màn hình kèm dòng ghi nguồn (ví dụ bài #3 bước 1), các bước còn lại **chỉ có chữ**, không có sơ đồ hay khung trống. Ảnh do biên tập viên tải lên hiện ở đúng bước và được ưu tiên hơn ảnh trong kho. Nguồn, giấy phép và danh sách bước cần chụp: `docs\NGUON_ANH.md`.
 - [ ] **A5c. Video.** Bài không có video hiện khung "Video thực hành đang được update". Bài có liên kết YouTube đã gỡ hoặc không tồn tại thì **không dựng khung video** (cần có internet để hỏi YouTube).
+- [ ] **A5d. Xóa ảnh.** Quản trị → **Sửa bài** → ở bước có ảnh bấm **Xóa ảnh** (dùng được cho cả ảnh tải nhầm và ảnh trong kho; ảnh kho đã bỏ có nút **Hiện lại**) → **Lưu** → **Phê duyệt & Đăng bài**. Ở tab **Ảnh và ghi âm**, Quản trị cũng có nút **Xóa ảnh**; tình nguyện viên không có.
 - [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có thẻ số **113**, **(0236) 1022 / *1022** (tự bấm trên điện thoại), nút **Nhờ tình nguyện viên gọi lại** và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
 - [ ] **A7. Nhờ gọi lại.** Bấm **Nhờ gọi lại** (`/nho-goi-lai`) → điền họ tên, số điện thoại (ví dụ `0905 111 222`), nội dung, tick đồng ý → **Gửi yêu cầu** → "Đã nhận yêu cầu". (Xem yêu cầu này ở mục 6.C, bước C7.)
 - [ ] **A8. Quyền riêng tư.** `/quyen-rieng-tu`: chính sách bằng lời dễ hiểu; khách chỉ thấy nút Đăng nhập.
@@ -371,7 +373,7 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 
 **Bản vá lần 2** (CSDL mới 6 migration, Chrome tự động hóa với micro giả lập): **382 kiểm thử API đạt**; `/de/bai/0` hiện cả bài, không gọi giọng đọc máy; ghi âm trên trình duyệt (M4A, và nhánh dự phòng WAV), tải tệp, duyệt, đăng rồi khách nghe được; tình nguyện viên không thay được âm thanh đã có; tệp giả dạng MP3 và tệp quá 10 MB bị chặn; axe-core **0 vi phạm**, không cuộn ngang ở 360 px qua 21 lượt quét.
 
-**Bản vá lần 3** (CSDL mới 7 migration, Chrome tự động hóa): **396 kiểm thử API đạt**; 9 bài công khai ở 360 px và 1280 px chỉ hiện ảnh thật, căn giữa, ảnh tải được, một khối liền, không có khung video lỗi; sửa bài bằng trình soạn từng bước, tải ảnh, đăng ngay từ danh sách rồi khách thấy đúng; người thẩm định Công an đăng được bài của mình; video YouTube không tồn tại bị ẩn, video còn sống vẫn hiện; axe-core **0 vi phạm**, không cuộn ngang qua 11 lượt quét. Ảnh trong kho phần lớn là máy Android giao diện tiếng Anh, biểu tượng trên máy người học có thể khác.
+**Bản vá lần 3** (CSDL mới 8 migration, Chrome tự động hóa): **402 kiểm thử API đạt**; 9 bài công khai ở 360 px và 1280 px chỉ hiện ảnh thật, căn giữa, ảnh tải được, một khối liền, không có khung video lỗi; sửa bài bằng trình soạn từng bước, tải ảnh, đăng ngay từ danh sách rồi khách thấy đúng; người thẩm định Công an đăng được bài của mình; video YouTube không tồn tại bị ẩn, video còn sống vẫn hiện; axe-core **0 vi phạm**, không cuộn ngang qua 16 lượt quét; xóa ảnh kho và ảnh tải lên. Ảnh trong kho phần lớn là máy Android giao diện tiếng Anh, biểu tượng trên máy người học có thể khác.
 
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 

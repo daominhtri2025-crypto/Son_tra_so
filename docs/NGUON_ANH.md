@@ -10,7 +10,6 @@ Không ảnh nào có số điện thoại, tên người, mã OTP hay mã QR th
 | `man-hinh-chinh-tin-nhan.webp` | [Android 14 Go Home Screen.png](https://commons.wikimedia.org/wiki/File:Android_14_Go_Home_Screen.png) | Paowee | Apache License 2.0 | Bài 10, bước 1 |
 | `man-hinh-chinh-ch-play.webp` | [Android 14 Go Home Screen.png](https://commons.wikimedia.org/wiki/File:Android_14_Go_Home_Screen.png) | Paowee | Apache License 2.0 | Bài 11 bước 1, bài 21 bước 1 |
 | `man-hinh-chinh-may-anh.webp` | [Android 14 Go Home Screen.png](https://commons.wikimedia.org/wiki/File:Android_14_Go_Home_Screen.png) | Paowee | Apache License 2.0 | Bài 14, bước 1 |
-| `bieu-tuong-cai-dat.webp` | [LineageOS 21 J5 2016 pre-installed apps.png](https://commons.wikimedia.org/wiki/File:LineageOS_21_J5_2016_pre-installed_apps.png) | The LineageOS Project | Apache License 2.0 | Bài 0 bước 1 và 2, bài 13 bước 1, bài 15 bước 1 |
 | `cap-nhat-phan-mem.webp` | [System update to Android 12 - Google Pixel 4A (December 2021) 01.png](https://commons.wikimedia.org/wiki/File:System_update_to_Android_12_-_Google_Pixel_4A_(December_2021)_01.png) | Alphabet, Inc. (Google) | Public domain | Bài 13, bước 2 |
 | `ban-phim-quay-so.webp` | [Android-Dialer-4-4-2 2014-02-22 11-15.png](https://commons.wikimedia.org/wiki/File:Android-Dialer-4-4-2_2014-02-22_11-15.png) | SuPich | Apache License 2.0 | Bài 3, bước 1 |
 | `bieu-tuong-pin.webp` | [AOSP vanilla 9.0 with FOSS apps.png](https://commons.wikimedia.org/wiki/File:AOSP_vanilla_9.0_with_FOSS_apps.png) | tomsky | Apache License 2.0 | Bài 12, bước 1 |
@@ -18,14 +17,16 @@ Không ảnh nào có số điện thoại, tên người, mã OTP hay mã QR th
 ## Bước chưa có ảnh thật
 
 Các bước không có trong bảng trên tạm thời không hiện hình nào (sơ đồ vẽ đã được bỏ theo yêu cầu). Chưa tìm được ảnh vừa đúng thao tác vừa rõ quyền sử dụng (ảnh Zalo, VNeID, ứng dụng ngân hàng, cổng thông tin phường và thành phố đều thuộc bản quyền của đơn vị chủ quản hoặc có thông tin cá nhân).
-Tình nguyện viên chụp trên điện thoại Android, che thông tin cá nhân, rồi tải lên ở **Ảnh và ghi âm** (hoặc trong ô sửa bài). Ảnh tải lên hiện ngay ở bước đó sau khi bài được duyệt và đăng, và được ưu tiên hơn ảnh trong kho.
+Tình nguyện viên chụp trên điện thoại Android, che thông tin cá nhân, rồi tải lên ở **Ảnh và ghi âm** (hoặc trong ô sửa bài). Ảnh tải lên hiện ngay ở bước đó sau khi bài được duyệt và đăng, và được ưu tiên hơn ảnh trong kho. Muốn bỏ một ảnh (ảnh tải nhầm hoặc ảnh trong kho), mở **Sửa bài** rồi bấm **Xóa ảnh** ở bước đó.
 
 ## Danh sách bước cần chụp
 
-Theo bản người học thấy đầu tiên (bản dễ, hoặc phần chữ của bài cũ): 9 bài công khai có ảnh thật ở 3/31 bước, các bài nháp có ảnh thật ở 9/76 bước. Danh sách dưới đây là các bước còn lại.
+Theo bản người học thấy đầu tiên (bản dễ, hoặc phần chữ của bài cũ): 9 bài công khai có ảnh thật ở 1/31 bước, các bài nháp có ảnh thật ở 7/76 bước. Danh sách dưới đây là các bước còn lại.
 
 ### Bài 0: Chỉnh điện thoại cho dễ sử dụng
 
+- Bước 1: Tăng cỡ chữ: Vào Cài đặt (biểu tượng bánh răng) -> Màn hình -> Cỡ chữ và độ phóng to -> Kéo thanh trượt sang phải để chữ to nhất vừa mắt.
+- Bước 2: Bật âm lượng chuông: Vào Cài đặt -> Âm thanh và rung -> Kéo chuông báo và cuộc gọi lên mức dễ nghe.
 - Bước 3: Khóa xoay màn hình: Vuốt từ mép trên màn hình xuống, chạm vào biểu tượng 'Tự động xoay' để cố định màn hình dọc, tránh bị xoay ngang khi nằm đọc.
 - Bước 4: Giữ màn hình sáng lâu hơn: Đặt thời gian sáng màn hình thành 1 phút hoặc 2 phút để không bị tắt khi đang đọc tin.
 
@@ -103,6 +104,7 @@ Theo bản người học thấy đầu tiên (bản dễ, hoặc phần chữ c
 
 ### Bài 13: Cập nhật điện thoại và dọn bớt bộ nhớ (nháp)
 
+- Bước 1: Vào Cài đặt, tìm mục Cập nhật phần mềm.
 - Bước 3: Khi máy báo đầy bộ nhớ, nhờ người thân xóa bớt ảnh và video đã sao lưu.
 
 ### Bài 14: Chụp ảnh và xem lại ảnh (nháp)
@@ -112,6 +114,7 @@ Theo bản người học thấy đầu tiên (bản dễ, hoặc phần chữ c
 
 ### Bài 15: Khóa màn hình điện thoại (nháp)
 
+- Bước 1: Vào Cài đặt, tìm mục Khóa màn hình hoặc Mật khẩu và bảo mật.
 - Bước 2: Chọn mã gồm 6 số khó đoán hoặc vân tay.
 - Bước 3: Nhập lại mã lần nữa để xác nhận và ghi mã vào chỗ chỉ mình bác biết.
 

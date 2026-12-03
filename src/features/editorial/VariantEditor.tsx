@@ -13,7 +13,7 @@ import { apiClient } from '../../services/apiClient';
 import { ACCEPTED_IMAGE_TYPES, compressToWebp, STEP_IMAGE } from '../../shared/media/webp';
 import { LEVEL_LABEL } from '../learn/LessonSteps';
 import { DEFAULT_IMAGE_ALT, outlineFromBody } from '../learn/lessonOutline';
-import { libraryPhotoFor } from '../learn/stepPhotoLibrary';
+import { libraryPhotoFor, stockPhotoOf } from '../learn/stepPhotoLibrary';
 import { AudioField } from '../../shared/media/AudioField';
 import { ArrowDown, ArrowUp, ImagePlus, ListPlus, Plus, Save, Trash2 } from 'lucide-react';
 
@@ -59,7 +59,9 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
     update({ steps });
   };
 
-  const stored = (step: LessonStep) => (step.image_url || lessonNo === undefined ? null : libraryPhotoFor(lessonNo, step.text));
+  const stored = (step: LessonStep) => (lessonNo === undefined ? null : stockPhotoOf(lessonNo, step));
+  const hiddenStock = (step: LessonStep) => Boolean(step.hide_stock_photo && !step.image_url && lessonNo !== undefined && libraryPhotoFor(lessonNo, step.text));
+  const removePhoto = (i: number, step: LessonStep) => updateStep(i, step.image_url ? { image_url: null, image_alt: '' } : { hide_stock_photo: true });
 
   const uploadImage = async (i: number, file: File) => {
     setError(null);
@@ -174,10 +176,22 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
                     onChange={(e) => e.target.files?.[0] && uploadImage(i, e.target.files[0])}
                   />
                 </label>
-                {step.image_url && (
-                  <button type="button" onClick={() => updateStep(i, { image_url: null })} className="ml-2 text-sm underline text-rose-800">
-                    Bỏ ảnh
+                {(step.image_url || stored(step)) && (
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(i, step)}
+                    className="sm:ml-2 inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-rose-700 text-rose-800 font-bold"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" /> Xóa ảnh
                   </button>
+                )}
+                {hiddenStock(step) && (
+                  <p className="text-sm text-gray-800">
+                    Đã bỏ ảnh có sẵn trong kho ở bước này.{' '}
+                    <button type="button" onClick={() => updateStep(i, { hide_stock_photo: false })} className="min-h-[44px] underline font-bold text-marine-900">
+                      Hiện lại
+                    </button>
+                  </p>
                 )}
                 {stored(step) && <p className="text-sm text-gray-800">Đang dùng ảnh có sẵn trong kho. Tải ảnh khác lên để thay.</p>}
                 {step.photo_brief && !step.image_url && (
@@ -186,12 +200,15 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
                     {step.photo_brief}
                   </p>
                 )}
-                <input
-                  className={field}
-                  placeholder="Mô tả ảnh cho người dùng trình đọc màn hình (bắt buộc khi có ảnh)"
-                  value={step.image_alt ?? ''}
-                  onChange={(e) => updateStep(i, { image_alt: e.target.value })}
-                />
+                {step.image_url && (
+                  <input
+                    className={field}
+                    aria-label={`Mô tả ảnh bước ${i + 1}`}
+                    placeholder="Mô tả ảnh cho người dùng trình đọc màn hình (bắt buộc khi có ảnh)"
+                    value={step.image_alt ?? ''}
+                    onChange={(e) => updateStep(i, { image_alt: e.target.value })}
+                  />
+                )}
               </div>
             </div>
             <AudioField

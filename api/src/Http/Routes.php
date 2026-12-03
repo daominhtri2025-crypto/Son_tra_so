@@ -66,6 +66,7 @@ final class Routes
         $router->add('GET', '/media-slots', [$lessonMedia, 'slots']);
         $router->add('PUT', '/media-slots/{no}/audio', [$lessonMedia, 'setLessonAudio']);
         $router->add('PUT', '/media-slots/{no}/{level}/{step}/audio', [$lessonMedia, 'setStepAudio']);
+        $router->add('DELETE', '/media-slots/{no}/{level}/{step}/image', [$lessonMedia, 'removeStepImage']);
         $router->add('GET', '/support/info', [$support, 'info']);
         $router->add('POST', '/support/requests', [$support, 'createRequest']);
 
