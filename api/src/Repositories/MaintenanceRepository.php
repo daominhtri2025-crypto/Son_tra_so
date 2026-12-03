@@ -24,6 +24,11 @@ final class MaintenanceRepository
         return $this->delete('DELETE FROM password_resets WHERE expires_at < ?', $beforeUtc);
     }
 
+    public function purgeChatQuestions(string $beforeUtc): int
+    {
+        return $this->delete('DELETE FROM chat_questions WHERE asked_at < ?', $beforeUtc);
+    }
+
     /** Khóa tư vấn của MySQL: true nếu giành được ngay (không chờ). */
     public function tryLock(string $name): bool
     {

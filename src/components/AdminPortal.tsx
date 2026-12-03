@@ -35,6 +35,7 @@ import { GroupsAdmin } from '../features/admin/GroupsAdmin';
 import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
 import { PilotDashboard } from '../features/pilot/PilotDashboard';
 import { SupportAdmin } from '../features/support/SupportAdmin';
+import { ChatInsights } from '../features/chat/ChatInsights';
 import { SupportQueue } from '../features/support/SupportQueue';
 import { ClassesPanel } from '../features/classes/ClassesPanel';
 import { HeroSlidesAdmin } from './HeroSlidesAdmin';
@@ -711,6 +712,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {activeTab === 'support' && (
         <div className="space-y-6">
           <SupportAdmin accounts={accounts} />
+          <ChatInsights />
           <SupportQueue />
           <ClassesPanel lessons={lessons} />
         </div>

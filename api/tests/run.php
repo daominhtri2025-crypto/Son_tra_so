@@ -120,7 +120,7 @@ $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
 foreach (['password_resets', 'sessions', 'rate_limits', 'learner_progress', 'assessments', 'lesson_versions', 'lessons', 'news', 'hero_slides', 'site_settings',
     'login_cards', 'learner_profiles', 'volunteer_groups', 'audit_log', 'lesson_published', 'lesson_steps', 'lesson_variants',
     'review_requests', 'support_requests', 'support_shifts', 'class_registrations', 'class_sessions', 'confidence_ratings',
-    'competency_results', 'assessment_sessions', 'bundle_lessons', 'residential_groups', 'accounts'] as $t) {
+    'competency_results', 'assessment_sessions', 'bundle_lessons', 'residential_groups', 'chat_questions', 'accounts'] as $t) {
     $pdo->exec("TRUNCATE TABLE {$t}");
 }
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -454,6 +454,7 @@ call($router, 'POST', '/admin/lessons/0/toggle', [], $adminCookie, [], '10.0.13.
 require __DIR__ . '/community_privacy_test.php'; // B1, B2, B10
 require __DIR__ . '/editorial_support_test.php'; // Q3, hỗ trợ, lớp học, jobs
 require __DIR__ . '/pilot_phase1_test.php'; // Giai đoạn 1: khung năng lực, phiếu trước–sau, in thẻ hàng loạt, chỉ số a/b/c
+require __DIR__ . '/chat_test.php'; // Trợ lý hỏi đáp
 
 // ----------------------------------------------------------------- Kết quả
 echo "\n" . ($failures === [] ? "TẤT CẢ ĐẠT" : "CÓ LỖI") . ": {$passes} đạt, " . count($failures) . " lỗi.\n";

@@ -14,7 +14,8 @@ import { useSupportInfo } from '../../shared/support';
 import { describePhone } from '../../shared/phone/phoneFormat';
 import { CopyButton, PhoneInline } from '../../shared/phone/PhoneNumber';
 import { EasyLessonList } from './EasyLessonList';
-import { ArrowLeft, Check, CheckCircle2, PhoneIncoming, XCircle } from 'lucide-react';
+import { openAssistant } from '../chat/chatModel';
+import { ArrowLeft, Check, CheckCircle2, MessageCircleQuestion, PhoneIncoming, XCircle } from 'lucide-react';
 
 interface EasyModeProps {
   path: string;
@@ -66,6 +67,13 @@ const HelpBar: React.FC<{ phone: string }> = ({ phone }) => {
           className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-400"
         >
           <PhoneIncoming className="w-4 h-4" aria-hidden="true" /> Nhờ gọi lại
+        </button>
+        <button
+          type="button"
+          onClick={openAssistant}
+          className="w-full sm:w-auto min-h-[48px] px-4 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white text-sm font-bold inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-400"
+        >
+          <MessageCircleQuestion className="w-5 h-5" aria-hidden="true" /> Hỏi trợ lý Sơn Trà Số
         </button>
       </div>
     </aside>

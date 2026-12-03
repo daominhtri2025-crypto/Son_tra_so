@@ -7,6 +7,7 @@ namespace SonTra\Http;
 use SonTra\Controllers\AdminController;
 use SonTra\Controllers\AssessmentController;
 use SonTra\Controllers\AuthController;
+use SonTra\Controllers\ChatController;
 use SonTra\Controllers\CommunityController;
 use SonTra\Controllers\EditorialController;
 use SonTra\Controllers\ContentController;
@@ -34,6 +35,7 @@ final class Routes
         $lessonMedia = $c->get(LessonMediaController::class);
         $support = $c->get(SupportController::class);
         $pilot = $c->get(PilotController::class);
+        $chat = $c->get(ChatController::class);
 
         // Xác thực và hồ sơ
         $router->add('GET', '/me', [$auth, 'me']);
@@ -58,6 +60,10 @@ final class Routes
         $router->add('GET', '/news', [$content, 'news']);
         $router->add('GET', '/hero-slides', [$hero, 'publicList']);
         $router->add('POST', '/lessons/{no}/check', [$learner, 'check']);
+
+        // Trợ lý hỏi đáp: công khai; thống kê cho Quản trị viên
+        $router->add('POST', '/chat/ask', [$chat, 'ask']);
+        $router->add('GET', '/admin/chat/stats', [$chat, 'stats']);
 
         // Hỗ trợ: công khai (gọi hỗ trợ, nhờ gọi lại)
         $router->add('GET', '/competency', [$pilot, 'framework']);

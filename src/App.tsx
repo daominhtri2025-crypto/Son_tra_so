@@ -37,6 +37,7 @@ import { PrivacyPage } from './features/privacy/PrivacyPage';
 import { BundleProgress } from './features/learn/BundleProgress';
 import { CardLogin } from './features/auth/CardLogin';
 import { CallbackForm } from './features/support/CallbackForm';
+import { ChatWidget } from './features/chat/ChatWidget';
 import { Heart, AlertCircle, CheckCircle2, X, LogIn } from 'lucide-react';
 
 // Phần dành cho tình nguyện viên, người thẩm định, quản trị: tải riêng khi cần để gói đầu tiên của người học nhẹ (B11).
@@ -355,6 +356,19 @@ export default function App() {
   const openLesson = (lessonNo: number) => {
     setFocusLessonNo(lessonNo);
     setTimeout(() => document.getElementById('active-lesson-viewer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+  };
+
+  // Trợ lý hỏi đáp: nút nổi chỉ dành cho người dân; chế độ Học từng bước mở từ thanh "Nhờ giúp".
+  const easyPath = path === PATHS.easy || path.startsWith(PATHS.easy + '/');
+  const chatLauncher = currentRole === 'learner' && !easyPath && path !== PATHS.callback && path !== PATHS.cardLogin;
+  const openFromAssistant = (lessonNo: number) => {
+    if (easyPath) {
+      navigate(`${PATHS.easy}/bai/${lessonNo}`);
+      return;
+    }
+    navigate(`${PATHS.lesson}/${lessonNo}`);
+    setFocusLessonNo(null); // chọn lại cả khi trùng bài được mở lần trước
+    setTimeout(() => openLesson(lessonNo), 0);
   };
 
   // ---------------------------------------------------------------- Học viên
@@ -776,7 +790,10 @@ export default function App() {
         />
       )}
 
-      <footer className="bg-ocean-950 text-ocean-100 py-6 border-t-4 border-amber-400 mt-12 text-sm">
+      <ChatWidget launcher={chatLauncher} onOpenLesson={openFromAssistant} />
+
+      {/* Chừa chỗ cho nút trợ lý để không che chân trang. */}
+      <footer className={`bg-ocean-950 text-ocean-100 py-6 border-t-4 border-amber-400 mt-12 text-sm ${chatLauncher ? 'pb-24' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div>
             <div className="font-bold text-white">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</div>
