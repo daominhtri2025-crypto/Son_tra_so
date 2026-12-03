@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * Toàn bộ nội dung một bài học trên một trang cuộn: âm thanh (nếu đã tải lên), mục tiêu, chuẩn bị, lưu ý an toàn,
- * các bước đánh số có hình, phần thực hành. Dùng chung cho trang học thường và chế độ "Học từng bước".
+ * các bước đánh số (kèm ảnh thật nếu có), phần thực hành. Dùng chung cho trang học thường và chế độ "Học từng bước".
  * Ảnh thật chụp trên Android; người dùng iPhone thấy thêm ghi chú khác biệt. Mức và loại máy được nhớ trên máy.
  */
 
@@ -11,7 +11,7 @@ import { Lesson, LessonLevel } from '../../types';
 import { readJson, writeJson } from '../../shared/storage';
 import { AudioPlayer } from '../../shared/media/AudioPlayer';
 import { levelsOf, outlineFor } from './lessonOutline';
-import { StepIllustration } from './StepIllustration';
+import { StepPhoto } from './StepPhoto';
 import { AlertTriangle, Apple, Hand, Smartphone, Target } from 'lucide-react';
 
 type Platform = 'android' | 'ios';
@@ -109,10 +109,10 @@ export const LessonContent: React.FC<{ lesson: Lesson; large?: boolean; fixedLev
         </section>
       )}
 
-      <ol className="space-y-5" aria-label="Các bước thực hiện">
+      <ol className="rounded-3xl border border-gray-300 bg-white px-4 sm:px-6 divide-y divide-gray-200" aria-label="Các bước thực hiện">
         {outline.steps.map((step, i) => (
-          <li key={`${level}-${i}`} className="rounded-3xl border-2 border-gray-300 bg-white p-4 sm:p-5 space-y-3">
-            <h3 className="inline-block rounded-xl bg-ocean-800 text-white font-black px-3 py-1 text-lg">Bước {i + 1}</h3>
+          <li key={`${level}-${i}`} className="py-6 space-y-3">
+            <h3 className={`${large ? 'text-2xl' : 'text-xl'} font-black text-ocean-900`}>Bước {i + 1}</h3>
             <p className={`${large ? 'text-2xl' : 'text-lg'} text-gray-900 leading-relaxed whitespace-pre-line`}>{step.text}</p>
             {platform === 'ios' && step.ios_note && (
               <p className={`${body} flex gap-2 items-start bg-sky-50 border-2 border-sky-700 rounded-xl p-3 text-gray-900`}>
@@ -123,7 +123,7 @@ export const LessonContent: React.FC<{ lesson: Lesson; large?: boolean; fixedLev
                 </span>
               </p>
             )}
-            <StepIllustration step={step} number={i + 1} lessonTitle={lesson.title} areaCode={lesson.area_code} />
+            <StepPhoto step={step} number={i + 1} lessonNo={lesson.lesson} />
             {step.audio_url && <AudioPlayer key={step.audio_url} src={step.audio_url} label={`Nghe bước ${i + 1}`} large={large} />}
           </li>
         ))}

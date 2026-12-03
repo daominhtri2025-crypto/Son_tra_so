@@ -109,6 +109,7 @@ async function lessonPayload(lesson: Partial<Lesson>): Promise<Record<string, un
     audio_url: lesson.audio_url ?? null,
     audio_filename: lesson.audio_filename ?? null,
     hidden: lesson.hidden ?? 0,
+    ...(lesson.variants ? { variants: lesson.variants } : {}),
   };
 }
 
@@ -414,19 +415,22 @@ export default function App() {
   };
 
   // ---------------------------------------------------------------- Quản trị
-  const handleAddLesson = async (lesson: Lesson) => {
+  /** Trả về thông báo lỗi để hộp thoại giữ nguyên nội dung đang soạn, hoặc null khi đã lưu. */
+  const handleAddLesson = async (lesson: Lesson): Promise<string | null> => {
     try {
       const res = await apiClient.request<{ lesson: Lesson }>({ method: 'POST', path: '/admin/lessons', body: await lessonPayload(lesson) });
       if (res.status === 201) {
         setLessons((prev) => upsertBy(prev, res.body.lesson, 'lesson'));
         flash('success', `Đã tạo bài học #${res.body.lesson.lesson}.`);
-      } else flash('error', res.body.error || 'Không tạo được bài học.');
+        return null;
+      }
+      return res.body.error || 'Không tạo được bài học.';
     } catch (e: any) {
-      flash('error', e.message);
+      return e.message;
     }
   };
 
-  const handleUpdateLesson = async (lesson: Lesson) => {
+  const handleUpdateLesson = async (lesson: Lesson): Promise<string | null> => {
     try {
       const res = await apiClient.request<{ lesson: Lesson }>({
         method: 'PUT',
@@ -438,9 +442,11 @@ export default function App() {
         const versions = await apiClient.request<{ versions: LessonVersion[] }>({ method: 'GET', path: '/admin/lesson-versions' });
         if (versions.status === 200) setLessonVersions(versions.body.versions);
         flash('success', 'Đã cập nhật bài học (bản cũ đã lưu vào lịch sử).');
-      } else flash('error', res.body.error || 'Không cập nhật được bài học.');
+        return null;
+      }
+      return res.body.error || 'Không cập nhật được bài học.';
     } catch (e: any) {
-      flash('error', e.message);
+      return e.message;
     }
   };
 
@@ -587,7 +593,6 @@ export default function App() {
             lessons={learnerLessons}
             progress={learnerProgress}
             learnerId={currentUser?.id ?? GUEST_LEARNER_ID}
-            persona={persona}
             onMarkProgress={markProgress}
             onSubmitAnswer={onLearnerAnswer}
           />
@@ -703,6 +708,7 @@ export default function App() {
                 lessonVersions={lessonVersions}
                 onAddLesson={handleAddLesson}
                 onUpdateLesson={handleUpdateLesson}
+                onApproveLesson={(no) => applyLessonAction('POST', `/admin/lessons/${no}/approve-publish`, `Đã phê duyệt và đăng bài #${no}.`)}
                 onToggleLessonVisibility={handleToggleLessonVisibility}
                 onSoftDeleteLesson={handleSoftDeleteLesson}
                 onRestoreLesson={handleRestoreLesson}

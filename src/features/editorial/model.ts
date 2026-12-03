@@ -51,7 +51,9 @@ export interface ReviewRequest {
   org: string;
   orgLabel: string;
   status: ReviewStatus;
-  method: 'self' | 'proxy' | null;
+  method: 'self' | 'proxy' | 'admin' | null;
+  /** Chỉ có khi Quản trị viên duyệt thay: "Admin duyệt, chưa có xác nhận của cơ quan chuyên môn". */
+  methodNote?: string | null;
   evidence: { orgName: string; reviewerName: string; date: string; fileUrl: string } | null;
   note: string | null;
   createdAt: string;
@@ -69,6 +71,11 @@ export interface ReviewSnapshot {
   audio_url?: string | null;
   variants: Record<string, Pick<LessonVariant, 'goal' | 'safety_note' | 'practice' | 'steps'>>;
 }
+
+export const ADMIN_APPROVAL_NOTE = 'Admin duyệt, chưa có xác nhận của cơ quan chuyên môn';
+
+/** Kết quả của một yêu cầu; duyệt bởi Quản trị viên không được hiện như cơ quan đã duyệt. */
+export const reviewOutcome = (r: ReviewRequest): string => (r.method === 'admin' ? ADMIN_APPROVAL_NOTE : REVIEW_STATUS_LABEL[r.status]);
 
 export function formatDate(iso: string | null | undefined): string {
   return iso ? new Date(iso).toLocaleDateString('vi-VN') : '—';

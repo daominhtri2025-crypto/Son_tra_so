@@ -38,6 +38,13 @@ final class LessonMediaController
         return Response::json(200, $result);
     }
 
+    /** DELETE /media-slots/{no}/{level}/{step}/image */
+    public function removeStepImage(Request $req, array $params): Response
+    {
+        $result = $this->media->removeStepImage($this->authenticator->required($req), (int) $params['no'], (string) $params['level'], (int) $params['step']);
+        return Response::json(200, $result);
+    }
+
     /** GET /media-slots — mọi bài kèm chỗ gắn ảnh, âm thanh. */
     public function slots(Request $req, array $params): Response
     {

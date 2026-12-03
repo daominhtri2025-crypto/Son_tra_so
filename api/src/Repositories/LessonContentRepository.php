@@ -31,7 +31,7 @@ final class LessonContentRepository
                 'steps' => [],
             ];
         }
-        $stmt = $pdo->prepare('SELECT level, step_no, text, image_url, image_alt, audio_url, photo_brief, ios_note FROM lesson_steps WHERE lesson_no = ? ORDER BY level, step_no');
+        $stmt = $pdo->prepare('SELECT level, step_no, text, image_url, image_alt, hide_stock_photo, audio_url, photo_brief, ios_note FROM lesson_steps WHERE lesson_no = ? ORDER BY level, step_no');
         $stmt->execute([$lessonNo]);
         foreach ($stmt->fetchAll() as $s) {
             $variants[$s['level']] ??= ['goal' => null, 'prepare' => null, 'safety_note' => null, 'practice' => null, 'steps' => []];
@@ -39,6 +39,7 @@ final class LessonContentRepository
                 'text' => $s['text'],
                 'image_url' => $s['image_url'],
                 'image_alt' => $s['image_alt'],
+                'hide_stock_photo' => (bool) $s['hide_stock_photo'],
                 'audio_url' => $s['audio_url'],
                 'photo_brief' => $s['photo_brief'],
                 'ios_note' => $s['ios_note'],
@@ -57,12 +58,12 @@ final class LessonContentRepository
             'INSERT INTO lesson_variants (lesson_no, level, goal, prepare_text, safety_note, practice) VALUES (?, ?, ?, ?, ?, ?)'
         );
         $insertStep = $pdo->prepare(
-            'INSERT INTO lesson_steps (lesson_no, level, step_no, text, image_url, image_alt, audio_url, photo_brief, ios_note) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)'
+            'INSERT INTO lesson_steps (lesson_no, level, step_no, text, image_url, image_alt, audio_url, photo_brief, ios_note, hide_stock_photo) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)'
         );
         foreach ($variants as $level => $v) {
             $insertVariant->execute([$lessonNo, $level, $v['goal'], $v['prepare'], $v['safety_note'], $v['practice']]);
             foreach ($v['steps'] as $i => $step) {
-                $insertStep->execute([$lessonNo, $level, $i + 1, $step['text'], $step['image_url'], $step['image_alt'], $step['audio_url'] ?? null, $step['photo_brief'] ?? null, $step['ios_note']]);
+                $insertStep->execute([$lessonNo, $level, $i + 1, $step['text'], $step['image_url'], $step['image_alt'], $step['audio_url'] ?? null, $step['photo_brief'] ?? null, $step['ios_note'], (int) ($step['hide_stock_photo'] ?? false)]);
             }
         }
     }
@@ -101,7 +102,7 @@ final class LessonContentRepository
         return $row === false ? null : $row;
     }
 
-    public function setStepImage(int $lessonNo, string $level, int $stepNo, string $imageUrl, string $imageAlt): void
+    public function setStepImage(int $lessonNo, string $level, int $stepNo, ?string $imageUrl, ?string $imageAlt): void
     {
         Database::connection()->prepare('UPDATE lesson_steps SET image_url = ?, image_alt = ? WHERE lesson_no = ? AND level = ? AND step_no = ?')
             ->execute([$imageUrl, $imageAlt, $lessonNo, $level, $stepNo]);

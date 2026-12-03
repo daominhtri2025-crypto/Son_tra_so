@@ -2,11 +2,11 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * Ghi âm và gắn ảnh theo từng bài: âm thanh cho cả bài, rồi ảnh và âm thanh cho từng bước. Tình nguyện viên chỉ điền
- * vào chỗ còn trống; Quản trị viên được thay. Người học chỉ thấy sau khi bài được duyệt và đăng lại.
+ * vào chỗ còn trống; Quản trị viên được thay và xóa. Người học chỉ thấy sau khi bài được duyệt và đăng lại.
  */
 
 import React, { useEffect, useState } from 'react';
-import { Camera } from 'lucide-react';
+import { Camera, Trash2 } from 'lucide-react';
 import { LessonLevel, LessonStatus } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { AudioField } from '../../shared/media/AudioField';
@@ -75,6 +75,12 @@ export const LessonMediaStudio: React.FC<{ canReplace: boolean }> = ({ canReplac
     const error = await attachStepPhoto({ lesson: lesson.lesson, level: s.level, step: s.step }, file, s.brief || s.text);
     setBusyStep(null);
     void report(error, `Đã gắn ảnh vào bước ${s.step}.`);
+  };
+
+  const removePhoto = async (s: StepRow) => {
+    if (!window.confirm(`Xóa ảnh đang gắn ở bước ${s.step}?`)) return;
+    const res = await apiClient.request({ method: 'DELETE', path: `/media-slots/${lesson.lesson}/${s.level}/${s.step}/image` });
+    void report(res.status === 200 ? null : res.body.error || 'Không xóa được ảnh.', `Đã xóa ảnh ở bước ${s.step}.`);
   };
 
   return (
@@ -156,6 +162,15 @@ export const LessonMediaStudio: React.FC<{ canReplace: boolean }> = ({ canReplac
                     <strong>Cần chụp: </strong>
                     {s.brief}
                   </p>
+                )}
+                {s.imageUrl && canReplace && (
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(s)}
+                    className="mr-2 inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-rose-700 text-rose-800 font-bold"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" /> Xóa ảnh
+                  </button>
                 )}
                 {(!s.imageUrl || canReplace) && (
                   <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold cursor-pointer focus-within:ring-4 focus-within:ring-amber-400">

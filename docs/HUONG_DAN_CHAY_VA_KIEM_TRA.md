@@ -1,6 +1,6 @@
 # Hướng dẫn chạy và kiểm tra Sơn Trà Số trên máy Windows
 
-Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử) và **bản vá hoàn thiện Đợt 1** (nhánh `claude/va-loi-dot-1`: màu và phông chữ mới, số điện thoại để tự bấm, 8 miền M0–M7, tự cập nhật sau khi duyệt) và **bản vá lần 2** (nhánh `claude/va-loi-dot-2`: bỏ giọng đọc máy, ghi âm / tải tệp âm thanh, cả bài trên một trang, hình minh họa từng bước). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
+Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử) và **bản vá hoàn thiện Đợt 1** (nhánh `claude/va-loi-dot-1`: màu và phông chữ mới, số điện thoại để tự bấm, 8 miền M0–M7, tự cập nhật sau khi duyệt) và **bản vá lần 2** (nhánh `claude/va-loi-dot-2`: bỏ giọng đọc máy, ghi âm / tải tệp âm thanh, cả bài trên một trang, hình minh họa từng bước) và **bản vá lần 3** (nhánh `claude/va-loi-dot-3`: ảnh chụp màn hình trong kho, ảnh căn giữa, trình soạn từng bước trong hộp Thêm / Sửa bài, nút Phê duyệt & Đăng bài). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
 
 Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột phải vào thư mục → *Open in Terminal*, hoặc gõ `powershell` vào thanh địa chỉ của File Explorer). Các lệnh và kết quả mong đợi đã được chạy thử thật trên bản mã này (xem mục 9 để biết cái gì đã và chưa kiểm chứng).
 
@@ -9,7 +9,7 @@ Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột
 ```powershell
 cd "D:\CLAUDE COWORD\Son_tra_so"
 git fetch origin
-git checkout claude/va-loi-dot-2             # hoặc nhánh chính nếu đã merge, xem mục 1
+git checkout claude/va-loi-dot-3             # hoặc nhánh chính nếu đã merge, xem mục 1
 git pull
 npm install
 copy api\.env.example api\.env               # rồi sửa theo mục 2
@@ -58,8 +58,8 @@ git pull origin claude/son-tra-so-code-analysis-xzgo0g
 **Trường hợp B: chưa merge hết, muốn thử trước.** Nhánh `claude/huong-dan-chay-local` (PR #7) chứa **toàn bộ** thay đổi của PR #2 đến PR #6 cộng hướng dẫn này và công cụ dữ liệu thử:
 
 ```powershell
-git checkout claude/va-loi-dot-2
-git pull origin claude/va-loi-dot-2
+git checkout claude/va-loi-dot-3
+git pull origin claude/va-loi-dot-3
 ```
 
 (Chỉ muốn thử đúng PR #6, không có hướng dẫn và dữ liệu thử: `git checkout claude/giai-doan-1-hoan-thien`.)
@@ -71,7 +71,7 @@ git log --oneline -3
 dir api\database\migrations
 ```
 
-Phải thấy 6 tệp migration `0001_baseline.sql` … `0006_ghi_am_tung_buoc.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
+Phải thấy 8 tệp migration `0001_baseline.sql` … `0008_bo_anh_kho.sql`. Ở Trường hợp B phải có thêm `api\bin\seed_demo.php`.
 
 > Lưu ý: nhánh chính từng bị ghi đè lịch sử một lần vào sáng 03/12/2026 (xóa thư mục `docs/`). Nếu `git pull` báo `diverged` hoặc xung đột, **đừng** dùng `git reset --hard` hay `git push --force`; gửi nguyên văn thông báo cho em xử lý.
 
@@ -143,13 +143,15 @@ Kết quả mong đợi (lần đầu):
 
 ```
 Đã có CSDL 'sontra_so' (utf8mb4). Tiếp theo: php api/bin/migrate.php
-Đã áp dụng 6 migration:
+Đã áp dụng 8 migration:
   - 0001_baseline
   - 0002_the_hoc_vien_va_quyen_rieng_tu
   - 0003_bien_tap_ho_tro_lop_hoc
   - 0004_khung_nang_luc_thi_diem
   - 0005_danh_sach_anh_can_chup
   - 0006_ghi_am_tung_buoc
+  - 0007_admin_duyet_truc_tiep
+  - 0008_bo_anh_kho
 Đã thêm 9 bài học mới (tổng 9 trong tệp seed).
 Đã thêm 24 bài nháp (chưa được cơ quan chuyên môn duyệt), bổ sung hướng dẫn chụp ảnh cho 0 bước, gán miền cho 9 bài cũ, gói An toàn số tối thiểu có 8 bài.
 ```
@@ -243,10 +245,10 @@ Remove-Item Env:DB_NAME
 (Biến môi trường `DB_NAME` được ưu tiên hơn giá trị trong `api\.env`, nên không cần sửa tệp.) Kết quả mong đợi, dòng cuối cùng:
 
 ```
-TẤT CẢ ĐẠT: 382 đạt, 0 lỗi.
+TẤT CẢ ĐẠT: 402 đạt, 0 lỗi.
 ```
 
-Con số "382" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
+Con số "402" sẽ tăng khi có thêm kiểm thử; điều quan trọng là `0 lỗi`. Chạy mất khoảng 1–2 phút (tạo nhiều tài khoản nên chậm một chút là bình thường). Nếu một dòng bắt đầu bằng `✗` thì kiểm thử đó lỗi: gửi nguyên dòng cho em.
 
 Kiểm tra kiểu và build giao diện:
 
@@ -272,7 +274,10 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 - [ ] **A3. Cỡ chữ to.** Bấm nút **A** thứ ba (132%): **toàn bộ** chữ trên trang to lên, không có chữ nhỏ li ti; trang **không cuộn ngang** ở 360 px. Bấm A đầu tiên về 100%. Lựa chọn được nhớ sau F5.
 - [ ] **A4. Học không đăng nhập.** Chọn một bài (chỉ thấy 9 bài cũ lúc đầu), đọc, trả lời câu trắc nghiệm: có chấm đúng/sai, dòng "Đang học không cần tài khoản…". **F5**: tiến độ còn nguyên. Khung "An toàn số tối thiểu" cho biết phần còn lại **đang chờ thẩm định** (chưa mở).
 - [ ] **A5. Chế độ dễ dùng.** Bấm **Học từng bước** (hoặc vào `http://localhost:8080/de`): bài xếp dạng thẻ theo **miền năng lực** (M0, M1…), mỗi thẻ có mô tả ngắn và nhãn **Chưa học / Đang học / Đã học** → chọn bài (ví dụ `/de/bai/0`): **cả bài nằm trên một trang cuộn**: Mục tiêu, Lưu ý an toàn (nếu có), các thẻ **Bước 1, Bước 2…**, Bác tự làm thử, Câu hỏi thực hành, nút **Đã hiểu, hoàn thành bài học**; khung cố định cuối màn hình **Nhờ giúp: bấm (0236) 1022** kèm **Sao chép số** và **Nhờ gọi lại**. Bài chưa có tệp ghi âm thì **không có nút nghe nào** và không còn thông báo về giọng đọc của máy.
-- [ ] **A5b. Hình minh họa.** Mỗi bước có một sơ đồ vẽ theo chủ đề, chú thích "Hình minh họa: … Chưa phải ảnh chụp màn hình thật." → **Phóng to hình** mở khung lớn → **Đóng**. Bước đã có ảnh chụp thật thì hiện ảnh đó thay sơ đồ.
+- [ ] **A5b. Hình của bước.** Các bước nằm trong **một khối liền**, ngăn nhau bằng đường kẻ mảnh; hình **căn giữa**, không còn nút phóng to. Chỉ hiện **ảnh thật**: một số bước có ảnh chụp màn hình kèm dòng ghi nguồn (ví dụ bài #3 bước 1), các bước còn lại **chỉ có chữ**, không có sơ đồ hay khung trống. Ảnh do biên tập viên tải lên hiện ở đúng bước và được ưu tiên hơn ảnh trong kho. Nguồn, giấy phép và danh sách bước cần chụp: `docs\NGUON_ANH.md`.
+- [ ] **A5c. Video.** Bài không có video hiện khung "Video thực hành đang được update". Bài có liên kết YouTube đã gỡ hoặc không tồn tại thì **không dựng khung video** (cần có internet để hỏi YouTube).
+- [ ] **A5d. Xóa ảnh.** Quản trị → **Sửa bài** → ở bước có ảnh bấm **Xóa ảnh** (dùng được cho cả ảnh tải nhầm và ảnh trong kho; ảnh kho đã bỏ có nút **Hiện lại**) → **Lưu** → **Phê duyệt & Đăng bài**. Ở tab **Ảnh và ghi âm**, Quản trị cũng có nút **Xóa ảnh**; tình nguyện viên không có.
+- [ ] **A5e. Chọn bài theo miền.** Mở `/de`: miền xếp **M0 → M7** (miền chưa có bài thì chưa hiện), trong miền đi từ cơ bản đến nâng cao. Gõ **zalo**, **QR**, **1022** hoặc **mat khau** vào ô tìm; bấm nút miền, nút **Chưa học / Đã học**; bấm tiêu đề miền để thu gọn (tải lại trang vẫn nhớ). Trang thường lọc theo cùng các miền, không còn "Nhóm N".
 - [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có thẻ số **113**, **(0236) 1022 / *1022** (tự bấm trên điện thoại), nút **Nhờ tình nguyện viên gọi lại** và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
 - [ ] **A7. Nhờ gọi lại.** Bấm **Nhờ gọi lại** (`/nho-goi-lai`) → điền họ tên, số điện thoại (ví dụ `0905 111 222`), nội dung, tick đồng ý → **Gửi yêu cầu** → "Đã nhận yêu cầu". (Xem yêu cầu này ở mục 6.C, bước C7.)
 - [ ] **A8. Quyền riêng tư.** `/quyen-rieng-tu`: chính sách bằng lời dễ hiểu; khách chỉ thấy nút Đăng nhập.
@@ -300,6 +305,8 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 ### D. Biên tập và thẩm định (đăng nhập Quản trị `admin@sontra.local`)
 
 - [ ] **D0. Quản lý bài học.** Tab **Quản lý Bài học & Xóa mềm**: bộ lọc trạng thái **Đang hiện (9)**, **Nháp / chờ thẩm định (24)**; bộ lọc **M0–M7** thay cho Nhóm 1–5; mỗi thẻ ghi miền; form thêm/sửa có ô **Miền năng lực** (ô *Nhóm thẩm định* vẫn quyết định cơ quan duyệt).
+- [ ] **D0b. Soạn từng bước.** Bấm **Sửa bài** ở bài #9: nội dung là danh sách **Bước 1, Bước 2…** của **Bản dễ** và **Bản đầy đủ**. Thử **Thêm bước**, mũi tên **Lên / Xuống**, nút thùng rác, ô **Khác biệt trên iPhone**, **Tải ảnh / chọn ảnh** (tự nén WebP rộng tối đa 720 px, hiện xem trước) → **Lưu**. Phần chữ của bài được dựng lại từ bản đầy đủ. **Thêm bài học mới** dùng cùng trình soạn; chưa có bước nào thì không lưu được.
+- [ ] **D0c. Phê duyệt & Đăng bài.** Ở bộ lọc **Nháp / chờ thẩm định**, bấm **Phê duyệt & Đăng bài** trên thẻ bài → đọc hộp xác nhận → **OK**: bài chuyển sang **Đang hiện** ngay, không cần F5. Hệ thống lưu người duyệt, giờ duyệt và bản chụp trong `lesson_versions`. Phần cơ quan chưa tự xác nhận được ghi **"Admin duyệt, chưa có xác nhận của cơ quan chuyên môn"** trên thẻ bài và trong màn thẩm định. Người thẩm định đúng cơ quan có nút **Phê duyệt & Đăng bài** trong chi tiết yêu cầu (bài cần nhiều cơ quan thì chỉ đăng khi đủ).
 - [ ] **D1. Xem 24 bài Đợt 1.** Tab **Biên tập & Thẩm định**: danh sách bên trái có bài #0–#32; bài #9–#32 nhãn **Nháp**. Chọn bài #9: thanh trạng thái *Nháp → Đã kiểm tra → Đang thẩm định → Đã duyệt → Đã đăng*; ở dưới có khối soạn **Bản dễ** / **Bản đầy đủ** (số bước), mục tiêu, lưu ý an toàn, ghi chú iPhone, khung **"Cần chụp: …"** dưới bước chưa có ảnh. Bài #30, #31, #32 là 3 bài y tế (ô "Phân loại bài" ghi "Bài y tế → Trạm y tế phường").
 - [ ] **D2. Cách 1: người thẩm định tự duyệt trên web.** Với bài #9: bấm **Đã thử với người dân** → **Gửi thẩm định** (báo "Đã chụp phiên bản…"). Mở một **cửa sổ ẩn danh**, đăng nhập `tham-dinh-ward@sontra.local` → màn "Thẩm định chuyên môn" → **Xem** (thấy đúng bản chụp kèm đáp án) → **Duyệt phiên bản này**. Quay lại cửa sổ quản trị, **không cần F5**: trong khoảng 10 giây trạng thái chuyển *Đã duyệt* và nút **Đăng bài** sáng lên (hoặc bấm **Cập nhật trạng thái**) → **Đăng bài**. Cửa sổ khách mở `http://localhost:8080/bai/9`: thấy bài. Người thẩm định **Công an** đăng nhập thì **không** thấy yêu cầu này.
 - [ ] **D3. Cách 2: điều phối viên xác nhận thay, kèm minh chứng.** Với bài #15 (nhóm 5, cần Công an): *Đã thử* → *Gửi thẩm định* → ở khung "Thẩm định phiên bản …" bấm **Xác nhận thay** → nhập **Tên cơ quan**, **Người duyệt**, **Ngày duyệt** (không được ở tương lai), **tải một tệp PDF hoặc ảnh** làm minh chứng → **Ghi nhận đã duyệt** → **Đăng bài**. Thiếu minh chứng thì nút Ghi nhận đã duyệt bị khóa.
@@ -367,6 +374,8 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 
 **Bản vá lần 2** (CSDL mới 6 migration, Chrome tự động hóa với micro giả lập): **382 kiểm thử API đạt**; `/de/bai/0` hiện cả bài, không gọi giọng đọc máy; ghi âm trên trình duyệt (M4A, và nhánh dự phòng WAV), tải tệp, duyệt, đăng rồi khách nghe được; tình nguyện viên không thay được âm thanh đã có; tệp giả dạng MP3 và tệp quá 10 MB bị chặn; axe-core **0 vi phạm**, không cuộn ngang ở 360 px qua 21 lượt quét.
 
+**Bản vá lần 3** (CSDL mới 8 migration, Chrome tự động hóa): **402 kiểm thử API đạt**; 9 bài công khai ở 360 px và 1280 px chỉ hiện ảnh thật, căn giữa, ảnh tải được, một khối liền, không có khung video lỗi; sửa bài bằng trình soạn từng bước, tải ảnh, đăng ngay từ danh sách rồi khách thấy đúng; người thẩm định Công an đăng được bài của mình; video YouTube không tồn tại bị ẩn, video còn sống vẫn hiện; axe-core **0 vi phạm**, không cuộn ngang qua 30 lượt quét (kể cả chữ 132%); xóa ảnh kho và ảnh tải lên; trang chọn bài xếp M0 → M7, tìm, lọc, thu gọn. Ảnh trong kho phần lớn là máy Android giao diện tiếng Anh, biểu tượng trên máy người học có thể khác.
+
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 
 1. **XAMPP trên máy anh:** em dùng chương trình MariaDB trong thư mục XAMPP nhưng chạy riêng, chưa qua *XAMPP Control Panel* của anh. Cổng 3306 và mật khẩu `root` trên máy anh có thể khác.
@@ -376,5 +385,5 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 5. **Máy in thật chưa thử:** em chỉ xuất PDF khổ A4 để kiểm tra bố cục. Cỡ thẻ 90 mm × 50 mm, lề và nét cắt nên in thử một trang rồi đo.
 6. **Camera điện thoại cho "Chụp hoặc chọn ảnh":** trên máy tính nút mở hộp chọn tệp; việc mở camera sau trên điện thoại em chưa thử.
 7. **Đăng nhập Google, thư khôi phục mật khẩu (SMTP), đồng bộ tin** cần cấu hình bên ngoài, em không thử.
-8. **Hạn chế đã biết:** phiếu quan sát **chưa có hàng đợi khi mất mạng**; 24 bài Đợt 1 **chưa có ảnh Android** (đang hiện sơ đồ minh họa) và **chưa được cơ quan nào duyệt**; chưa có bài y tế nào đã được Trạm y tế xác nhận.
+8. **Hạn chế đã biết:** phiếu quan sát **chưa có hàng đợi khi mất mạng**; 24 bài Đợt 1 **chưa có ảnh Android** (bước chưa có ảnh chỉ hiện chữ) và **chưa được cơ quan nào duyệt**; chưa có bài y tế nào đã được Trạm y tế xác nhận.
 9. **Nội dung chuyên môn** (VNeID, tên mục trong Cài đặt, quy trình báo công an, kênh đặt lịch khám) chỉ là bản nháp để các cơ quan xác minh.

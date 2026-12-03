@@ -77,8 +77,13 @@ import {
   Sparkles,
   CheckCheck,
   Filter,
+  CheckCircle2,
 } from 'lucide-react';
 import { LessonAudio, LessonAudioInput } from '../features/admin/LessonAudioInput';
+import { Variants, VariantsForm } from '../features/editorial/VariantEditor';
+import { orgNames, UnconfirmedNotice } from '../features/editorial/UnconfirmedNotice';
+import { ADMIN_APPROVAL_NOTE } from '../features/editorial/model';
+import { bodyFromVariant, completeVariants, editableVariants } from '../features/learn/lessonOutline';
 
 /** Số mục mỗi trang khi phân trang bài học và bản tin. */
 const PAGE_SIZE = 10;
@@ -86,8 +91,9 @@ const PAGE_SIZE = 10;
 interface AdminPortalProps {
   lessons: Lesson[];
   lessonVersions: LessonVersion[];
-  onAddLesson: (lesson: Lesson) => void;
-  onUpdateLesson: (lesson: Lesson) => void;
+  onAddLesson: (lesson: Lesson) => Promise<string | null>;
+  onUpdateLesson: (lesson: Lesson) => Promise<string | null>;
+  onApproveLesson: (lessonNo: number) => void;
   onToggleLessonVisibility: (lessonId: number) => void;
   onSoftDeleteLesson: (lessonId: number) => void;
   onRestoreLesson: (lessonId: number) => void;
@@ -113,11 +119,14 @@ interface AdminPortalProps {
   onLessonChanged: (lesson: Lesson) => void;
 }
 
+const blankLessonSteps = (): Variants => ({ full: { goal: '', prepare: '', safety_note: '', practice: '', steps: [{ text: '' }] } });
+
 export const AdminPortal: React.FC<AdminPortalProps> = ({
   lessons,
   lessonVersions,
   onAddLesson,
   onUpdateLesson,
+  onApproveLesson,
   onToggleLessonVisibility,
   onSoftDeleteLesson,
   onRestoreLesson,
@@ -149,6 +158,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
   // Modal / Form chỉnh sửa bài học
   const [editingLesson, setEditingLesson] = useState<Lesson | null>(null);
+  // Các bước đang soạn; null = chưa đụng tới, khi lưu giữ nguyên chữ và các bước đang có.
+  const [editedSteps, setEditedSteps] = useState<Variants | null>(null);
+  const [formError, setFormError] = useState<string | null>(null);
   const [isCreateLessonOpen, setIsCreateLessonOpen] = useState<boolean>(false);
   const [showVersionHistory, setShowVersionHistory] = useState<number | null>(null);
 
@@ -161,10 +173,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [newLessonTitle, setNewLessonTitle] = useState<string>('');
   const [newLessonGroup, setNewLessonGroup] = useState<number>(1);
   const [newLessonArea, setNewLessonArea] = useState<string>('M0');
-  const [newLessonBody, setNewLessonBody] = useState<string>('');
+  const [newLessonSteps, setNewLessonSteps] = useState<Variants>(blankLessonSteps);
   const [newLessonNextStep, setNewLessonNextStep] = useState<string>('');
   const [newLessonVideoMode, setNewLessonVideoMode] = useState<'url' | 'none'>('url');
-  const [newLessonVideoUrl, setNewLessonVideoUrl] = useState<string>('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+  const [newLessonVideoUrl, setNewLessonVideoUrl] = useState<string>('');
   const [newLessonAudio, setNewLessonAudio] = useState<LessonAudio>({});
   const [newLessonQuestion, setNewLessonQuestion] = useState<string>('');
   const [newLessonOptions, setNewLessonOptions] = useState<string>('Đáp án A, Đáp án B, Đáp án C, Đáp án D');
@@ -408,17 +420,41 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     }
   };
 
+  const openEditor = (lesson: Lesson) => {
+    setEditedSteps(null);
+    setFormError(null);
+    setEditingLesson(lesson);
+  };
+
+  /** Phần chữ của bài được dựng lại từ các bước để trang học và danh sách luôn khớp. */
+  const contentFrom = (steps: Variants): Pick<Lesson, 'body' | 'variants'> | null => {
+    const variants = completeVariants(steps);
+    return variants && { variants, body: bodyFromVariant((variants.full ?? variants.easy)!) };
+  };
+  const NO_STEPS = 'Cần ít nhất một bước có nội dung.';
+
   // Lưu sửa bài học (ghi snapshot vào lesson_versions)
-  const handleSaveLessonEdit = (e: React.FormEvent) => {
+  const handleSaveLessonEdit = async (e: React.FormEvent) => {
     e.preventDefault();
     if (!editingLesson) return;
-    onUpdateLesson(editingLesson);
-    setEditingLesson(null);
+    const content = editedSteps ? contentFrom(editedSteps) : { variants: undefined };
+    if (!content) return setFormError(NO_STEPS);
+    const error = await onUpdateLesson({ ...editingLesson, ...content });
+    setFormError(error);
+    if (!error) setEditingLesson(null);
+  };
+
+  const confirmApprove = (l: Lesson) => {
+    const orgs = orgNames(l.required_orgs ?? []);
+    const message = `Đăng bài #${l.lesson} "${l.title}" cho người dân ngay?\n\nCơ quan phụ trách: ${orgs}. Phần nào cơ quan chưa tự xác nhận sẽ ghi: "${ADMIN_APPROVAL_NOTE}".`;
+    if (window.confirm(message)) onApproveLesson(l.lesson);
   };
 
   // Thêm bài học mới
-  const handleCreateLesson = (e: React.FormEvent) => {
+  const handleCreateLesson = async (e: React.FormEvent) => {
     e.preventDefault();
+    const content = contentFrom(newLessonSteps);
+    if (!content) return setFormError(NO_STEPS);
     const nextLessonNo = Math.max(...lessons.map((l) => l.lesson), 0) + 1;
     const opts = newLessonOptions.split(',').map((s) => s.trim()).filter(Boolean);
 
@@ -438,7 +474,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       group_no: Number(newLessonGroup),
       area_code: newLessonArea,
       status: 'draft',
-      body: newLessonBody.trim(),
+      ...content,
+      body: content.body,
       quiz: {
         question: newLessonQuestion.trim(),
         options: opts.length > 0 ? opts : ['Đáp án A', 'Đáp án B'],
@@ -456,12 +493,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       updated: new Date().toISOString(),
     };
 
-    onAddLesson(newL);
+    const error = await onAddLesson(newL);
+    setFormError(error);
+    if (error) return;
     setIsCreateLessonOpen(false);
     setNewLessonTitle('');
-    setNewLessonBody('');
+    setNewLessonSteps(blankLessonSteps());
     setNewLessonNextStep('');
-    setNewLessonVideoUrl('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
+    setNewLessonVideoUrl('');
     setNewLessonAudio({});
     setNewLessonQuestion('');
   };
@@ -1302,6 +1341,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         </h4>
                         <p className="text-sm text-gray-500 line-clamp-2">{l.body}</p>
 
+                        <UnconfirmedNotice lesson={l} />
+
                         <div className="flex items-center gap-3 text-sm text-gray-600 font-mono pt-1">
                           <span>Tạo: {formatUtcPlus7(l.created)}</span>
                           <span>•</span>
@@ -1313,9 +1354,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <div className="flex items-center gap-2 flex-wrap self-start xl:self-center shrink-0">
                         {!isSoftDeleted ? (
                           <>
+                            {l.status && l.status !== 'published' && (
+                              <button
+                                type="button"
+                                onClick={() => confirmApprove(l)}
+                                className="min-h-[42px] px-3.5 py-1.5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white text-sm font-bold flex items-center gap-1.5 cursor-pointer"
+                              >
+                                <CheckCircle2 className="w-4 h-4" aria-hidden="true" /> Phê duyệt &amp; Đăng bài
+                              </button>
+                            )}
                             <button
                               type="button"
-                              onClick={() => setEditingLesson(l)}
+                              onClick={() => openEditor(l)}
                               className="min-h-[42px] px-3.5 py-1.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm font-bold flex items-center gap-1.5 transition cursor-pointer"
                             >
                               <Edit className="w-3.5 h-3.5 text-ocean-700" /> Sửa bài
@@ -1427,17 +1477,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <AreaSelect value={editingLesson.area_code ?? ''} onChange={(code) => setEditingLesson({ ...editingLesson, area_code: code || null })} />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Nội dung bài học (từng bước rõ ràng)</label>
-                  <textarea
-                    rows={5}
-                    aria-label="Nội dung bài học"
-                    value={editingLesson.body}
-                    onChange={(e) => setEditingLesson({ ...editingLesson, body: e.target.value })}
-                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
-                    required
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-bold text-gray-900 mb-1">Nội dung bài học theo từng bước</legend>
+                  <VariantsForm
+                    key={editingLesson.lesson}
+                    variants={editedSteps ?? editableVariants(editingLesson)}
+                    onChange={(next) => setEditedSteps((prev) => (typeof next === 'function' ? next(prev ?? editableVariants(editingLesson)) : next))}
+                    body={editingLesson.body}
+                    lessonNo={editingLesson.lesson}
+                    initialLevel="full"
                   />
-                </div>
+                </fieldset>
 
                 {/* Quản lý Video cho bài học đang sửa */}
                 <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
@@ -1507,6 +1557,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   />
                 </div>
 
+                {formError && (
+                  <p role="alert" className="font-bold text-rose-800">
+                    {formError}
+                  </p>
+                )}
                 <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
                   <button
                     type="button"
@@ -1580,18 +1635,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <AreaSelect value={newLessonArea} onChange={setNewLessonArea} />
                 </div>
 
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Nội dung bài học:</label>
-                  <textarea
-                    rows={4}
-                    aria-label="Nội dung bài mới"
-                    value={newLessonBody}
-                    onChange={(e) => setNewLessonBody(e.target.value)}
-                    placeholder="Hướng dẫn từng bước dễ hiểu, phù hợp cho người cao tuổi..."
-                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
-                    required
-                  />
-                </div>
+                <fieldset className="space-y-2">
+                  <legend className="text-sm font-bold text-gray-900 mb-1">Nội dung bài học theo từng bước</legend>
+                  <VariantsForm variants={newLessonSteps} onChange={setNewLessonSteps} body="" initialLevel="full" />
+                </fieldset>
 
                 {/* Phần Quản lý Video bài học mới */}
                 <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
@@ -1675,6 +1722,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   />
                 </div>
 
+                {formError && (
+                  <p role="alert" className="font-bold text-rose-800">
+                    {formError}
+                  </p>
+                )}
                 <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
                   <button
                     type="button"

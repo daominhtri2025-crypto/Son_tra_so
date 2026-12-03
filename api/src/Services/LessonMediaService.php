@@ -16,7 +16,7 @@ use SonTra\Support\Validator;
  * Đóng góp tệp cho bài học: ảnh chụp Android và âm thanh ghi âm/tải lên, cho cả bài hoặc từng bước.
  * Một quy tắc quyền cho mọi loại tệp:
  *   - chỉ Quản trị viên và Tình nguyện viên đã đổi mật khẩu tạm;
- *   - Tình nguyện viên chỉ điền vào chỗ còn trống, Quản trị viên được thay;
+ *   - Tình nguyện viên chỉ điền vào chỗ còn trống, Quản trị viên được thay và xóa;
  *   - tệp phải được tải lên hệ thống trước; mọi lần gắn đều ghi audit_log;
  *   - gắn tệp là sửa nội dung: bài về nháp, người học vẫn thấy bản đã đăng cho tới khi duyệt và đăng lại.
  */
@@ -106,6 +106,26 @@ final class LessonMediaService
                 'action' => 'lesson.step_image',
                 'detail' => ['level' => $level, 'step' => $stepNo],
                 'result' => ['lesson' => $lessonNo, 'level' => $level, 'step' => $stepNo, 'imageUrl' => $url],
+            ];
+        });
+    }
+
+    /** Gỡ ảnh gắn nhầm khỏi bước (chỉ Quản trị viên). */
+    public function removeStepImage(array $account, int $lessonNo, string $level, int $stepNo): array
+    {
+        if ($account['role'] !== 'admin') {
+            throw new HttpException(403, 'Chỉ Quản trị viên được xóa ảnh.');
+        }
+        return $this->attach($account, $lessonNo, function () use ($lessonNo, $level, $stepNo): array {
+            $current = $this->requireStep($lessonNo, $level, $stepNo)['image_url'];
+            if ($current === null || $current === '') {
+                throw new HttpException(409, 'Bước này không có ảnh để xóa.');
+            }
+            return [
+                'write' => fn() => $this->content->setStepImage($lessonNo, $level, $stepNo, null, null),
+                'action' => 'lesson.step_image_remove',
+                'detail' => ['level' => $level, 'step' => $stepNo, 'imageUrl' => $current],
+                'result' => ['lesson' => $lessonNo, 'level' => $level, 'step' => $stepNo, 'imageUrl' => null],
             ];
         });
     }

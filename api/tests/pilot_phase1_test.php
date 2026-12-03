@@ -401,3 +401,69 @@ $pdo->exec("UPDATE accounts SET must_change = 1 WHERE id = " . $pdo->quote($volI
 $r = call($router, 'PUT', '/media-slots/9/easy/2/audio', ['audioUrl' => $aud1], $volCookie, [], '10.9.7.1');
 check(in_array($r->status, [401, 403], true) && $uploadAs($volCookie, 'audio', '10.9.7.2') !== 400, 'Chưa đổi mật khẩu tạm thì không tải, không gắn được âm thanh');
 $pdo->exec("UPDATE accounts SET must_change = 0 WHERE id = " . $pdo->quote($volId));
+
+echo "[Tích hợp] Phê duyệt & Đăng bài trực tiếp, trình soạn từng bước\n";
+$admin1 = static fn(int $no): array => array_values(array_filter(call($router, 'GET', '/admin/lessons', [], $adminCookie, [], '10.9.8.1')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0];
+$isPublic = static fn(int $no, string $ip): bool => in_array($no, array_column(call($router, 'GET', '/lessons', [], null, [], $ip)->body['lessons'], 'lesson'), true);
+$reviewRows = static fn(int $no): array => $pdo->query("SELECT org, status, method, note, recorded_by, decided_at FROM review_requests WHERE lesson_no = {$no} AND status <> 'superseded' ORDER BY org")->fetchAll();
+
+$r = call($router, 'POST', '/admin/lessons/31/approve-publish', [], $volCookie, [], '10.9.8.2');
+check($r->status === 403 && !$isPublic(31, '10.9.8.3'), 'Tình nguyện viên không phê duyệt, đăng được bài');
+$r = call($router, 'POST', '/admin/lessons/31/approve-publish', [], $adminCookie, [], '10.9.8.4');
+$rows = $reviewRows(31);
+check($r->status === 200 && $r->body['lesson']['status'] === 'published' && $isPublic(31, '10.9.8.5'), 'Quản trị viên phê duyệt và đăng thẳng bài nháp y tế');
+check(count($rows) === 1 && $rows[0]['org'] === 'health' && $rows[0]['method'] === 'admin' && str_contains((string) $rows[0]['note'], 'chưa có xác nhận') && $rows[0]['recorded_by'] !== null && $rows[0]['decided_at'] !== null, 'Biên bản ghi Admin duyệt, chưa có xác nhận của cơ quan, kèm người và thời gian');
+check($r->body['lesson']['unconfirmed_orgs'] === ['health'] && $r->body['lesson']['published_version_id'] !== null, 'Dạng quản trị đánh dấu cơ quan chưa xác nhận và có phiên bản đã khóa');
+$kind = $pdo->query('SELECT kind FROM lesson_versions WHERE id = ' . (int) $r->body['lesson']['published_version_id'])->fetchColumn();
+check($kind === 'review', 'Phiên bản đã duyệt được khóa trong lesson_versions');
+$r = call($router, 'POST', '/admin/lessons/31/approve-publish', [], $adminCookie, [], '10.9.8.6');
+check($r->status === 409, 'Bài đã đăng, không có thay đổi: không duyệt lại');
+
+call($router, 'POST', '/admin/lessons/17/tested', [], $adminCookie, [], '10.9.8.7');
+call($router, 'POST', '/admin/lessons/17/submit-review', [], $adminCookie, [], '10.9.8.8');
+$req17 = (int) $pdo->query("SELECT id FROM review_requests WHERE lesson_no = 17 AND status = 'pending' AND org = 'police'")->fetchColumn();
+$r = call($router, 'POST', "/reviews/{$req17}/decision", ['decision' => 'approved', 'publish' => true], $policeCookie, [], '10.9.8.9');
+check($r->status === 200 && $r->body['request']['published'] === true && $isPublic(17, '10.9.8.10'), 'Người thẩm định đúng nhóm "Phê duyệt & Đăng bài": bài đăng ngay');
+check($admin1(17)['unconfirmed_orgs'] === [], 'Cơ quan tự duyệt thì không bị ghi là chưa xác nhận');
+
+call($router, 'POST', '/admin/lessons/19/tested', [], $adminCookie, [], '10.9.8.11');
+$r = call($router, 'POST', '/admin/lessons/19/submit-review', [], $adminCookie, [], '10.9.8.12');
+$version19 = $r->body['lesson']['review_version_id'];
+$r = call($router, 'POST', '/admin/lessons/19/approve-publish', [], $adminCookie, [], '10.9.8.13');
+check($r->status === 200 && $r->body['lesson']['published_version_id'] === $version19, 'Đang chờ thẩm định: Admin duyệt đúng phiên bản đã gửi');
+
+$step = static fn(string $text): array => ['text' => $text, 'image_url' => null, 'image_alt' => '', 'ios_note' => 'Trên iPhone tương tự'];
+$new = ['title' => 'Bài soạn theo bước', 'group_no' => 1, 'body' => "1. Mở máy\n\n2. Chạm Cài đặt", 'quiz' => ['question' => 'Câu hỏi?', 'options' => ['A', 'B'], 'correctChoice' => 0, 'explanation' => 'Vì A.'],
+    'variants' => ['full' => ['goal' => 'Làm quen', 'steps' => [$step('Mở máy'), ['image_url' => $img1, 'image_alt' => 'Ảnh bước 2'] + $step('Chạm Cài đặt')]]]];
+$r = call($router, 'POST', '/admin/lessons', $new, $adminCookie, [], '10.9.8.14');
+$no = $r->body['lesson']['lesson'] ?? 0;
+check($r->status === 201 && count($r->body['lesson']['variants']['full']['steps']) === 2 && $r->body['lesson']['variants']['full']['steps'][1]['image_url'] === $img1, 'Thêm bài mới kèm các bước có ảnh trong một lần lưu');
+$bad = $new;
+$bad['variants']['full']['steps'][1]['image_url'] = 'https://ngoai.example/a.png';
+$r = call($router, 'PUT', "/admin/lessons/{$no}", $bad, $adminCookie, [], '10.9.8.15');
+check($r->status === 400 && $admin1($no)['variants']['full']['steps'][1]['image_url'] === $img1, 'Ảnh ngoài hệ thống bị từ chối, các bước cũ còn nguyên');
+$r = call($router, 'PUT', "/admin/lessons/{$no}", ['title' => 'Đổi tên'], $adminCookie, [], '10.9.8.16');
+check($r->status === 200 && count($r->body['lesson']['variants']['full']['steps']) === 2, 'Sửa tên bài (không gửi các bước) giữ nguyên các bước');
+call($router, 'POST', "/admin/lessons/{$no}/approve-publish", [], $adminCookie, [], '10.9.8.17');
+$pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.8.18')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
+check($pub !== null && $pub['variants']['full']['steps'][1]['image_url'] === $img1, 'Trang học nhận đúng từng bước và ảnh sau khi đăng');
+check((int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action = 'lesson.admin_approve'")->fetchColumn() === 3, 'Mỗi lần Admin duyệt trực tiếp đều ghi audit_log');
+
+// Xóa ảnh gắn nhầm; bỏ ảnh có sẵn trong kho
+$volunteerRemove = call($router, 'DELETE', "/media-slots/{$no}/full/2/image", [], $volCookie, [], '10.9.9.1');
+check($volunteerRemove->status === 403 && $admin1($no)['variants']['full']['steps'][1]['image_url'] === $img1, 'Tình nguyện viên không xóa được ảnh');
+$r = call($router, 'DELETE', "/media-slots/{$no}/full/2/image", [], $adminCookie, [], '10.9.9.2');
+$after = $admin1($no);
+check($r->status === 200 && $after['variants']['full']['steps'][1]['image_url'] === null && $after['status'] === 'draft', 'Quản trị viên xóa ảnh gắn nhầm; bài về nháp');
+$pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.9.3')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
+check($pub !== null && $pub['variants']['full']['steps'][1]['image_url'] === $img1, 'Người học vẫn thấy bản đã đăng cho tới khi duyệt lại');
+$r = call($router, 'DELETE', "/media-slots/{$no}/full/2/image", [], $adminCookie, [], '10.9.9.4');
+check($r->status === 409, 'Bước không còn ảnh: không xóa lần nữa');
+$hidden = $new;
+$hidden['variants']['full']['steps'][0]['hide_stock_photo'] = true;
+$hidden['variants']['full']['steps'][1]['image_url'] = null;
+call($router, 'PUT', "/admin/lessons/{$no}", $hidden, $adminCookie, [], '10.9.9.5');
+call($router, 'POST', "/admin/lessons/{$no}/approve-publish", [], $adminCookie, [], '10.9.9.6');
+$pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.9.7')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
+check($pub !== null && $pub['variants']['full']['steps'][0]['hide_stock_photo'] === true && $pub['variants']['full']['steps'][1]['hide_stock_photo'] === false, 'Lựa chọn bỏ ảnh kho được lưu và tới trang học sau khi đăng');
+check((int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action = 'lesson.step_image_remove'")->fetchColumn() === 1, 'Xóa ảnh có ghi audit_log');

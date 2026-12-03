@@ -3,12 +3,12 @@
  * SPDX-License-Identifier: Apache-2.0
  * Phân hệ học viên: Danh sách bài học tối ưu UX/UI (Grid thẻ + Hộp chọn nhanh),
  * hỗ trợ người cao tuổi với vùng chạm >= 44x44px, cuộn mượt (Smooth Scroll)
- * và phân loại trạng thái học tập rõ ràng theo 5 nhóm nhiệm vụ chuyển đổi số Sơn Trà.
+ * và phân loại trạng thái học tập rõ ràng theo miền năng lực M0 → M7 (giống chế độ "Học từng bước").
  */
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Lesson, LearnerProgress, NewsItem, AnswerResult } from '../types';
-import { GROUPS_META } from '../data/groups';
+import { areaLabelOf, buildSections, inLearningOrder, matchesQuery, sectionLabel } from '../features/learn/lessonCatalog';
 import { calculateQuizPassStatus, mergeProgress } from '../utils/rules';
 import {
   BookOpen,
@@ -24,11 +24,6 @@ import {
   AlertCircle,
   HelpCircle,
   Search,
-  Smartphone,
-  Landmark,
-  MessageSquare,
-  CreditCard,
-  ShieldCheck,
   Check,
   FileVideo,
   Video,
@@ -37,6 +32,7 @@ import {
 import { UserContext } from '../types';
 import { GUEST_LEARNER_ID } from '../shared/guestProgress';
 import { LessonContent } from '../features/learn/LessonSteps';
+import { useVideoState } from '../features/learn/videoAvailability';
 import { ShareLesson } from '../features/learn/ShareLesson';
 import { NewsDetailModal } from './NewsDetailModal';
 
@@ -67,11 +63,11 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const [openNews, setOpenNews] = useState<NewsItem | null>(null);
   // Drawer danh sách bài trên điện thoại (không ảnh hưởng bố cục máy tính)
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
-  // Các nhóm bài đang mở (accordion); mặc định tất cả thu gọn
-  const [expandedGroups, setExpandedGroups] = useState<number[]>([]);
+  // Các miền đang mở (accordion); mặc định tất cả thu gọn
+  const [openSections, setOpenSections] = useState<string[]>([]);
 
   // Bộ lọc
-  const [selectedGroup, setSelectedGroup] = useState<number | null>(null);
+  const [selectedArea, setSelectedArea] = useState<string | null>(null);
   const [statusFilter, setStatusFilter] = useState<'all' | 'completed' | 'in_progress' | 'not_started'>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
 
@@ -131,7 +127,9 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   };
 
   // Lọc bài học hợp lệ: chưa bị xóa mềm (deleted_at null) và đang hiển thị (hidden === 0)
-  const visibleLessons = lessons.filter((l) => l.hidden === 0 && !l.deleted_at);
+  const visibleLessons = inLearningOrder(lessons.filter((l) => l.hidden === 0 && !l.deleted_at));
+  const allSections = buildSections(visibleLessons);
+  const areaKeyOf = new Map(allSections.flatMap((sec) => sec.lessons.map((l) => [l.lesson, sec.key] as const)));
 
   // Helper tính trạng thái học của một bài
   const getLessonStatus = (lessonId: number) => {
@@ -175,12 +173,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
   // Lọc danh sách bài học
   const filteredLessons = visibleLessons.filter((l) => {
-    const matchesGroup = selectedGroup === null || l.group_no === selectedGroup;
-    const matchesSearch =
-      l.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      l.body.toLowerCase().includes(searchQuery.toLowerCase());
-
-    if (!matchesGroup || !matchesSearch) return false;
+    if (selectedArea !== null && areaKeyOf.get(l.lesson) !== selectedArea) return false;
+    if (!matchesQuery(l, searchQuery)) return false;
 
     if (statusFilter === 'all') return true;
     const status = getLessonStatus(l.lesson);
@@ -189,6 +183,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
   const activeLesson = visibleLessons.find((l) => l.lesson === selectedLessonId) || visibleLessons[0];
   const activeProgress = progress.find((p) => p.lesson === activeLesson?.lesson && p.learner === currentLearnerId);
+  const video = useVideoState(activeLesson?.video_url, getYouTubeEmbedUrl(activeLesson?.video_url));
 
   // Tính trạng thái đạt theo Quy tắc 4.17 (ngưỡng 70% số bài đang hiện)
   const quizPassStatus = calculateQuizPassStatus(
@@ -260,24 +255,6 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const prevLesson = currentIndex > 0 ? visibleLessons[currentIndex - 1] : null;
   const nextLesson = currentIndex < visibleLessons.length - 1 ? visibleLessons[currentIndex + 1] : null;
 
-  // Biểu tượng đại diện theo 5 nhóm nhiệm vụ
-  const renderGroupIcon = (groupId: number, className: string = 'w-5 h-5') => {
-    switch (groupId) {
-      case 1:
-        return <Smartphone className={className} />;
-      case 2:
-        return <Landmark className={className} />;
-      case 3:
-        return <MessageSquare className={className} />;
-      case 4:
-        return <CreditCard className={className} />;
-      case 5:
-        return <ShieldCheck className={className} />;
-      default:
-        return <BookOpen className={className} />;
-    }
-  };
-
   // Thống kê hiển thị ở cột trái
   const completedLessonCount = visibleLessons.filter((l) => getLessonStatus(l.lesson).key === 'completed').length;
   const passThresholdCount = Math.ceil(quizPassStatus.visibleLessonCount * 0.7);
@@ -285,19 +262,19 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   // Màn hình hẹp (dưới lg): danh sách là drawer, chọn bài xong thì cuộn xuống nội dung
   const isNarrowScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
 
-  // Nhóm nào đang mở: người dùng bấm tiêu đề để mở/đóng; khi tìm kiếm hoặc chọn một nhóm thì tự mở nhóm liên quan
-  const visibleGroupIds = GROUPS_META.filter((g) => filteredLessons.some((l) => l.group_no === g.id)).map((g) => g.id);
-  const allVisibleGroupsOpen = visibleGroupIds.length > 0 && visibleGroupIds.every((id) => expandedGroups.includes(id));
-  const isGroupOpen = (groupId: number) => expandedGroups.includes(groupId);
-  const toggleGroup = (groupId: number) =>
-    setExpandedGroups((prev) => (prev.includes(groupId) ? prev.filter((g) => g !== groupId) : [...prev, groupId]));
-  const toggleAllGroups = () => setExpandedGroups(allVisibleGroupsOpen ? [] : visibleGroupIds);
+  // Miền nào đang mở: người dùng bấm tiêu đề để mở/đóng; khi tìm kiếm hoặc chọn một miền thì tự mở miền liên quan
+  const sections = buildSections(filteredLessons);
+  const sectionKeys = sections.map((sec) => sec.key);
+  const allSectionsOpen = sectionKeys.length > 0 && sectionKeys.every((k) => openSections.includes(k));
+  const toggleSection = (key: string) =>
+    setOpenSections((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
+  const toggleAllSections = () => setOpenSections(allSectionsOpen ? [] : sectionKeys);
 
   useEffect(() => {
-    if (searchQuery.trim() !== '') setExpandedGroups(visibleGroupIds);
-    else if (selectedGroup !== null) setExpandedGroups([selectedGroup]);
+    if (searchQuery.trim() !== '') setOpenSections(sectionKeys);
+    else if (selectedArea !== null) setOpenSections([selectedArea]);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, selectedGroup]);
+  }, [searchQuery, selectedArea]);
 
   return (
     <div className={`space-y-6 max-w-full overflow-x-hidden text-base`}>
@@ -409,18 +386,18 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
               <div className="min-w-0">
                 <label htmlFor="lesson-group-filter" className="block text-sm font-bold uppercase tracking-wider text-gray-500 mb-1">
-                  Nhóm nhiệm vụ
+                  Miền năng lực
                 </label>
                 <select
                   id="lesson-group-filter"
-                  value={selectedGroup === null ? 'all' : String(selectedGroup)}
-                  onChange={(e) => setSelectedGroup(e.target.value === 'all' ? null : Number(e.target.value))}
+                  value={selectedArea ?? 'all'}
+                  onChange={(e) => setSelectedArea(e.target.value === 'all' ? null : e.target.value)}
                   className="w-full min-h-[44px] px-3 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500 truncate"
                 >
-                  <option value="all">Tất cả nhóm</option>
-                  {GROUPS_META.map((grp) => (
-                    <option key={grp.id} value={String(grp.id)}>
-                      Nhóm {grp.id}: {grp.name}
+                  <option value="all">Tất cả miền</option>
+                  {allSections.map((sec) => (
+                    <option key={sec.key} value={sec.key}>
+                      {sectionLabel(sec)}
                     </option>
                   ))}
                 </select>
@@ -432,43 +409,40 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               <span className="text-sm font-bold uppercase tracking-wider text-gray-500">Danh sách bài học</span>
               <button
                 type="button"
-                onClick={toggleAllGroups}
-                disabled={visibleGroupIds.length === 0}
+                onClick={toggleAllSections}
+                disabled={sectionKeys.length === 0}
                 className="min-h-[32px] px-2.5 rounded-lg text-sm font-bold text-ocean-800 hover:bg-ocean-50 disabled:text-gray-600 disabled:hover:bg-transparent"
               >
-                {allVisibleGroupsOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
+                {allSectionsOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
               </button>
             </div>
 
-            {/* Danh sách bài học: accordion theo nhóm nhiệm vụ, mặc định thu gọn */}
+            {/* Danh sách bài học: accordion theo miền năng lực M0 → M7, mặc định thu gọn */}
             <div className="space-y-2 lg:max-h-[calc(100vh-24rem)] lg:overflow-y-auto pr-1">
               {filteredLessons.length === 0 ? (
                 <div className="py-8 text-center text-gray-500 text-sm">
                   Không tìm thấy bài học phù hợp. Bác thử chọn "Tất cả" hoặc xóa từ khóa tìm kiếm.
                 </div>
               ) : (
-                GROUPS_META.map((grp) => {
-                  const items = filteredLessons.filter((l) => l.group_no === grp.id);
-                  if (items.length === 0) return null;
-                  const doneInGroup = items.filter((l) => getLessonStatus(l.lesson).key === 'completed').length;
-                  const isOpen = isGroupOpen(grp.id);
-                  const panelId = `lesson-group-panel-${grp.id}`;
+                sections.map((sec) => {
+                  const items = sec.lessons;
+                  const doneInSection = items.filter((l) => getLessonStatus(l.lesson).key === 'completed').length;
+                  const isOpen = openSections.includes(sec.key);
+                  const panelId = `lesson-group-panel-${sec.key}`;
 
                   return (
-                    <div key={grp.id} className="rounded-xl border border-gray-200 overflow-hidden bg-white">
+                    <div key={sec.key} className="rounded-xl border border-gray-200 overflow-hidden bg-white">
                       <button
                         type="button"
-                        onClick={() => toggleGroup(grp.id)}
+                        onClick={() => toggleSection(sec.key)}
                         aria-expanded={isOpen}
                         aria-controls={panelId}
                         className="w-full flex items-center gap-2 bg-ocean-50 hover:bg-ocean-100 px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ocean-500"
                       >
-                        {renderGroupIcon(grp.id, 'w-4 h-4 text-ocean-800 shrink-0')}
-                        <span className="font-bold text-sm text-ocean-950 truncate flex-1">
-                          Nhóm {grp.id}: {grp.name}
-                        </span>
+                        {sec.code && <span className="px-1.5 rounded bg-amber-400 text-ocean-950 text-sm font-black shrink-0">{sec.code}</span>}
+                        <span className="font-bold text-sm text-ocean-950 leading-snug flex-1">{sec.title}</span>
                         <span className="text-sm font-mono text-ocean-800 shrink-0">
-                          {doneInGroup}/{items.length}
+                          {doneInSection}/{items.length}
                         </span>
                         <ChevronDown
                           className={`w-4 h-4 text-ocean-800 shrink-0 transition-transform duration-300 ${
@@ -508,7 +482,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                                     <StatusIcon className={`w-5 h-5 shrink-0 mt-0.5 ${st.iconColor}`} />
                                     <div className="flex-1 min-w-0">
                                       <h4 className="font-bold text-gray-900 text-sm sm:text-[15px] leading-snug line-clamp-2">
-                                        #{l.lesson}. {l.title}
+                                        {l.title}
                                       </h4>
                                       <span className={`inline-block mt-1 text-sm font-bold px-1.5 py-0.5 rounded ${st.badgeClass}`}>
                                         {st.shortLabel}
@@ -543,8 +517,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             <div className="border-b border-gray-100 pb-5 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
                 <span className="bg-ocean-100 text-ocean-900 text-sm font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
-                  {renderGroupIcon(activeLesson.group_no, 'w-4 h-4')}
-                  Nhóm {activeLesson.group_no}: {GROUPS_META.find((g) => g.id === activeLesson.group_no)?.name}
+                  <BookOpen className="w-4 h-4" aria-hidden="true" />
+                  {areaLabelOf(activeLesson)}
                 </span>
                 <span className="text-sm text-gray-700 font-mono font-bold bg-gray-100 px-2.5 py-1 rounded-md">
                   Mã bài học: #{activeLesson.lesson}
@@ -595,7 +569,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             </div>
 
             {/* KHUNG VIDEO BÀI HỌC (ĐẶT Ở CUỐI NỘI DUNG BÀI HỌC, TRƯỚC PHẦN TRẮC NGHIỆM) */}
-            {activeLesson.video_url && activeLesson.video_url.trim() !== '' ? (
+            {video.state === 'broken' || video.state === 'checking' ? null : activeLesson.video_url && video.state === 'ok' ? (
               /* Trường hợp 1: Bài học CÓ đính kèm video */
               <div className="bg-gray-50 rounded-3xl p-4 sm:p-6 border border-gray-200 space-y-3 shadow-xs">
                 <div className="flex items-center justify-between flex-wrap gap-2">
@@ -631,6 +605,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     <div className="rounded-2xl overflow-hidden bg-black shadow-md border border-gray-300">
                       <video
                         controls
+                        onError={video.fail}
                         className="w-full aspect-video max-h-[480px] object-contain"
                         src={activeLesson.video_url}
                       >
@@ -720,7 +695,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 bg-white hover:bg-gray-100 border border-gray-300 rounded-xl text-sm font-bold text-gray-800 flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 >
                   <ChevronLeft className="w-5 h-5 text-gray-600" />
-                  <span>Bài trước (#{prevLesson.lesson})</span>
+                  <span>Bài trước</span>
                 </button>
               ) : (
                 <div className="hidden sm:block" />
@@ -736,7 +711,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   onClick={() => handleSelectLesson(nextLesson.lesson, true)}
                   className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-ocean-500 shadow-xs"
                 >
-                  <span>Bài tiếp theo (#{nextLesson.lesson})</span>
+                  <span>Bài tiếp theo</span>
                   <ChevronRight className="w-5 h-5" />
                 </button>
               ) : (

@@ -2,6 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * Soạn 2 mức trình bày của bài (dễ / đầy đủ): mục tiêu, chuẩn bị, lưu ý an toàn, tự làm thử và các bước.
+ * VariantsForm dùng chung cho màn Biên tập và hộp thoại Thêm / Sửa bài.
  * Mỗi bước có ảnh (chụp trên Android, tự nén WebP ≤ 720 px trước khi tải lên), mô tả ảnh, âm thanh ghi âm / tải lên
  * và ghi chú iPhone. Bài mới chỉ có phần chữ thì tạo nhanh các bước từ phần chữ đó.
  */
@@ -11,39 +12,56 @@ import { LessonLevel, LessonStep, LessonVariant } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { ACCEPTED_IMAGE_TYPES, compressToWebp, STEP_IMAGE } from '../../shared/media/webp';
 import { LEVEL_LABEL } from '../learn/LessonSteps';
-import { outlineFromBody } from '../learn/lessonOutline';
+import { DEFAULT_IMAGE_ALT, outlineFromBody } from '../learn/lessonOutline';
+import { libraryPhotoFor, stockPhotoOf } from '../learn/stepPhotoLibrary';
 import { AudioField } from '../../shared/media/AudioField';
 import { ArrowDown, ArrowUp, ImagePlus, ListPlus, Plus, Save, Trash2 } from 'lucide-react';
-
-type Variants = Partial<Record<LessonLevel, LessonVariant>>;
 
 const EMPTY: LessonVariant = { goal: '', prepare: '', safety_note: '', practice: '', steps: [] };
 const field = 'w-full min-h-[44px] px-3 py-2 border-2 border-gray-400 rounded-xl';
 
-interface VariantEditorProps {
-  initial: Variants;
+export type Variants = Partial<Record<LessonLevel, LessonVariant>>;
+
+interface VariantsFormProps {
+  variants: Variants;
+  onChange: React.Dispatch<React.SetStateAction<Variants>>;
   /** Phần chữ của bài, dùng để tạo nhanh các bước khi chưa có. */
   body: string;
-  onSave: (variants: Variants) => Promise<string | null>;
+  /** Số bài, để hiện ảnh có sẵn trong kho của từng bước (bài mới chưa có số). */
+  lessonNo?: number;
+  initialLevel?: LessonLevel;
 }
 
-export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, onSave }) => {
-  const [variants, setVariants] = useState<Variants>(() => ({ easy: initial.easy ?? { ...EMPTY }, full: initial.full ?? { ...EMPTY } }));
-  const [level, setLevel] = useState<LessonLevel>('easy');
+const withDefaults = (v: Variants): Variants => ({ easy: v.easy ?? { ...EMPTY }, full: v.full ?? { ...EMPTY } });
+const blankStep = (): LessonStep => ({ text: '', image_url: null, image_alt: '', ios_note: '' });
+
+/** Các ô soạn 2 mức trình bày; nơi dùng giữ dữ liệu và quyết định lúc nào lưu. */
+export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onChange, body, lessonNo, initialLevel = 'easy' }) => {
+  const variants = withDefaults(value);
+  const [level, setLevel] = useState<LessonLevel>(initialLevel);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const v = variants[level]!;
 
-  const update = (patch: Partial<LessonVariant>) => setVariants((prev) => ({ ...prev, [level]: { ...prev[level]!, ...patch } }));
+  const patchLevel = (change: (current: LessonVariant) => Partial<LessonVariant>) =>
+    onChange((prev) => {
+      const all = withDefaults(prev);
+      return { ...all, [level]: { ...all[level]!, ...change(all[level]!) } };
+    });
+  const update = (patch: Partial<LessonVariant>) => patchLevel(() => patch);
   // Cập nhật theo trạng thái mới nhất: ảnh, âm thanh tải xong sau không ghi đè chữ vừa gõ.
   const updateStep = (i: number, patch: Partial<LessonStep>) =>
-    setVariants((prev) => ({ ...prev, [level]: { ...prev[level]!, steps: prev[level]!.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) } }));
+    patchLevel((current) => ({ steps: current.steps.map((s, j) => (j === i ? { ...s, ...patch } : s)) }));
   const move = (i: number, delta: number) => {
     const steps = [...v.steps];
     const [item] = steps.splice(i, 1);
     steps.splice(i + delta, 0, item);
     update({ steps });
   };
+
+  const stored = (step: LessonStep) => (lessonNo === undefined ? null : stockPhotoOf(lessonNo, step));
+  const hiddenStock = (step: LessonStep) => Boolean(step.hide_stock_photo && !step.image_url && lessonNo !== undefined && libraryPhotoFor(lessonNo, step.text));
+  const removePhoto = (i: number, step: LessonStep) => updateStep(i, step.image_url ? { image_url: null, image_alt: '' } : { hide_stock_photo: true });
 
   const uploadImage = async (i: number, file: File) => {
     setError(null);
@@ -55,7 +73,11 @@ export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, onS
     const compressed = await compressToWebp(file, STEP_IMAGE).catch(() => file);
     const res = await apiClient.uploadMedia('image', compressed, compressed.name);
     setBusy(false);
-    if (res.status === 201) updateStep(i, { image_url: res.body.url });
+    if (res.status === 201) {
+      patchLevel((current) => ({
+        steps: current.steps.map((s, j) => (j === i ? { ...s, image_url: res.body.url, image_alt: s.image_alt || DEFAULT_IMAGE_ALT } : s)),
+      }));
+    }
     else setError(res.body.error || 'Tải ảnh lên thất bại.');
   };
 
@@ -64,14 +86,8 @@ export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, onS
     update({ goal: v.goal || goal, prepare: v.prepare || intro, safety_note: v.safety_note || safety_note, steps });
   };
 
-  const save = async () => {
-    setBusy(true);
-    setError(await onSave(variants));
-    setBusy(false);
-  };
-
   return (
-    <section className="space-y-4" aria-label="Soạn 2 mức trình bày">
+    <section className="space-y-4" aria-label="Soạn các bước của bài">
       <div className="flex gap-2">
         {(['easy', 'full'] as LessonLevel[]).map((l) => (
           <button
@@ -145,14 +161,14 @@ export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, onS
               <textarea className={field} rows={2} value={step.text} onChange={(e) => updateStep(i, { text: e.target.value })} />
             </label>
             <div className="flex flex-col sm:flex-row gap-3 items-start">
-              {step.image_url ? (
-                <img src={step.image_url} alt={step.image_alt ?? ''} className="w-32 rounded-xl border" />
+              {step.image_url || stored(step) ? (
+                <img src={step.image_url || stored(step)!.src} alt={step.image_alt || stored(step)?.alt || ''} className="w-32 rounded-xl border" />
               ) : (
                 <div className="w-32 h-20 rounded-xl border-2 border-dashed border-gray-400 flex items-center justify-center text-sm text-gray-700">Chưa có ảnh</div>
               )}
               <div className="flex-1 space-y-2 w-full">
                 <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold cursor-pointer">
-                  <ImagePlus className="w-4 h-4" aria-hidden="true" /> {step.image_url ? 'Đổi ảnh (Android)' : 'Thêm ảnh (Android)'}
+                  <ImagePlus className="w-4 h-4" aria-hidden="true" /> {step.image_url ? 'Đổi ảnh (Android)' : 'Tải ảnh / chọn ảnh (Android)'}
                   <input
                     type="file"
                     accept={ACCEPTED_IMAGE_TYPES.join(',')}
@@ -160,23 +176,39 @@ export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, onS
                     onChange={(e) => e.target.files?.[0] && uploadImage(i, e.target.files[0])}
                   />
                 </label>
-                {step.image_url && (
-                  <button type="button" onClick={() => updateStep(i, { image_url: null })} className="ml-2 text-sm underline text-rose-800">
-                    Bỏ ảnh
+                {(step.image_url || stored(step)) && (
+                  <button
+                    type="button"
+                    onClick={() => removePhoto(i, step)}
+                    className="sm:ml-2 inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-rose-700 text-rose-800 font-bold"
+                  >
+                    <Trash2 className="w-4 h-4" aria-hidden="true" /> Xóa ảnh
                   </button>
                 )}
+                {hiddenStock(step) && (
+                  <p className="text-sm text-gray-800">
+                    Đã bỏ ảnh có sẵn trong kho ở bước này.{' '}
+                    <button type="button" onClick={() => updateStep(i, { hide_stock_photo: false })} className="min-h-[44px] underline font-bold text-marine-900">
+                      Hiện lại
+                    </button>
+                  </p>
+                )}
+                {stored(step) && <p className="text-sm text-gray-800">Đang dùng ảnh có sẵn trong kho. Tải ảnh khác lên để thay.</p>}
                 {step.photo_brief && !step.image_url && (
                   <p className="text-sm text-gray-900 bg-amber-50 border border-amber-600 rounded-xl p-2">
                     <strong>Cần chụp: </strong>
                     {step.photo_brief}
                   </p>
                 )}
-                <input
-                  className={field}
-                  placeholder="Mô tả ảnh cho người dùng trình đọc màn hình (bắt buộc khi có ảnh)"
-                  value={step.image_alt ?? ''}
-                  onChange={(e) => updateStep(i, { image_alt: e.target.value })}
-                />
+                {step.image_url && (
+                  <input
+                    className={field}
+                    aria-label={`Mô tả ảnh bước ${i + 1}`}
+                    placeholder="Mô tả ảnh cho người dùng trình đọc màn hình (bắt buộc khi có ảnh)"
+                    value={step.image_alt ?? ''}
+                    onChange={(e) => updateStep(i, { image_alt: e.target.value })}
+                  />
+                )}
               </div>
             </div>
             <AudioField
@@ -197,14 +229,12 @@ export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, onS
       <div className="flex flex-wrap gap-3">
         <button
           type="button"
-          onClick={() => update({ steps: [...v.steps, { text: '', image_url: null, image_alt: '', ios_note: '' }] })}
+          onClick={() => update({ steps: [...v.steps, blankStep()] })}
           className="min-h-[44px] px-4 rounded-xl border-2 border-marine-800 text-marine-900 font-bold flex items-center gap-2"
         >
           <Plus className="w-4 h-4" aria-hidden="true" /> Thêm bước
         </button>
-        <button type="button" disabled={busy} onClick={save} className="min-h-[44px] px-5 rounded-xl bg-marine-800 hover:bg-marine-900 text-white font-bold flex items-center gap-2">
-          <Save className="w-4 h-4" aria-hidden="true" /> {busy ? 'Đang lưu…' : 'Lưu bản nháp'}
-        </button>
+        {busy && <span role="status" className="self-center font-bold text-gray-900">Đang tải ảnh…</span>}
       </div>
       {error && (
         <p role="alert" className="font-bold text-rose-800">
@@ -212,5 +242,37 @@ export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, onS
         </p>
       )}
     </section>
+  );
+};
+
+interface VariantEditorProps {
+  initial: Variants;
+  body: string;
+  lessonNo: number;
+  onSave: (variants: Variants) => Promise<string | null>;
+}
+
+/** Soạn và lưu bản nháp trong màn Biên tập & Thẩm định. */
+export const VariantEditor: React.FC<VariantEditorProps> = ({ initial, body, lessonNo, onSave }) => {
+  const [variants, setVariants] = useState<Variants>(() => withDefaults(initial));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const save = async () => {
+    setBusy(true);
+    setError(await onSave(variants));
+    setBusy(false);
+  };
+  return (
+    <div className="space-y-4">
+      <VariantsForm variants={variants} onChange={setVariants} body={body} lessonNo={lessonNo} />
+      <button type="button" disabled={busy} onClick={save} className="min-h-[44px] px-5 rounded-xl bg-marine-800 hover:bg-marine-900 text-white font-bold flex items-center gap-2">
+        <Save className="w-4 h-4" aria-hidden="true" /> {busy ? 'Đang lưu…' : 'Lưu bản nháp'}
+      </button>
+      {error && (
+        <p role="alert" className="font-bold text-rose-800">
+          {error}
+        </p>
+      )}
+    </div>
   );
 };

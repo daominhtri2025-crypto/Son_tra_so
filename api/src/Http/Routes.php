@@ -66,6 +66,7 @@ final class Routes
         $router->add('GET', '/media-slots', [$lessonMedia, 'slots']);
         $router->add('PUT', '/media-slots/{no}/audio', [$lessonMedia, 'setLessonAudio']);
         $router->add('PUT', '/media-slots/{no}/{level}/{step}/audio', [$lessonMedia, 'setStepAudio']);
+        $router->add('DELETE', '/media-slots/{no}/{level}/{step}/image', [$lessonMedia, 'removeStepImage']);
         $router->add('GET', '/support/info', [$support, 'info']);
         $router->add('POST', '/support/requests', [$support, 'createRequest']);
 
@@ -131,6 +132,7 @@ final class Routes
         $router->add('POST', '/admin/lessons/{no}/tested', [$editorial, 'markTested']);
         $router->add('POST', '/admin/lessons/{no}/submit-review', [$editorial, 'submit']);
         $router->add('POST', '/admin/lessons/{no}/publish', [$editorial, 'publish']);
+        $router->add('POST', '/admin/lessons/{no}/approve-publish', [$editorial, 'approveAndPublish']);
         $router->add('POST', '/admin/reviews/{id}/proxy', [$editorial, 'proxy']);
         $router->add('POST', '/admin/reviewers', [$editorial, 'createReviewer']);
         $router->add('PUT', '/admin/groups/{id}/pilot', [$pilot, 'setPilot']);

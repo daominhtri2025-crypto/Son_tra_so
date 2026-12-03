@@ -49,6 +49,9 @@ export interface Lesson {
   review_tag?: string | null;
   audience?: 'learner' | 'volunteer';
   published_version_id?: number | null;
+  /** Cơ quan phải duyệt, và cơ quan của bản đang đăng mới chỉ được Quản trị viên duyệt. */
+  required_orgs?: string[];
+  unconfirmed_orgs?: string[];
   published_at?: string | null;
   last_reviewed_at?: string | null;
   review_due_at?: string | null;
@@ -62,6 +65,8 @@ export interface LessonStep {
   /** Ảnh minh họa (ưu tiên chụp trên Android). */
   image_url?: string | null;
   image_alt?: string | null;
+  /** Biên tập viên đã bỏ ảnh có sẵn trong kho ở bước này. */
+  hide_stock_photo?: boolean;
   /** Tệp âm thanh ghi âm / tải lên cho riêng bước này. */
   audio_url?: string | null;
   /** Hướng dẫn cho người chụp ảnh Android: chụp gì, khoanh hay che chỗ nào (chỉ dùng khi biên tập). */

@@ -8,7 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { UserContext } from '../../types';
 import { apiClient } from '../../services/apiClient';
-import { formatDate, ORG_LABEL, REVIEW_STATUS_LABEL, ReviewRequest } from './model';
+import { formatDate, ORG_LABEL, ReviewRequest, reviewOutcome } from './model';
 import { SnapshotPreview } from './SnapshotPreview';
 import { CheckCircle2, ClipboardCheck, MessageSquareWarning } from 'lucide-react';
 
@@ -34,15 +34,20 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
     if (res.status === 200) setOpen(res.body.request);
   };
 
-  const decide = async (decision: 'approved' | 'changes_requested') => {
+  const decide = async (decision: 'approved' | 'changes_requested', publish = false) => {
     if (!open) return;
-    const res = await apiClient.request<{ request: ReviewRequest }>({
+    const res = await apiClient.request<{ request: ReviewRequest & { published?: boolean } }>({
       method: 'POST',
       path: `/reviews/${open.id}/decision`,
-      body: { decision, note: note || null },
+      body: { decision, note: note || null, publish },
     });
     if (res.status === 200) {
-      setMessage({ ok: true, text: decision === 'approved' ? 'Đã duyệt phiên bản này.' : 'Đã gửi yêu cầu sửa cho người biên tập.' });
+      const approved = publish
+        ? res.body.request.published
+          ? 'Đã duyệt và đăng bài cho người dân.'
+          : 'Đã duyệt phần của cơ quan mình. Bài chỉ đăng được khi các cơ quan còn lại cũng duyệt.'
+        : 'Đã duyệt phiên bản này.';
+      setMessage({ ok: true, text: decision === 'approved' ? approved : 'Đã gửi yêu cầu sửa cho người biên tập.' });
       setOpen(null);
       void load();
     } else setMessage({ ok: false, text: res.body.error || 'Không ghi nhận được kết quả.' });
@@ -86,8 +91,15 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
-                  onClick={() => decide('approved')}
+                  onClick={() => decide('approved', true)}
                   className="min-h-[48px] px-5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-black flex items-center gap-2"
+                >
+                  <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Phê duyệt &amp; Đăng bài
+                </button>
+                <button
+                  type="button"
+                  onClick={() => decide('approved')}
+                  className="min-h-[48px] px-5 rounded-xl border-2 border-ocean-800 text-ocean-900 bg-white font-black flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Duyệt phiên bản này
                 </button>
@@ -122,7 +134,7 @@ const RequestList: React.FC<{ title: string; items: ReviewRequest[]; onOpen: (id
         {items.map((r) => (
           <li key={r.id} className="py-3 flex flex-wrap items-center justify-between gap-2">
             <span className="text-gray-900">
-              <strong>{r.lessonTitle}</strong> · phiên bản {r.versionId} · {REVIEW_STATUS_LABEL[r.status]}
+              <strong>{r.lessonTitle}</strong> · phiên bản {r.versionId} · {reviewOutcome(r)}
               {r.method === 'proxy' && ' (điều phối viên xác nhận thay)'}
             </span>
             <button type="button" onClick={() => onOpen(r.id)} className="min-h-[44px] px-4 rounded-xl border-2 border-ocean-800 text-ocean-900 font-bold">
