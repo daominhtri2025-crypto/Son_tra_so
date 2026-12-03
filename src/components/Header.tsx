@@ -20,7 +20,10 @@ import {
   Footprints,
   AlertTriangle,
   ShieldCheck,
+  PhoneCall,
+  PhoneIncoming,
 } from 'lucide-react';
+import { telHref, useSupportInfo } from '../shared/support';
 
 interface HeaderProps {
   currentRole: Role;
@@ -37,6 +40,7 @@ const PORTAL_LABEL: Record<Role, string> = {
   learner: 'Học viên',
   volunteer: 'Tình nguyện viên',
   admin: 'Quản trị viên (Admin)',
+  reviewer: 'Người thẩm định',
 };
 
 /** Khi đã đăng nhập: chỉ một nút là cổng của chính tài khoản; nếu đang ở giao diện khác thì có nút quay về. */
@@ -47,7 +51,8 @@ const OwnPortalButton: React.FC<{ role: Role; currentRole: Role; onSelectRole: (
 }) => {
   const isActive = currentRole === role;
   const label = isActive ? PORTAL_LABEL[role] : `Về ${PORTAL_LABEL[role]}`;
-  const icon = role === 'learner' ? <BookOpen className="w-4 h-4" /> : role === 'volunteer' ? <UserCheck className="w-4 h-4" /> : <Shield className="w-4 h-4" />;
+  const icon =
+    role === 'learner' ? <BookOpen className="w-4 h-4" /> : role === 'volunteer' ? <UserCheck className="w-4 h-4" /> : role === 'reviewer' ? <ShieldCheck className="w-4 h-4" /> : <Shield className="w-4 h-4" />;
   return (
     <button
       type="button"
@@ -72,6 +77,7 @@ export const Header: React.FC<HeaderProps> = ({
   fontScale,
   onFontScale,
 }) => {
+  const { phone: supportPhone } = useSupportInfo();
   return (
     <>
       <header
@@ -141,7 +147,7 @@ export const Header: React.FC<HeaderProps> = ({
                       {currentUser.fullName}
                     </div>
                     <div className="text-sm text-emerald-100">
-                      {currentUser.role === 'admin' ? 'Quản trị viên' : currentUser.role === 'volunteer' ? 'Tình nguyện viên' : 'Học viên'}
+                      {currentUser.role === 'learner' ? 'Học viên' : PORTAL_LABEL[currentUser.role].replace(' (Admin)', '')}
                     </div>
                   </div>
                 </div>
@@ -196,6 +202,19 @@ export const Header: React.FC<HeaderProps> = ({
             className="min-h-[44px] px-3 rounded-lg bg-rose-700 hover:bg-rose-600 text-white font-bold text-sm flex items-center gap-2"
           >
             <AlertTriangle className="w-4 h-4" aria-hidden="true" /> Tôi vừa bị lừa
+          </button>
+          <a
+            href={telHref(supportPhone)}
+            className="min-h-[44px] px-3 rounded-lg bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm flex items-center gap-2"
+          >
+            <PhoneCall className="w-4 h-4" aria-hidden="true" /> Gọi hỗ trợ {supportPhone}
+          </a>
+          <button
+            type="button"
+            onClick={() => navigate(PATHS.callback)}
+            className="min-h-[44px] px-3 rounded-lg bg-emerald-800 hover:bg-emerald-700 border border-emerald-600 text-white font-bold text-sm flex items-center gap-2"
+          >
+            <PhoneIncoming className="w-4 h-4 text-amber-300" aria-hidden="true" /> Nhờ gọi lại
           </button>
           <button
             type="button"

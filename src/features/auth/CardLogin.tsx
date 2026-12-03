@@ -11,7 +11,7 @@ import React, { useEffect, useState } from 'react';
 import { UserContext } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { navigate, PATHS } from '../../shared/navigation';
-import { HELP_PHONE, telHref } from '../../shared/support';
+import { telHref, useSupportInfo } from '../../shared/support';
 import { KeyRound, Phone, QrCode } from 'lucide-react';
 
 interface CardLoginProps {
@@ -24,6 +24,7 @@ function readCardToken(): string | null {
 }
 
 export const CardLogin: React.FC<CardLoginProps> = ({ onLoginSuccess }) => {
+  const { phone: helpPhone } = useSupportInfo();
   const [cardToken] = useState<string | null>(readCardToken);
   const [usePhone, setUsePhone] = useState<boolean>(cardToken === null);
   const [phone, setPhone] = useState('');
@@ -113,8 +114,8 @@ export const CardLogin: React.FC<CardLoginProps> = ({ onLoginSuccess }) => {
 
       <p className="text-base text-gray-800 text-center">
         Quên PIN? Nhờ tình nguyện viên của tổ cấp lại, hoặc gọi{' '}
-        <a className="font-bold text-emerald-900 underline" href={telHref(HELP_PHONE)}>
-          {HELP_PHONE}
+        <a className="font-bold text-emerald-900 underline" href={telHref(helpPhone)}>
+          {helpPhone}
         </a>
         .
       </p>

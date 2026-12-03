@@ -40,6 +40,8 @@ import {
 
 import { UserContext } from '../types';
 import { GUEST_LEARNER_ID } from '../shared/guestProgress';
+import { LessonSteps } from '../features/learn/LessonSteps';
+import { ShareLesson } from '../features/learn/ShareLesson';
 import { NewsDetailModal } from './NewsDetailModal';
 
 interface LearnerPortalProps {
@@ -50,6 +52,8 @@ interface LearnerPortalProps {
   onSubmitAnswer: (lessonNo: number, choice: number) => Promise<AnswerResult | null>;
   news: NewsItem[];
   focusLessonNo?: number | null;
+  /** Mở form "Nhờ người gọi lại" kèm bài đang học. */
+  onAskHelp?: (lessonNo: number) => void;
 }
 
 export const LearnerPortal: React.FC<LearnerPortalProps> = ({
@@ -60,6 +64,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   onSubmitAnswer,
   news,
   focusLessonNo,
+  onAskHelp,
 }) => {
   const currentLearnerId = currentUser?.id || GUEST_LEARNER_ID;
 
@@ -705,6 +710,22 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   {paragraph}
                 </div>
               ))}
+            </div>
+
+            {/* Hai mức trình bày với các bước có ảnh (nếu bài đã được biên tập theo cấu trúc mới) */}
+            {activeLesson.variants && <LessonSteps variants={activeLesson.variants} />}
+
+            <div className="flex flex-wrap gap-3">
+              <ShareLesson lessonNo={activeLesson.lesson} title={activeLesson.title} />
+              {onAskHelp && (
+                <button
+                  type="button"
+                  onClick={() => onAskHelp(activeLesson.lesson)}
+                  className="min-h-[48px] px-4 rounded-xl border-2 border-rose-700 text-rose-800 bg-white font-bold"
+                >
+                  Nhờ người gọi lại về bài này
+                </button>
+              )}
             </div>
 
             {/* Bước thực hành tiếp theo */}

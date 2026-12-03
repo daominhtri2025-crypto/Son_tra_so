@@ -39,4 +39,13 @@ export const PATHS = {
   emergency: '/khan-cap',
   privacy: '/quyen-rieng-tu',
   cardLogin: '/dang-nhap',
+  callback: '/nho-goi-lai',
+  /** Đường dẫn riêng của từng bài để chia sẻ vào nhóm Zalo: /bai/<số bài>. */
+  lesson: '/bai',
 } as const;
+
+/** Số bài trong đường dẫn /bai/<số>, hoặc null. */
+export function lessonNoFromPath(path: string): number | null {
+  const match = /^\/bai\/(\d+)$/.exec(path);
+  return match ? Number(match[1]) : null;
+}

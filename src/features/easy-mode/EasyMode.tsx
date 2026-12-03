@@ -7,12 +7,13 @@
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
-import { AnswerResult, Lesson, LearnerProgress } from '../../types';
+import { AnswerResult, Lesson, LearnerProgress, LessonStep } from '../../types';
+import { guessPlatform, Platform, StepView } from '../learn/LessonSteps';
 import { GROUPS_META } from '../../data/groups';
 import { Persona } from '../../shared/persona';
 import { navigate, PATHS } from '../../shared/navigation';
 import { canSpeak, hasVietnameseVoice, speak, stopSpeaking } from '../../shared/a11y/speech';
-import { HELP_PHONE, telHref } from '../../shared/support';
+import { telHref, useSupportInfo } from '../../shared/support';
 import { ArrowLeft, Check, CheckCircle2, Home, PhoneCall, Volume2, XCircle } from 'lucide-react';
 
 interface EasyModeProps {
@@ -30,6 +31,7 @@ const LESSON_PATH = /^\/de\/bai\/(\d+)$/;
 export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, learnerId, persona, onMarkProgress, onSubmitAnswer }) => {
   const match = LESSON_PATH.exec(path);
   const lesson = match ? lessons.find((l) => l.lesson === Number(match[1]) && l.hidden !== 1 && !l.deleted_at) : undefined;
+  const { phone: helpPhone } = useSupportInfo();
 
   useEffect(() => stopSpeaking, []);
 
@@ -43,10 +45,10 @@ export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, lea
       {/* Thanh cố định cuối màn hình, phủ hết chiều ngang để không che dở một nút khác. */}
       <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 border-t-4 border-rose-700 p-3">
         <a
-          href={telHref(HELP_PHONE)}
+          href={telHref(helpPhone)}
           className="max-w-3xl mx-auto min-h-[60px] rounded-2xl bg-rose-700 hover:bg-rose-800 text-white text-xl font-black flex items-center justify-center gap-3 focus:outline-none focus:ring-4 focus:ring-amber-400"
         >
-          <PhoneCall className="w-7 h-7" aria-hidden="true" /> Nhờ người giúp: gọi {HELP_PHONE}
+          <PhoneCall className="w-7 h-7" aria-hidden="true" /> Nhờ người giúp: gọi {helpPhone}
         </a>
       </div>
     </div>
@@ -128,7 +130,18 @@ const EasyLesson: React.FC<{
   onMarkProgress: EasyModeProps['onMarkProgress'];
   onSubmitAnswer: EasyModeProps['onSubmitAnswer'];
 }> = ({ lesson, onMarkProgress, onSubmitAnswer }) => {
-  const steps = useMemo(() => lesson.body.split(/\n\s*\n/).map((s) => s.trim()).filter(Boolean), [lesson.body]);
+  // Bài đã biên tập "bản dễ" thì dùng các bước có ảnh; bài cũ thì tách đoạn văn thành từng bước.
+  const steps = useMemo<LessonStep[]>(
+    () =>
+      lesson.variants?.easy?.steps.length
+        ? lesson.variants.easy.steps
+        : lesson.body
+            .split(/\n\s*\n/)
+            .map((text) => ({ text: text.trim() }))
+            .filter((step) => step.text),
+    [lesson]
+  );
+  const [platform] = useState<Platform>(guessPlatform);
   const [stage, setStage] = useState<Stage>({ kind: 'step', index: 0 });
   const [answer, setAnswer] = useState<AnswerResult | null>(null);
   const [busy, setBusy] = useState(false);
@@ -136,7 +149,9 @@ const EasyLesson: React.FC<{
   const voiceMissing = canSpeak() && !hasVietnameseVoice();
 
   const currentText =
-    stage.kind === 'step' ? steps[stage.index] ?? '' : stage.kind === 'quiz' ? lesson.quiz.question : 'Bác đã học xong bài này. Giỏi lắm!';
+    stage.kind === 'step'
+      ? [steps[stage.index]?.text ?? '', platform === 'ios' ? steps[stage.index]?.ios_note : null].filter(Boolean).join('. Trên iPhone: ')
+      : stage.kind === 'quiz' ? lesson.quiz.question : 'Bác đã học xong bài này. Giỏi lắm!';
 
   useEffect(() => {
     onMarkProgress(lesson.lesson, { read: 1 });
@@ -192,7 +207,7 @@ const EasyLesson: React.FC<{
       <h2 className="text-2xl sm:text-3xl font-black text-gray-900">{lesson.title}</h2>
 
       <div className="bg-white rounded-3xl border-4 border-gray-300 p-6 min-h-[200px]">
-        {stage.kind === 'step' && <p className="text-2xl leading-relaxed text-gray-900 whitespace-pre-line">{currentText}</p>}
+        {stage.kind === 'step' && steps[stage.index] && <StepView step={steps[stage.index]} index={stage.index} platform={platform} large />}
 
         {stage.kind === 'quiz' && (
           <div className="space-y-4">
