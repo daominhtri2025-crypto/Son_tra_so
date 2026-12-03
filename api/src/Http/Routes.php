@@ -59,6 +59,8 @@ final class Routes
 
         // Hỗ trợ: công khai (gọi hỗ trợ, nhờ gọi lại)
         $router->add('GET', '/competency', [$pilot, 'framework']);
+        $router->add('GET', '/photo-tasks', [$editorial, 'photoTasks']);
+        $router->add('PUT', '/photo-tasks/{no}/{level}/{step}', [$editorial, 'setStepImage']);
         $router->add('GET', '/support/info', [$support, 'info']);
         $router->add('POST', '/support/requests', [$support, 'createRequest']);
 

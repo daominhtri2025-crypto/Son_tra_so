@@ -10,7 +10,7 @@ use SonTra\Support\Clock;
 use SonTra\Support\Database;
 
 /**
- * Nạp 21 bài Đợt 1 (database/seed/lessons_phase1.json) với 2 mức trình bày và ghi chú iPhone.
+ * Nạp 24 bài Đợt 1 (database/seed/lessons_phase1.json) với 2 mức trình bày và ghi chú iPhone.
  * Mọi bài mới ở trạng thái NHÁP (draft): người học CHƯA thấy cho tới khi qua quy trình thẩm định và đăng.
  * Chỉ thêm bài chưa có; bài đã có không bị ghi đè. Gán miền năng lực cho 9 bài cũ nếu chưa có.
  */
@@ -22,7 +22,7 @@ final class ContentSeeder
     ) {
     }
 
-    /** @return array{inserted: int, areasAssigned: int, bundleLessons: int} */
+    /** @return array{inserted: int, areasAssigned: int, bundleLessons: int, briefsFilled: int} */
     public function seed(string $file): array
     {
         $data = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
@@ -42,8 +42,11 @@ final class ContentSeeder
              VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, 0, 'draft', ?, ?)"
         );
         $inserted = 0;
+        $briefsFilled = 0;
+        // Bài đã nạp ở lần trước: chỉ bổ sung hướng dẫn chụp ảnh cho bước chưa có (không đụng nội dung, không ghi đè ảnh).
+        $fillBrief = $pdo->prepare('UPDATE lesson_steps SET photo_brief = ? WHERE lesson_no = ? AND level = ? AND step_no = ? AND photo_brief IS NULL AND image_url IS NULL');
         foreach ($data['lessons'] as $l) {
-            Database::transaction(function () use ($insert, $l, $now, &$inserted): void {
+            Database::transaction(function () use ($insert, $fillBrief, $l, $now, &$inserted, &$briefsFilled): void {
                 $insert->execute([
                     $l['lesson'], $l['title'], $l['group_no'], $l['area_code'], $l['review_tag'], $l['audience'], $l['body'],
                     json_encode($l['quiz'], JSON_UNESCAPED_UNICODE | JSON_THROW_ON_ERROR), $l['next_step'], $now, $now,
@@ -51,6 +54,15 @@ final class ContentSeeder
                 if ($insert->rowCount() === 1) {
                     $inserted++;
                     $this->content->replaceVariants((int) $l['lesson'], $l['variants']);
+                    return;
+                }
+                foreach ($l['variants'] as $level => $variant) {
+                    foreach ($variant['steps'] as $i => $step) {
+                        if (($step['photo_brief'] ?? null) !== null) {
+                            $fillBrief->execute([$step['photo_brief'], (int) $l['lesson'], $level, $i + 1]);
+                            $briefsFilled += $fillBrief->rowCount();
+                        }
+                    }
                 }
             });
         }
@@ -60,6 +72,6 @@ final class ContentSeeder
             $this->competency->setBundleLessons($code, $lessonNos);
             $bundleLessons += count($lessonNos);
         }
-        return ['inserted' => $inserted, 'areasAssigned' => $areasAssigned, 'bundleLessons' => $bundleLessons];
+        return ['inserted' => $inserted, 'areasAssigned' => $areasAssigned, 'bundleLessons' => $bundleLessons, 'briefsFilled' => $briefsFilled];
     }
 }

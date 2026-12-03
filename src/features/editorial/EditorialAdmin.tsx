@@ -11,6 +11,7 @@ import { Lesson, LessonLevel, LessonVariant } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { formatDate, ORG_LABEL, REVIEW_STATUS_LABEL, ReviewRequest, STATUS_FLOW, STATUS_LABEL, STATUS_STYLE } from './model';
 import { VariantEditor } from './VariantEditor';
+import { PhotoTasks } from './PhotoTasks';
 import { FileCheck2, FlaskConical, Send, ShieldCheck, Upload, UserPlus } from 'lucide-react';
 
 interface EditorialAdminProps {
@@ -164,6 +165,8 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
           <p className="text-gray-700">Chọn một bài ở bên trái.</p>
         )}
       </div>
+
+      <PhotoTasks />
 
       <ReviewerAccountForm />
     </div>
