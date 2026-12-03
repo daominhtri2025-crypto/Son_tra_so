@@ -215,6 +215,9 @@ final class LessonService
         if ($create || array_key_exists('group_no', $input)) {
             $fields['group_no'] = Validator::int($input['group_no'] ?? null, 'Nhóm nhiệm vụ', 1, 5);
         }
+        if (array_key_exists('area_code', $input)) {
+            $fields['area_code'] = Rules::areaCode($input['area_code']);
+        }
         if ($create || array_key_exists('body', $input)) {
             $fields['body'] = Validator::text($input['body'] ?? null, 'Nội dung bài học', 10, 100000);
         }

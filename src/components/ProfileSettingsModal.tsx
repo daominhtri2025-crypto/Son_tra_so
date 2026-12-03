@@ -150,12 +150,12 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
 
         {/* Header Modal */}
         <div className="flex items-center gap-3">
-          <div className="w-12 h-12 rounded-2xl bg-purple-100 text-purple-800 flex items-center justify-center font-bold shrink-0">
+          <div className="w-12 h-12 rounded-2xl bg-marine-100 text-marine-800 flex items-center justify-center font-bold shrink-0">
             <User className="w-6 h-6" />
           </div>
           <div>
             <div className="flex items-center gap-2">
-              <span className="bg-purple-100 text-purple-900 text-sm font-bold px-2 py-0.5 rounded font-mono uppercase">
+              <span className="bg-marine-100 text-marine-900 text-sm font-bold px-2 py-0.5 rounded font-mono uppercase">
                 {currentUser.role === 'admin' ? 'Quản trị viên' : 'Tình nguyện viên'}
               </span>
               {currentUser.mustChange === 1 && (
@@ -180,11 +180,11 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             }}
             className={`min-h-[40px] py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition ${
               activeTab === 'profile'
-                ? 'bg-white text-purple-950 shadow-sm'
+                ? 'bg-white text-marine-950 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
-            <User className="w-4 h-4 text-purple-700" />
+            <User className="w-4 h-4 text-marine-700" />
             <span>Thông tin cá nhân</span>
           </button>
 
@@ -196,7 +196,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             }}
             className={`min-h-[40px] py-2 px-3 rounded-xl flex items-center justify-center gap-2 transition ${
               activeTab === 'password'
-                ? 'bg-white text-purple-950 shadow-sm'
+                ? 'bg-white text-marine-950 shadow-sm'
                 : 'text-gray-600 hover:text-gray-900'
             }`}
           >
@@ -239,7 +239,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 value={fullName}
                 onChange={(e) => setFullName(e.target.value)}
                 placeholder="Ví dụ: Nguyễn Văn An"
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                 required
               />
             </div>
@@ -254,7 +254,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 value={phone}
                 onChange={(e) => setPhone(e.target.value)}
                 placeholder="Ví dụ: 0905 123 456"
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
               />
             </div>
 
@@ -268,7 +268,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
                 placeholder="Ví dụ: Tổ TNV Chuyển đổi số Phường An Hải Bắc"
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
               />
             </div>
 
@@ -277,12 +277,12 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
               <div
                 className={`p-3 rounded-xl text-sm flex items-start gap-2 ${
                   statusMessage.type === 'success'
-                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                    ? 'bg-ocean-50 border border-ocean-200 text-ocean-900'
                     : 'bg-rose-50 border border-rose-200 text-rose-900'
                 }`}
               >
                 {statusMessage.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-ocean-700 shrink-0 mt-0.5" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 )}
@@ -293,7 +293,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full min-h-[44px] py-2.5 px-4 bg-purple-700 hover:bg-purple-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-marine-700 hover:bg-marine-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition shadow-sm flex items-center justify-center gap-2"
             >
               <ShieldCheck className="w-4 h-4" />
               {isLoading ? 'Đang lưu thông tin...' : 'Lưu Thay đổi Hồ sơ'}
@@ -322,7 +322,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Nhập mật khẩu bạn đang sử dụng"
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                 required
               />
             </div>
@@ -339,7 +339,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 placeholder="Tối thiểu 10 ký tự an toàn"
                 minLength={10}
                 maxLength={200}
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                 required
               />
             </div>
@@ -354,7 +354,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 placeholder="Nhập lại chính xác mật khẩu mới"
                 minLength={10}
                 maxLength={200}
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                 required
               />
             </div>
@@ -364,12 +364,12 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
               <div
                 className={`p-3 rounded-xl text-sm flex items-start gap-2 ${
                   statusMessage.type === 'success'
-                    ? 'bg-emerald-50 border border-emerald-200 text-emerald-900'
+                    ? 'bg-ocean-50 border border-ocean-200 text-ocean-900'
                     : 'bg-rose-50 border border-rose-200 text-rose-900'
                 }`}
               >
                 {statusMessage.type === 'success' ? (
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-ocean-700 shrink-0 mt-0.5" />
                 ) : (
                   <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
                 )}
@@ -380,7 +380,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full min-h-[44px] py-2.5 px-4 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition shadow-sm flex items-center justify-center gap-2"
+              className="w-full min-h-[44px] py-2.5 px-4 bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl transition shadow-sm flex items-center justify-center gap-2"
             >
               <KeyRound className="w-4 h-4" />
               {isLoading ? 'Đang băm PBKDF2 100 000 vòng...' : 'Xác nhận Đổi Mật khẩu'}

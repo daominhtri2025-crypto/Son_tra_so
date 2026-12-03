@@ -64,7 +64,7 @@ export const AccessDenied: React.FC<AccessDeniedProps> = ({
         <button
           type="button"
           onClick={onReturnToAllowed}
-          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition shadow-sm"
+          className="w-full sm:w-auto min-h-[44px] px-6 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm rounded-xl flex items-center justify-center gap-2 transition shadow-sm"
         >
           <ArrowLeft className="w-4 h-4" />
           Trở về phân hệ được cấp phép ({roleNames[currentRole]})

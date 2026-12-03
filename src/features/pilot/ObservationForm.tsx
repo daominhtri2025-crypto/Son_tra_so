@@ -115,7 +115,7 @@ export const ObservationForm: React.FC = () => {
   return (
     <section className="space-y-5">
       <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-        <ClipboardCheck className="w-5 h-5 text-emerald-800" aria-hidden="true" /> Phiếu quan sát trước – sau khóa học
+        <ClipboardCheck className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Phiếu quan sát trước – sau khóa học
       </h3>
       <label className="block max-w-md">
         <span className="block text-sm font-bold text-gray-900 mb-1">Tổ dân phố</span>
@@ -144,7 +144,7 @@ export const ObservationForm: React.FC = () => {
                     setMessage(null);
                     setPhase(l.preCount === 0 ? 'pre' : 'post');
                   }}
-                  className={`w-full text-left p-3 rounded-2xl border-2 ${l.id === learnerId ? 'border-emerald-800 bg-emerald-50' : 'border-transparent hover:bg-gray-50'}`}
+                  className={`w-full text-left p-3 rounded-2xl border-2 ${l.id === learnerId ? 'border-ocean-800 bg-ocean-50' : 'border-transparent hover:bg-gray-50'}`}
                 >
                   <span className="block font-bold text-gray-900">
                     {l.code} · {l.fullName}
@@ -217,11 +217,11 @@ export const ObservationForm: React.FC = () => {
                 <span className="block text-sm font-bold text-gray-900 mb-1">Ghi chú (không ghi số căn cước, địa chỉ nhà)</span>
                 <input className={field} maxLength={1000} value={note} onChange={(e) => setNote(e.target.value)} />
               </label>
-              <button type="submit" disabled={busy} className="min-h-[48px] px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-black">
+              <button type="submit" disabled={busy} className="min-h-[48px] px-6 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-black">
                 {busy ? 'Đang lưu…' : 'Lưu phiếu'}
               </button>
               {message && (
-                <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+                <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
                   {message.text}
                 </p>
               )}

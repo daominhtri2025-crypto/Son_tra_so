@@ -34,7 +34,7 @@ interface Issued {
   cardToken?: string;
 }
 
-const inputClass = 'w-full min-h-[48px] px-3 text-base border-2 border-gray-400 rounded-xl focus:ring-2 focus:ring-emerald-600';
+const inputClass = 'w-full min-h-[48px] px-3 text-base border-2 border-gray-400 rounded-xl focus:ring-2 focus:ring-ocean-600';
 const buttonClass = 'min-h-[48px] px-4 rounded-xl font-bold flex items-center justify-center gap-2 disabled:bg-gray-400';
 
 export const CardIssuer: React.FC = () => {
@@ -131,7 +131,7 @@ export const CardIssuer: React.FC = () => {
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
         <form onSubmit={createLearner} className="bg-white rounded-3xl border-2 border-gray-300 p-5 space-y-3">
           <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-            <UserPlus className="w-5 h-5 text-emerald-800" aria-hidden="true" /> Tạo học viên mới và in thẻ
+            <UserPlus className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Tạo học viên mới và in thẻ
           </h3>
           <label className="block">
             <span className="block text-sm font-bold text-gray-800 mb-1">Họ và tên</span>
@@ -189,13 +189,13 @@ export const CardIssuer: React.FC = () => {
             />
             <span>
               Tôi đã đọc cho người học nghe{' '}
-              <a href={PATHS.privacy} target="_blank" rel="noreferrer" className="underline font-bold text-emerald-900">
+              <a href={PATHS.privacy} target="_blank" rel="noreferrer" className="underline font-bold text-ocean-900">
                 chính sách quyền riêng tư
               </a>{' '}
               và người học đồng ý.
             </span>
           </label>
-          <button type="submit" disabled={busy} className={`${buttonClass} w-full bg-emerald-800 hover:bg-emerald-900 text-white`}>
+          <button type="submit" disabled={busy} className={`${buttonClass} w-full bg-ocean-800 hover:bg-ocean-900 text-white`}>
             <IdCard className="w-5 h-5" aria-hidden="true" /> Tạo hồ sơ và cấp thẻ
           </button>
         </form>
@@ -203,11 +203,11 @@ export const CardIssuer: React.FC = () => {
         <div className="bg-white rounded-3xl border-2 border-gray-300 p-5 space-y-3">
           <form onSubmit={lookup} className="space-y-3">
             <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-              <Search className="w-5 h-5 text-emerald-800" aria-hidden="true" /> Tra cứu học viên bằng số điện thoại
+              <Search className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Tra cứu học viên bằng số điện thoại
             </h3>
             <div className="flex gap-2">
               <input className={inputClass} inputMode="tel" value={lookupPhone} onChange={(e) => setLookupPhone(e.target.value)} required placeholder="0905 123 456" />
-              <button type="submit" disabled={busy} className={`${buttonClass} bg-emerald-800 hover:bg-emerald-900 text-white shrink-0`}>
+              <button type="submit" disabled={busy} className={`${buttonClass} bg-ocean-800 hover:bg-ocean-900 text-white shrink-0`}>
                 Tìm
               </button>
             </div>
@@ -229,7 +229,7 @@ export const CardIssuer: React.FC = () => {
                   type="button"
                   disabled={busy}
                   onClick={() => act('POST', 'cards', { revokeOld: false })}
-                  className={`${buttonClass} bg-white border-2 border-emerald-800 text-emerald-900`}
+                  className={`${buttonClass} bg-white border-2 border-ocean-800 text-ocean-900`}
                 >
                   <Printer className="w-5 h-5" aria-hidden="true" /> In thêm thẻ
                 </button>
@@ -270,7 +270,7 @@ const IssuedCard: React.FC<{ issued: Issued; onClose: () => void }> = ({ issued,
   }, [loginUrl]);
 
   return (
-    <section aria-label="Thẻ vừa cấp" className="bg-emerald-50 border-4 border-emerald-800 rounded-3xl p-5 space-y-4">
+    <section aria-label="Thẻ vừa cấp" className="bg-ocean-50 border-4 border-ocean-800 rounded-3xl p-5 space-y-4">
       <p className="text-base font-bold text-gray-900">
         Đọc to PIN cho người học và in thẻ ngay. Đóng khung này là không xem lại được PIN và mã QR.
       </p>
@@ -303,7 +303,7 @@ const IssuedCard: React.FC<{ issued: Issued; onClose: () => void }> = ({ issued,
                 <input type="checkbox" className="w-5 h-5" checked={printPin} onChange={(e) => setPrintPin(e.target.checked)} /> In PIN lên thẻ
               </label>
             )}
-            <button type="button" onClick={() => window.print()} className={`${buttonClass} bg-emerald-800 hover:bg-emerald-900 text-white`}>
+            <button type="button" onClick={() => window.print()} className={`${buttonClass} bg-ocean-800 hover:bg-ocean-900 text-white`}>
               <Printer className="w-5 h-5" aria-hidden="true" /> In thẻ
             </button>
           </>

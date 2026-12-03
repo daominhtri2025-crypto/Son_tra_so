@@ -105,7 +105,7 @@ export const PhotoTasks: React.FC = () => {
     <section className="space-y-4">
       <div className="flex flex-wrap items-center justify-between gap-3">
         <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-          <Camera className="w-5 h-5 text-emerald-800" aria-hidden="true" /> Ảnh Android cần chụp
+          <Camera className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Ảnh Android cần chụp
         </h3>
         {data && (
           <p className="font-bold text-gray-900" role="status">
@@ -120,7 +120,7 @@ export const PhotoTasks: React.FC = () => {
             type="button"
             aria-pressed={level === l}
             onClick={() => setLevel(l)}
-            className={`min-h-[44px] px-4 rounded-xl font-bold border-2 ${level === l ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-emerald-900 border-emerald-800'}`}
+            className={`min-h-[44px] px-4 rounded-xl font-bold border-2 ${level === l ? 'bg-ocean-800 text-white border-ocean-800' : 'bg-white text-ocean-900 border-ocean-800'}`}
           >
             {l === 'easy' ? 'Bản dễ (chụp trước)' : 'Bản đầy đủ'}
           </button>
@@ -145,12 +145,12 @@ export const PhotoTasks: React.FC = () => {
         Ghi mô tả ngắn cho người dùng trình đọc màn hình (để trống thì dùng nội dung cần chụp).
       </p>
       {message && (
-        <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+        <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
           {message.text}
         </p>
       )}
       {data && tasks.length === 0 && (
-        <p className="flex items-center gap-2 font-bold text-emerald-900">
+        <p className="flex items-center gap-2 font-bold text-ocean-900">
           <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Không còn bước nào thiếu ảnh ở mục này.
         </p>
       )}
@@ -173,7 +173,7 @@ export const PhotoTasks: React.FC = () => {
                 value={alts[k] ?? ''}
                 onChange={(e) => setAlts({ ...alts, [k]: e.target.value })}
               />
-              <label className="inline-flex items-center gap-2 min-h-[48px] px-4 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold cursor-pointer">
+              <label className="inline-flex items-center gap-2 min-h-[48px] px-4 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-bold cursor-pointer">
                 <Camera className="w-5 h-5" aria-hidden="true" /> {busyKey === k ? 'Đang tải lên…' : 'Chụp hoặc chọn ảnh'}
                 <input
                   type="file"

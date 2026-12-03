@@ -47,7 +47,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ slides, onOpenNews, onOp
     <section
       aria-roledescription="carousel"
       aria-label="Ảnh trình chiếu trang chủ"
-      className="relative overflow-hidden rounded-3xl border-4 border-amber-400 shadow-xl bg-emerald-950 text-white min-h-[300px] sm:min-h-[360px]"
+      className="relative overflow-hidden rounded-3xl border-4 border-amber-400 shadow-xl bg-ocean-950 text-white min-h-[300px] sm:min-h-[360px]"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -66,14 +66,14 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ slides, onOpenNews, onOp
               className="absolute inset-0 w-full h-full object-cover"
             />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-emerald-950/85 via-emerald-950/25 to-transparent" />
+          <div className="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/25 to-transparent" />
         </div>
       ))}
 
       <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-10 pb-16 sm:pb-16 max-w-3xl space-y-3 min-h-[300px] sm:min-h-[360px]">
         <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight drop-shadow">{current.title}</h2>
         {current.body && (
-          <p className="text-emerald-50 text-sm sm:text-base leading-relaxed whitespace-pre-line">{current.body}</p>
+          <p className="text-ocean-50 text-sm sm:text-base leading-relaxed whitespace-pre-line">{current.body}</p>
         )}
         {current.buttonLabel && current.buttonTarget && (
           <HeroButton target={current.buttonTarget} label={current.buttonLabel} onOpenNews={onOpenNews} onOpenLesson={onOpenLesson} />
@@ -117,7 +117,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ slides, onOpenNews, onOp
 };
 
 const buttonClass =
-  'inline-flex items-center gap-2 mt-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-emerald-950 font-bold text-sm shadow';
+  'inline-flex items-center gap-2 mt-2 px-5 py-2.5 rounded-xl bg-amber-400 hover:bg-amber-300 text-ocean-950 font-bold text-sm shadow';
 
 /** Nút bấm: liên kết ngoài/nội bộ, hoặc mở tin tức, hoặc đưa tới bài học (cần đăng nhập học viên). */
 const HeroButton: React.FC<{

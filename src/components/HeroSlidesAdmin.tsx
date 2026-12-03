@@ -266,7 +266,7 @@ export const HeroSlidesAdmin: React.FC = () => {
           <button
             type="button"
             onClick={openNew}
-            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-purple-700 hover:bg-purple-800 text-white text-sm font-bold shadow-sm"
+            className="min-h-[44px] inline-flex items-center gap-2 px-4 py-2 rounded-xl bg-marine-700 hover:bg-marine-800 text-white text-sm font-bold shadow-sm"
           >
             <Plus className="w-4 h-4" /> Thêm slide
           </button>
@@ -288,7 +288,7 @@ export const HeroSlidesAdmin: React.FC = () => {
           <div
             role="status"
             className={`p-3 rounded-xl text-sm border ${
-              notice.kind === 'ok' ? 'bg-emerald-50 border-emerald-200 text-emerald-800' : 'bg-red-50 border-red-200 text-red-700'
+              notice.kind === 'ok' ? 'bg-ocean-50 border-ocean-200 text-ocean-800' : 'bg-red-50 border-red-200 text-red-700'
             }`}
           >
             {notice.text}
@@ -318,7 +318,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                     <h4 className="font-bold text-gray-900 truncate">{slide.title}</h4>
                     {slide.hidden && <span className="text-sm px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">Đang ẩn</span>}
                     {!slide.hidden && onHome && (
-                      <span className="text-sm px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Hiển thị trên trang chủ</span>
+                      <span className="text-sm px-2 py-0.5 rounded-full bg-ocean-100 text-ocean-800">Hiển thị trên trang chủ</span>
                     )}
                     {!slide.hidden && !onHome && (
                       <span className="text-sm px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Chưa hiển thị (vượt giới hạn)</span>
@@ -419,7 +419,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                 value={form.title}
                 onChange={(e) => setForm({ ...form, title: e.target.value })}
                 required
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
               />
             </div>
 
@@ -429,7 +429,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                 value={form.body}
                 onChange={(e) => setForm({ ...form, body: e.target.value })}
                 rows={3}
-                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
               />
             </div>
 
@@ -439,7 +439,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                 <select
                   value={form.linkType}
                   onChange={(e) => setForm({ ...form, linkType: e.target.value as LinkType })}
-                  className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                  className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                 >
                   <option value="none">Không có nút</option>
                   <option value="lesson">Mở bài học</option>
@@ -456,7 +456,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                     value={form.buttonLabel}
                     onChange={(e) => setForm({ ...form, buttonLabel: e.target.value })}
                     placeholder="Ví dụ: Xem bài học"
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                   />
                 </div>
               )}
@@ -467,7 +467,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                   <select
                     value={form.lessonNo}
                     onChange={(e) => setForm({ ...form, lessonNo: e.target.value })}
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                   >
                     <option value="">— chọn bài —</option>
                     {lessonOptions.map((l) => (
@@ -486,7 +486,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                   <select
                     value={form.newsId}
                     onChange={(e) => setForm({ ...form, newsId: e.target.value })}
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                   >
                     <option value="">— chọn tin —</option>
                     {newsOptions.map((n) => (
@@ -506,7 +506,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                     value={form.buttonUrl}
                     onChange={(e) => setForm({ ...form, buttonUrl: e.target.value })}
                     placeholder="https://..."
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                   />
                 </div>
               )}
@@ -526,7 +526,7 @@ export const HeroSlidesAdmin: React.FC = () => {
               <button
                 type="submit"
                 disabled={saving || uploading || !form.imageUrl}
-                className="min-h-[44px] px-6 rounded-xl bg-purple-700 hover:bg-purple-800 disabled:opacity-60 text-white text-sm font-bold"
+                className="min-h-[44px] px-6 rounded-xl bg-marine-700 hover:bg-marine-800 disabled:opacity-60 text-white text-sm font-bold"
               >
                 {saving ? 'Đang lưu...' : 'Lưu slide'}
               </button>

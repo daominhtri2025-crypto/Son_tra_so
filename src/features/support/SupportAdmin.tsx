@@ -73,7 +73,7 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
   return (
     <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-5">
       <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-        <PhoneCall className="w-5 h-5 text-emerald-800" aria-hidden="true" /> Số "Gọi hỗ trợ" và ca trực
+        <PhoneCall className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Số hỗ trợ hiển thị cho người dân và ca trực
       </h3>
       <p className="text-gray-800">
         Người dân đang thấy số: <strong>{current?.phone ?? 'chưa đặt (dùng 1022)'}</strong>
@@ -81,7 +81,7 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
       </p>
       <form onSubmit={savePhone} className="flex flex-col sm:flex-row gap-2">
         <input className={field} inputMode="tel" placeholder="Số hỗ trợ chung khi không có ca trực (để trống để xóa)" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-emerald-800 text-white font-bold shrink-0">
+        <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-ocean-800 text-white font-bold shrink-0">
           Lưu số chung
         </button>
       </form>
@@ -98,13 +98,13 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
         <input className={field} required inputMode="tel" placeholder="Số gọi trong ca" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <input className={field} required type="datetime-local" aria-label="Bắt đầu" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
         <input className={field} required type="datetime-local" aria-label="Kết thúc" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
-        <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-emerald-800 text-white font-bold">
+        <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-ocean-800 text-white font-bold">
           Thêm ca
         </button>
       </form>
 
       {message && (
-        <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+        <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
           {message.text}
         </p>
       )}

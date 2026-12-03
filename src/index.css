@@ -1,8 +1,79 @@
 @import "tailwindcss";
 
-/* B3: cỡ chữ gốc do người dùng chọn (100/125/150%) được đặt trên <html> bằng fontScale.ts; mọi rem phóng theo. */
+/*
+ * Bảng màu Sơn Trà: biển và bán đảo.
+ *  - ocean  : xanh biển sâu / xanh ngọc, màu chủ đạo.
+ *  - marine : xanh dương đậm, dành cho khu vực quản trị.
+ *  - amber  : cam vàng ấm, dùng cho nút kêu gọi hành động (chữ tối trên nền sáng).
+ *  - sand   : nền sáng ấm, đỡ chói hơn trắng tinh.
+ * Chữ trắng trên ocean-600 trở lên và marine-600 trở lên đạt tương phản WCAG AA; từ 800 đạt AAA.
+ */
+@theme {
+  --color-ocean-50: #eff9fb;
+  --color-ocean-100: #d7f0f5;
+  --color-ocean-200: #b2e1ec;
+  --color-ocean-300: #7ccade;
+  --color-ocean-400: #3faac8;
+  --color-ocean-500: #1a8bac;
+  --color-ocean-600: #0e7090;
+  --color-ocean-700: #0c5c79;
+  --color-ocean-800: #0d4d66;
+  --color-ocean-900: #0f4056;
+  --color-ocean-950: #082a3b;
+
+  --color-marine-50: #eef4ff;
+  --color-marine-100: #dce7fd;
+  --color-marine-200: #c0d3fc;
+  --color-marine-300: #94b5f9;
+  --color-marine-400: #618df3;
+  --color-marine-500: #3d68e8;
+  --color-marine-600: #2a4dd3;
+  --color-marine-700: #233eac;
+  --color-marine-800: #213689;
+  --color-marine-900: #1f316d;
+  --color-marine-950: #162046;
+
+  --color-amber-300: #ffcd80;
+  --color-amber-400: #ffb54d;
+  --color-amber-500: #f59a23;
+
+  --color-sand-50: #fbf9f4;
+  --color-sand-100: #f5f1e8;
+
+  /* Be Vietnam Pro: sans-serif thanh thoát, dấu tiếng Việt rõ (tự lưu trên máy chủ, không gọi dịch vụ ngoài). */
+  --font-sans: "Be Vietnam Pro", ui-sans-serif, system-ui, "Segoe UI", sans-serif;
+
+  /* Giảm độ đậm: chữ "đậm" không còn nặng mắt ở cỡ lớn. */
+  --font-weight-semibold: 500;
+  --font-weight-bold: 600;
+  --font-weight-extrabold: 700;
+  --font-weight-black: 700;
+
+  /* Giãn dòng thoáng. Chữ nhỏ nhất là 1rem để ở mức "Chữ rất to" (132%) mọi nút vẫn đạt ≥ 21px. */
+  --text-xs: 0.875rem;
+  --text-xs--line-height: 1.6;
+  --text-sm: 1rem;
+  --text-sm--line-height: 1.6;
+  --text-base: 1rem;
+  --text-base--line-height: 1.7;
+  --text-lg: 1.125rem;
+  --text-lg--line-height: 1.65;
+  --text-xl: 1.25rem;
+  --text-xl--line-height: 1.55;
+  --text-2xl: 1.4375rem;
+  --text-2xl--line-height: 1.45;
+  --text-3xl: 1.75rem;
+  --text-3xl--line-height: 1.35;
+}
+
+/* B3: cỡ chữ gốc do người dùng chọn (100/115/132%) được đặt trên <html> bằng fontScale.ts; mọi rem phóng theo. */
 html {
   -webkit-text-size-adjust: 100%;
+}
+
+body {
+  line-height: 1.65;
+  background-color: var(--color-sand-50);
 }
 
 /* In thẻ học viên: chỉ in khung #print-card, đúng cỡ thẻ ngang. */

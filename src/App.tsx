@@ -19,6 +19,7 @@ import { NewsDetailModal } from './components/NewsDetailModal';
 import { apiClient } from './services/apiClient';
 import { mergeProgress } from './utils/rules';
 import { useFontScale } from './shared/a11y/fontScale';
+import { isVisibleToLearners } from './shared/lessonState';
 import { lessonNoFromPath, navigate, PATHS, usePath } from './shared/navigation';
 import { loadPersona, Persona, savePersona } from './shared/persona';
 import {
@@ -100,6 +101,7 @@ async function lessonPayload(lesson: Partial<Lesson>): Promise<Record<string, un
   return {
     title: lesson.title,
     group_no: lesson.group_no,
+    area_code: lesson.area_code ?? null,
     body: lesson.body,
     quiz: lesson.quiz,
     next_step: lesson.next_step ?? null,
@@ -148,6 +150,8 @@ export default function App() {
 
   // Dữ liệu công khai
   const [lessons, setLessons] = useState<Lesson[]>([]);
+  // Phiên quản trị tải cả bản nháp; các màn hình học chỉ nhận bài đang hiện.
+  const learnerLessons = useMemo(() => lessons.filter(isVisibleToLearners), [lessons]);
   const [news, setNews] = useState<NewsItem[]>([]);
   const [heroSlides, setHeroSlides] = useState<HeroSlide[]>([]);
   // Bài học được mở từ nút trên trang chủ; học viên sẽ được đưa tới bài này sau khi đăng nhập.
@@ -523,7 +527,7 @@ export default function App() {
   };
 
   return (
-    <div className="min-h-screen bg-slate-100 flex flex-col font-sans text-base">
+    <div className="min-h-screen bg-sand-50 flex flex-col font-sans text-base">
       <Header
         currentRole={deniedAttempt ? (deniedAttempt.targetRole as Role) : currentRole}
         currentUser={currentUser}
@@ -533,6 +537,7 @@ export default function App() {
         onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
         fontScale={fontScale}
         onFontScale={setFontScale}
+        hideSupportNumber={path === PATHS.easy || path.startsWith(PATHS.easy + '/')}
       />
 
       {notice && (
@@ -543,7 +548,7 @@ export default function App() {
           <div
             className={`flex-1 flex items-start gap-2 rounded-xl border px-4 py-3 ${
               notice.type === 'success'
-                ? 'bg-emerald-50 border-emerald-200 text-emerald-800'
+                ? 'bg-ocean-50 border-ocean-200 text-ocean-800'
                 : 'bg-rose-50 border-rose-200 text-rose-800'
             }`}
           >
@@ -580,7 +585,7 @@ export default function App() {
         ) : path === PATHS.easy || path.startsWith(PATHS.easy + '/') ? (
           <EasyMode
             path={path}
-            lessons={lessons}
+            lessons={learnerLessons}
             progress={learnerProgress}
             learnerId={currentUser?.id ?? GUEST_LEARNER_ID}
             persona={persona}
@@ -620,21 +625,21 @@ export default function App() {
                     <button
                       type="button"
                       onClick={() => setIsLoginModalOpen(true)}
-                      className="shrink-0 min-h-[48px] px-5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold flex items-center gap-2"
+                      className="shrink-0 min-h-[48px] px-5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-bold flex items-center gap-2"
                     >
                       <LogIn className="w-5 h-5" aria-hidden="true" /> Đăng nhập
                     </button>
                   </div>
                 )}
                 {(isGuest || currentUser?.role === 'learner') && (
-                  <BundleProgress lessons={lessons} progress={learnerProgress} onOpenLesson={openLesson} />
+                  <BundleProgress lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />
                 )}
                 {(isGuest || currentUser?.role === 'learner') && (
-                  <WhoAmI persona={persona} onChoose={choosePersona} lessons={lessons} progress={learnerProgress} onOpenLesson={openLesson} />
+                  <WhoAmI persona={persona} onChoose={choosePersona} lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />
                 )}
                 <LearnerPortal
                   currentUser={currentUser}
-                  lessons={lessons}
+                  lessons={learnerLessons}
                   progress={learnerProgress}
                   onUpdateProgress={onLearnerProgress}
                   onSubmitAnswer={onLearnerAnswer}
@@ -646,7 +651,7 @@ export default function App() {
             )}
             {currentRole === 'volunteer' && (
               <div className="space-y-6">
-                <div role="tablist" aria-label="Công việc tình nguyện viên" className="bg-white rounded-3xl border border-gray-200 p-2 flex gap-2">
+                <div role="tablist" aria-label="Công việc tình nguyện viên" className="bg-white rounded-3xl border border-gray-200 p-2 flex flex-wrap gap-2">
                   {([
                     ['observe', 'Phiếu trước – sau'],
                     ['cards', 'Cấp thẻ học viên'],
@@ -662,7 +667,7 @@ export default function App() {
                       role="tab"
                       aria-selected={volunteerTab === tab}
                       onClick={() => setVolunteerTab(tab)}
-                      className={`min-h-[44px] px-4 rounded-2xl font-bold ${volunteerTab === tab ? 'bg-emerald-800 text-white' : 'text-gray-800 hover:bg-gray-100'}`}
+                      className={`min-h-[44px] px-4 rounded-2xl font-bold ${volunteerTab === tab ? 'bg-ocean-800 text-white' : 'text-gray-800 hover:bg-gray-100'}`}
                     >
                       {label}
                     </button>
@@ -766,15 +771,12 @@ export default function App() {
         />
       )}
 
-      <footer className="bg-slate-900 text-slate-300 py-6 border-t border-slate-800 mt-12 text-sm">
+      <footer className="bg-ocean-950 text-ocean-100 py-6 border-t-4 border-amber-400 mt-12 text-sm">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div>
-            <div className="font-bold text-slate-200">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</div>
-            <p className="text-slate-300 mt-0.5">
-              Chủ website nghiên cứu: <strong>Mr. Phạm Phú Anh - Mr. Đào Ngọc Tuấn Anh</strong>
-            </p>
+            <div className="font-bold text-white">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</div>
           </div>
-          <div className="flex items-center gap-2 text-slate-300">
+          <div className="flex items-center gap-2 flex-wrap justify-center">
             <a href={PATHS.privacy} className="underline hover:text-white">
               Quyền riêng tư
             </a>

@@ -6,13 +6,15 @@
  * Mỗi cơ quan duyệt theo một trong hai cách: tự duyệt trên web, hoặc điều phối viên xác nhận thay kèm minh chứng.
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useState } from 'react';
 import { Lesson, LessonLevel, LessonVariant } from '../../types';
+import { AREAS } from '../../data/areas';
 import { apiClient } from '../../services/apiClient';
 import { formatDate, ORG_LABEL, REVIEW_STATUS_LABEL, ReviewRequest, STATUS_FLOW, STATUS_LABEL, STATUS_STYLE } from './model';
 import { VariantEditor } from './VariantEditor';
 import { PhotoTasks } from './PhotoTasks';
-import { FileCheck2, FlaskConical, Send, ShieldCheck, Upload, UserPlus } from 'lucide-react';
+import { useLessonStatusRefresh } from './useLessonStatusRefresh';
+import { FileCheck2, FlaskConical, Send, ShieldCheck, RefreshCw, Upload, UserPlus } from 'lucide-react';
 
 interface EditorialAdminProps {
   lessons: Lesson[];
@@ -25,18 +27,9 @@ const button = 'min-h-[44px] px-4 rounded-xl font-bold flex items-center gap-2 d
 export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLessonChanged }) => {
   const active = lessons.filter((l) => !l.deleted_at).sort((a, b) => a.lesson - b.lesson);
   const [selectedNo, setSelectedNo] = useState<number | null>(active[0]?.lesson ?? null);
-  const [requests, setRequests] = useState<ReviewRequest[]>([]);
+  const { requests, refresh, waiting } = useLessonStatusRefresh(lessons, onLessonChanged);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const lesson = active.find((l) => l.lesson === selectedNo) ?? null;
-
-  const loadRequests = async () => {
-    const res = await apiClient.request<{ requests: ReviewRequest[] }>({ method: 'GET', path: '/reviews' });
-    if (res.status === 200) setRequests(res.body.requests);
-  };
-
-  useEffect(() => {
-    void loadRequests();
-  }, []);
 
   const act = async (path: string, ok: string, method: 'POST' | 'PUT' = 'POST', body: object = {}): Promise<string | null> => {
     setMessage(null);
@@ -44,7 +37,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
     if (res.status === 200) {
       onLessonChanged(res.body.lesson);
       setMessage({ ok: true, text: ok });
-      void loadRequests();
+      void refresh();
       return null;
     }
     const err = res.body.error || 'Thao tác không thành công.';
@@ -61,10 +54,11 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
         <p className="text-sm text-gray-800">
           Người học chỉ thấy phiên bản đã đăng. Sửa bài sau khi đăng tạo bản nháp mới; bản đang đăng giữ nguyên cho tới khi bản mới được
           duyệt và đăng lại.
+          {waiting && ' Đang có bài chờ thẩm định: trạng thái tự cập nhật sau vài giây, không cần tải lại trang.'}
           {due > 0 && <strong className="text-rose-800"> Có {due} bài đến hạn rà soát 6 tháng.</strong>}
         </p>
         {message && (
-          <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+          <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
             {message.text}
           </p>
         )}
@@ -78,7 +72,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
               type="button"
               onClick={() => setSelectedNo(l.lesson)}
               aria-current={l.lesson === selectedNo}
-              className={`w-full text-left p-3 rounded-2xl border-2 ${l.lesson === selectedNo ? 'border-purple-800 bg-purple-50' : 'border-transparent hover:bg-gray-50'}`}
+              className={`w-full text-left p-3 rounded-2xl border-2 ${l.lesson === selectedNo ? 'border-marine-800 bg-marine-50' : 'border-transparent hover:bg-gray-50'}`}
             >
               <span className="block font-bold text-gray-900">
                 #{l.lesson} {l.title}
@@ -131,9 +125,12 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
                   type="button"
                   disabled={lesson.status !== 'approved'}
                   onClick={() => act(`/admin/lessons/${lesson.lesson}/publish`, 'Đã đăng phiên bản đã duyệt cho người học.')}
-                  className={`${button} bg-emerald-800 text-white`}
+                  className={`${button} bg-ocean-800 text-white`}
                 >
                   <FileCheck2 className="w-4 h-4" aria-hidden="true" /> Đăng bài
+                </button>
+                <button type="button" onClick={() => void refresh()} className={`${button} border-2 border-gray-500 text-gray-900 bg-white`}>
+                  <RefreshCw className="w-4 h-4" aria-hidden="true" /> Cập nhật trạng thái
                 </button>
               </div>
             </section>
@@ -144,12 +141,8 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
               requests={requests.filter((r) => r.lesson === lesson.lesson && r.versionId === lesson.review_version_id)}
               onDone={(text) => {
                 setMessage({ ok: true, text });
-                void loadRequests();
-                // Trạng thái bài có thể đổi (đã duyệt / về nháp): tải lại bài từ máy chủ.
-                void apiClient.request<{ lessons: Lesson[] }>({ method: 'GET', path: '/admin/lessons' }).then((res) => {
-                  const fresh = res.body.lessons?.find((l) => l.lesson === lesson.lesson);
-                  if (fresh) onLessonChanged(fresh);
-                });
+                // Trạng thái bài có thể đổi (đã duyệt / về nháp): tải lại ngay để hiện nút "Đăng bài".
+                void refresh();
               }}
             />
 
@@ -174,8 +167,6 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
 };
 
 /** Phân loại bài: miền năng lực M0–M7 và thẻ thẩm định đặc thù (bài y tế do Trạm y tế phường duyệt). */
-const AREAS = ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'];
-
 const MetaPanel: React.FC<{ lesson: Lesson; onSave: (body: object) => Promise<string | null> }> = ({ lesson, onSave }) => {
   const [area, setArea] = useState(lesson.area_code ?? '');
   const [tag, setTag] = useState(lesson.review_tag ?? '');
@@ -189,8 +180,8 @@ const MetaPanel: React.FC<{ lesson: Lesson; onSave: (body: object) => Promise<st
           <select className={field} value={area} onChange={(e) => setArea(e.target.value)}>
             <option value="">Chưa gán</option>
             {AREAS.map((a) => (
-              <option key={a} value={a}>
-                {a}
+              <option key={a.code} value={a.code}>
+                {a.code}: {a.name}
               </option>
             ))}
           </select>
@@ -205,7 +196,7 @@ const MetaPanel: React.FC<{ lesson: Lesson; onSave: (body: object) => Promise<st
         <button
           type="button"
           onClick={async () => setError(await onSave({ area_code: area || null, review_tag: tag || null }))}
-          className={`${button} bg-purple-800 text-white justify-center`}
+          className={`${button} bg-marine-800 text-white justify-center`}
         >
           Lưu phân loại
         </button>
@@ -227,7 +218,7 @@ const ReviewPanel: React.FC<{ requests: ReviewRequest[]; onDone: (text: string) 
   return (
     <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
       <h4 className="font-black text-gray-900 flex items-center gap-2">
-        <ShieldCheck className="w-5 h-5 text-emerald-800" aria-hidden="true" /> Thẩm định phiên bản {requests[0].versionId}
+        <ShieldCheck className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Thẩm định phiên bản {requests[0].versionId}
       </h4>
       <ul className="space-y-3">
         {requests.map((r) => (
@@ -239,14 +230,14 @@ const ReviewPanel: React.FC<{ requests: ReviewRequest[]; onDone: (text: string) 
                 {r.method === 'proxy' && r.evidence && ` (xác nhận thay: ${r.evidence.reviewerName}, ${r.evidence.orgName}, ${r.evidence.date})`}
               </span>
               {r.status === 'pending' && (
-                <button type="button" onClick={() => setProxyFor(proxyFor === r.id ? null : r.id)} className={`${button} border-2 border-purple-800 text-purple-900 bg-white`}>
+                <button type="button" onClick={() => setProxyFor(proxyFor === r.id ? null : r.id)} className={`${button} border-2 border-marine-800 text-marine-900 bg-white`}>
                   Xác nhận thay
                 </button>
               )}
             </div>
             {r.note && <p className="text-sm text-gray-800">Ghi chú: {r.note}</p>}
             {r.evidence && (
-              <a href={r.evidence.fileUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-purple-900 underline">
+              <a href={r.evidence.fileUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-marine-900 underline">
                 Xem văn bản xác nhận
               </a>
             )}
@@ -299,7 +290,7 @@ const ProxyForm: React.FC<{ request: ReviewRequest; onDone: (text: string) => vo
   };
 
   return (
-    <div className="bg-purple-50 border-2 border-purple-800 rounded-2xl p-4 space-y-3">
+    <div className="bg-marine-50 border-2 border-marine-800 rounded-2xl p-4 space-y-3">
       <p className="text-sm text-gray-900">
         Chỉ dùng khi cơ quan đã duyệt ngoài hệ thống (văn bản, ảnh chụp xác nhận). Thao tác được ghi nhật ký kiểm toán và gắn đúng phiên bản{' '}
         {request.versionId}.
@@ -318,7 +309,7 @@ const ProxyForm: React.FC<{ request: ReviewRequest; onDone: (text: string) => vo
           <input type="date" className={field} value={form.date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setForm({ ...form, date: e.target.value })} />
         </label>
       </div>
-      <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-purple-800 text-purple-900 font-bold cursor-pointer bg-white">
+      <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold cursor-pointer bg-white">
         <Upload className="w-4 h-4" aria-hidden="true" /> {fileUrl ? 'Đã tải minh chứng, đổi tệp' : 'Tải văn bản/ảnh xác nhận (PDF, JPG, PNG)'}
         <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
       </label>
@@ -327,7 +318,7 @@ const ProxyForm: React.FC<{ request: ReviewRequest; onDone: (text: string) => vo
         <input className={field} value={form.note} onChange={(e) => setForm({ ...form, note: e.target.value })} />
       </label>
       <div className="flex flex-wrap gap-3">
-        <button type="button" disabled={busy || !fileUrl} onClick={() => submit('approved')} className={`${button} bg-emerald-800 text-white`}>
+        <button type="button" disabled={busy || !fileUrl} onClick={() => submit('approved')} className={`${button} bg-ocean-800 text-white`}>
           Ghi nhận đã duyệt
         </button>
         <button type="button" disabled={busy} onClick={() => submit('changes_requested')} className={`${button} border-2 border-rose-700 text-rose-800 bg-white`}>
@@ -360,7 +351,7 @@ const ReviewerAccountForm: React.FC = () => {
   return (
     <form onSubmit={submit} className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
       <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-        <UserPlus className="w-5 h-5 text-purple-800" aria-hidden="true" /> Tài khoản người thẩm định
+        <UserPlus className="w-5 h-5 text-marine-800" aria-hidden="true" /> Tài khoản người thẩm định
       </h3>
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <input className={field} placeholder="Họ tên" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
@@ -382,11 +373,11 @@ const ReviewerAccountForm: React.FC = () => {
           ))}
         </select>
       </div>
-      <button type="submit" className={`${button} bg-purple-800 text-white`}>
+      <button type="submit" className={`${button} bg-marine-800 text-white`}>
         Tạo tài khoản
       </button>
       {message && (
-        <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+        <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
           {message.text}
         </p>
       )}

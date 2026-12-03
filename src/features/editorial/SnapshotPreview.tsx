@@ -30,11 +30,11 @@ export const SnapshotPreview: React.FC<{ snapshot: ReviewSnapshot }> = ({ snapsh
           </ol>
         </section>
       ))}
-      <section className="bg-emerald-50 border border-emerald-700 rounded-2xl p-4 space-y-1">
+      <section className="bg-ocean-50 border border-ocean-700 rounded-2xl p-4 space-y-1">
         <p className="font-black">Câu hỏi: {quiz.question}</p>
         <ol className="list-decimal pl-6">
           {quiz.options.map((o, i) => (
-            <li key={i} className={i === quiz.correctChoice ? 'font-black text-emerald-900' : ''}>
+            <li key={i} className={i === quiz.correctChoice ? 'font-black text-ocean-900' : ''}>
               {o} {i === quiz.correctChoice && '(đáp án đúng)'}
             </li>
           ))}

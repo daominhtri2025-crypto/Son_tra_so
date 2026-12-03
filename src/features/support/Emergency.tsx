@@ -7,10 +7,11 @@
  */
 
 import React, { useState } from 'react';
-import { HOTLINES, supportHotline, telHref, useSupportInfo } from '../../shared/support';
+import { HOTLINES, supportHotline, useSupportInfo } from '../../shared/support';
+import { PhoneCard } from '../../shared/phone/PhoneNumber';
 import { readJson, writeJson } from '../../shared/storage';
 import { navigate, PATHS } from '../../shared/navigation';
-import { AlertTriangle, Landmark, PhoneCall, Save, Home } from 'lucide-react';
+import { AlertTriangle, Save, Home, PhoneIncoming } from 'lucide-react';
 
 const BANK_KEY = 'st.myBankHotline';
 
@@ -47,34 +48,18 @@ export const Emergency: React.FC = () => {
         <p className="text-xl">Bình tĩnh. Làm ngay các bước dưới đây. Trang này mở được cả khi không có mạng.</p>
       </div>
 
-      <section aria-label="Gọi ngay" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        {bank.phone && (
-          <a
-            href={telHref(bank.phone)}
-            className="min-h-[88px] rounded-2xl bg-amber-400 hover:bg-amber-300 text-gray-950 p-4 flex items-center gap-4 focus:outline-none focus:ring-4 focus:ring-rose-700"
-          >
-            <Landmark className="w-10 h-10 shrink-0" aria-hidden="true" />
-            <span>
-              <span className="block text-2xl font-black">Gọi ngân hàng {bank.name}</span>
-              <span className="block text-xl font-bold">{bank.phone}</span>
-            </span>
-          </a>
-        )}
+      <section aria-label="Số điện thoại cần gọi" className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+        {bank.phone && <PhoneCard label={`Ngân hàng ${bank.name}`.trim()} phone={bank.phone} tone="accent" />}
         {hotlines.map((h) => (
-          <a
-            key={h.phone}
-            href={telHref(h.phone)}
-            className="min-h-[88px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white p-4 flex items-center gap-4 focus:outline-none focus:ring-4 focus:ring-amber-400"
-          >
-            <PhoneCall className="w-10 h-10 shrink-0" aria-hidden="true" />
-            <span>
-              <span className="block text-2xl font-black">
-                {h.label}: {h.phone}
-              </span>
-              <span className="block text-base">{h.note}</span>
-            </span>
-          </a>
+          <PhoneCard key={h.phone} label={h.label} phone={h.phone} note={h.note} tone={h.phone === '113' ? 'danger' : 'default'} />
         ))}
+        <button
+          type="button"
+          onClick={() => navigate(PATHS.callback)}
+          className="min-h-[72px] rounded-2xl border-4 border-ocean-800 bg-white text-ocean-900 hover:bg-ocean-50 p-4 text-xl font-black flex items-center justify-center gap-3 focus:outline-none focus:ring-4 focus:ring-amber-400"
+        >
+          <PhoneIncoming className="w-8 h-8 shrink-0" aria-hidden="true" /> Nhờ tình nguyện viên gọi lại
+        </button>
       </section>
 
       <section aria-labelledby="steps-title" className="bg-white rounded-3xl border-4 border-gray-300 p-6 space-y-4">
@@ -97,7 +82,7 @@ export const Emergency: React.FC = () => {
         <h3 id="bank-title" className="text-2xl font-black text-gray-900">
           Số tổng đài ngân hàng của tôi
         </h3>
-        <p className="text-base text-gray-800">Chỉ lưu trên máy này, không gửi đi đâu. Lưu sẵn để khi cần chỉ việc bấm gọi.</p>
+        <p className="text-base text-gray-800">Chỉ lưu trên máy này, không gửi đi đâu. Lưu sẵn để khi cần thấy ngay số mà bấm.</p>
         <form onSubmit={saveBank} className="grid grid-cols-1 sm:grid-cols-2 gap-3">
           <label className="block">
             <span className="block text-base font-bold text-gray-900 mb-1">Tên ngân hàng</span>
@@ -126,7 +111,7 @@ export const Emergency: React.FC = () => {
           </label>
           <button
             type="submit"
-            className="sm:col-span-2 min-h-[64px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white text-xl font-black flex items-center justify-center gap-2"
+            className="sm:col-span-2 min-h-[64px] rounded-2xl bg-ocean-800 hover:bg-ocean-900 text-white text-xl font-black flex items-center justify-center gap-2"
           >
             <Save className="w-6 h-6" aria-hidden="true" /> {saved ? 'Đã lưu trên máy này' : 'Lưu số này'}
           </button>

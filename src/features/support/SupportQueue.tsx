@@ -7,8 +7,8 @@
 
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '../../services/apiClient';
-import { telHref } from '../../shared/support';
-import { PhoneCall, RefreshCw } from 'lucide-react';
+import { CopyButton } from '../../shared/phone/PhoneNumber';
+import { RefreshCw } from 'lucide-react';
 
 export interface SupportRequest {
   id: number;
@@ -34,10 +34,10 @@ const STATUS_LABEL: Record<SupportRequest['status'], string> = {
 };
 
 const ACTIONS: { status: SupportRequest['status']; label: string; tone: string }[] = [
-  { status: 'assigned', label: 'Tôi nhận', tone: 'border-2 border-emerald-800 text-emerald-900 bg-white' },
+  { status: 'assigned', label: 'Tôi nhận', tone: 'border-2 border-ocean-800 text-ocean-900 bg-white' },
   { status: 'contacted', label: 'Đã gọi', tone: 'border-2 border-sky-700 text-sky-900 bg-white' },
   { status: 'unreachable', label: 'Không nghe máy', tone: 'border-2 border-amber-700 text-amber-900 bg-white' },
-  { status: 'resolved', label: 'Đã giải quyết', tone: 'bg-emerald-800 text-white' },
+  { status: 'resolved', label: 'Đã giải quyết', tone: 'bg-ocean-800 text-white' },
 ];
 
 export const SupportQueue: React.FC = () => {
@@ -102,9 +102,10 @@ export const SupportQueue: React.FC = () => {
                     {r.lessonTitle && ` · Bài: ${r.lessonTitle}`}
                   </p>
                 </div>
-                <a href={telHref(r.phone)} className="min-h-[48px] px-4 rounded-xl bg-emerald-800 text-white font-black flex items-center gap-2">
-                  <PhoneCall className="w-5 h-5" aria-hidden="true" /> {r.phone}
-                </a>
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="text-xl font-black text-gray-900 select-all">{r.phone}</span>
+                  <CopyButton value={r.phone.replace(/[^\d+]/g, '')} />
+                </div>
               </div>
               <input
                 className="w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl"

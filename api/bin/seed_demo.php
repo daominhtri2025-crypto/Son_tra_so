@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * DỮ LIỆU THỬ cho máy local (kiểm tra thủ công): tình nguyện viên, 4 người thẩm định (Ban chỉ đạo phường, Công an, Ngân hàng,
+ * DỮ LIỆU THỬ cho máy local (kiểm tra thủ công): nạp bài Đợt 1 ở trạng thái nháp, tình nguyện viên, 4 người thẩm định (Ban chỉ đạo phường, Công an, Ngân hàng,
  * Trạm y tế), 3 tổ thí điểm, 15 học viên có phiếu trước–sau để bảng chỉ số có số liệu.
  *
  * AN TOÀN: chỉ chạy khi APP_URL là localhost hoặc 127.0.0.1 và có cờ --yes. Mật khẩu và PIN được sinh ngẫu nhiên, in ra MỘT lần,
@@ -17,6 +17,7 @@ use SonTra\Repositories\UserRepository;
 use SonTra\Services\AccountService;
 use SonTra\Services\CardLoginService;
 use SonTra\Services\CommunityService;
+use SonTra\Services\ContentSeeder;
 use SonTra\Services\ObservationService;
 use SonTra\Services\PilotReportService;
 use SonTra\Support\Database;
@@ -38,6 +39,16 @@ if (!in_array('--yes', $argv, true)) {
 
 $c = new Container();
 $pdo = Database::connection();
+
+// Bài Đợt 1: nạp nếu chưa có, luôn ở trạng thái NHÁP; không đổi trạng thái của bài đã có.
+if ((int) $pdo->query('SELECT COUNT(*) FROM lessons')->fetchColumn() === 0) {
+    fwrite(STDERR, "Chưa có 9 bài gốc. Chạy trước: php api/bin/seed.php\n");
+    exit(1);
+}
+$c->get(ContentSeeder::class)->seed(__DIR__ . '/../database/seed/lessons_phase1.json');
+$live = (int) $pdo->query("SELECT COUNT(*) FROM lessons WHERE deleted_at IS NULL AND hidden = 0 AND status IN ('published', 'needs_update')")->fetchColumn();
+$draft = (int) $pdo->query("SELECT COUNT(*) FROM lessons WHERE deleted_at IS NULL AND status IN ('draft', 'tested', 'in_review', 'approved')")->fetchColumn();
+echo "BÀI HỌC: {$live} bài đang hiện cho người học, {$draft} bài nháp / chờ thẩm định.\n\n";
 $users = $c->get(UserRepository::class);
 $admin = $pdo->query("SELECT * FROM accounts WHERE role = 'admin' AND active = 1 ORDER BY created_at LIMIT 1")->fetch();
 if ($admin === false) {

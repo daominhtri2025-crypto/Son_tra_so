@@ -50,7 +50,7 @@ export const BundleProgress: React.FC<{ lessons: Lesson[]; progress: LearnerProg
           Học tiếp: {next.title}
         </button>
       ) : (
-        <p className="font-bold text-emerald-900">Bác đã học hết các bài hiện có của gói này.</p>
+        <p className="font-bold text-ocean-900">Bác đã học hết các bài hiện có của gói này.</p>
       )}
     </section>
   );

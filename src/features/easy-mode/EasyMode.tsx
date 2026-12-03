@@ -2,19 +2,21 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * B5 — Chế độ dễ dùng (/de): mỗi màn hình một bước, chữ lớn, hai nút lớn "Nghe lại" và "Xong bước này",
- * tự đọc to từng bước, nút "Nhờ người giúp" luôn ở cuối màn hình. Dùng chung cách lưu tiến độ với trang học
+ * tự đọc to từng bước, khung "Nhờ giúp" (số để tự bấm, nút Nhờ gọi lại) luôn ở cuối màn hình. Dùng chung cách lưu tiến độ với trang học
  * thường (khách lưu trên máy, học viên lưu trên máy chủ).
  */
 
 import React, { useEffect, useMemo, useState } from 'react';
 import { AnswerResult, Lesson, LearnerProgress, LessonStep } from '../../types';
 import { guessPlatform, Platform, StepView } from '../learn/LessonSteps';
-import { GROUPS_META } from '../../data/groups';
 import { Persona } from '../../shared/persona';
 import { navigate, PATHS } from '../../shared/navigation';
 import { canSpeak, hasVietnameseVoice, speak, stopSpeaking } from '../../shared/a11y/speech';
-import { telHref, useSupportInfo } from '../../shared/support';
-import { ArrowLeft, Check, CheckCircle2, Home, PhoneCall, Volume2, XCircle } from 'lucide-react';
+import { useSupportInfo } from '../../shared/support';
+import { describePhone } from '../../shared/phone/phoneFormat';
+import { CopyButton, PhoneInline } from '../../shared/phone/PhoneNumber';
+import { EasyLessonList } from './EasyLessonList';
+import { ArrowLeft, Check, CheckCircle2, PhoneIncoming, Volume2, XCircle } from 'lucide-react';
 
 interface EasyModeProps {
   path: string;
@@ -36,22 +38,36 @@ export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, lea
   useEffect(() => stopSpeaking, []);
 
   return (
-    <div className="max-w-3xl mx-auto pb-32 text-lg">
+    <div className={`mx-auto pb-44 text-lg ${lesson ? 'max-w-3xl' : 'max-w-5xl'}`}>
       {lesson ? (
         <EasyLesson key={lesson.lesson} lesson={lesson} onMarkProgress={onMarkProgress} onSubmitAnswer={onSubmitAnswer} />
       ) : (
         <EasyLessonList lessons={lessons} progress={progress} learnerId={learnerId} persona={persona} />
       )}
-      {/* Thanh cố định cuối màn hình, phủ hết chiều ngang để không che dở một nút khác. */}
-      <div className="fixed bottom-0 inset-x-0 z-30 bg-white/95 border-t-4 border-rose-700 p-3">
-        <a
-          href={telHref(helpPhone)}
-          className="max-w-3xl mx-auto min-h-[60px] rounded-2xl bg-rose-700 hover:bg-rose-800 text-white text-xl font-black flex items-center justify-center gap-3 focus:outline-none focus:ring-4 focus:ring-amber-400"
-        >
-          <PhoneCall className="w-7 h-7" aria-hidden="true" /> Nhờ người giúp: gọi {helpPhone}
-        </a>
-      </div>
+      <HelpBar phone={helpPhone} />
     </div>
+  );
+};
+
+/** Thanh cố định cuối màn hình: số để tự bấm trên điện thoại, hoặc nhờ tình nguyện viên gọi lại. */
+const HelpBar: React.FC<{ phone: string }> = ({ phone }) => {
+  const { copyValue } = describePhone(phone);
+  return (
+    <aside aria-label="Nhờ người giúp" className="fixed bottom-0 inset-x-0 z-30 bg-white border-t-4 border-rose-700 p-2 sm:p-3">
+      <div className="max-w-3xl mx-auto flex flex-wrap items-center justify-center gap-2">
+        <p className="w-full text-center text-base sm:text-lg text-gray-900">
+          <strong className="font-black text-rose-800">Nhờ giúp:</strong> bấm <PhoneInline phone={phone} compact />
+        </p>
+        <CopyButton value={copyValue} className="flex-1 sm:flex-none" />
+        <button
+          type="button"
+          onClick={() => navigate(PATHS.callback)}
+          className="flex-1 sm:flex-none min-h-[44px] px-3 rounded-xl bg-rose-700 hover:bg-rose-800 text-white text-sm font-bold inline-flex items-center justify-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-400"
+        >
+          <PhoneIncoming className="w-4 h-4" aria-hidden="true" /> Nhờ gọi lại
+        </button>
+      </div>
+    </aside>
   );
 };
 
@@ -64,64 +80,10 @@ const BigButton: React.FC<React.ButtonHTMLAttributes<HTMLButtonElement> & { tone
     type="button"
     {...props}
     className={`w-full min-h-[72px] rounded-2xl px-5 text-xl font-black flex items-center justify-center gap-3 focus:outline-none focus:ring-4 focus:ring-amber-400 ${
-      tone === 'primary' ? 'bg-emerald-800 hover:bg-emerald-900 text-white' : 'bg-white border-4 border-emerald-800 text-emerald-900 hover:bg-emerald-50'
+      tone === 'primary' ? 'bg-ocean-800 hover:bg-ocean-900 text-white' : 'bg-white border-4 border-ocean-800 text-ocean-900 hover:bg-ocean-50'
     } ${className}`}
   />
 );
-
-const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProgress[]; learnerId: string; persona: Persona | null }> = ({
-  lessons,
-  progress,
-  learnerId,
-  persona,
-}) => {
-  const order = persona?.groups ?? GROUPS_META.map((g) => g.id);
-  const doneSet = new Set(progress.filter((p) => p.learner === learnerId && p.done === 1).map((p) => p.lesson));
-  const visible = lessons.filter((l) => l.hidden !== 1 && !l.deleted_at);
-
-  return (
-    <div className="space-y-6">
-      <div className="flex items-center justify-between gap-3">
-        <h2 className="text-2xl sm:text-3xl font-black text-gray-900">Chọn bài muốn học</h2>
-        <button
-          type="button"
-          onClick={() => navigate(PATHS.home)}
-          className="min-h-[56px] px-4 rounded-2xl border-4 border-gray-800 text-gray-900 font-bold flex items-center gap-2 bg-white"
-        >
-          <Home className="w-6 h-6" aria-hidden="true" /> Trang thường
-        </button>
-      </div>
-      {order.map((groupId) => {
-        const group = GROUPS_META.find((g) => g.id === groupId);
-        const items = visible.filter((l) => l.group_no === groupId).sort((a, b) => a.lesson - b.lesson);
-        if (!group || items.length === 0) return null;
-        return (
-          <section key={groupId} className="space-y-3">
-            <h3 className="text-xl font-black text-emerald-900">{group.name.replace(/^Nhóm \d+: /, '')}</h3>
-            <ul className="space-y-3">
-              {items.map((l) => (
-                <li key={l.lesson}>
-                  <button
-                    type="button"
-                    onClick={() => navigate(`${PATHS.easy}/bai/${l.lesson}`)}
-                    className="w-full min-h-[72px] text-left px-5 py-4 rounded-2xl bg-white border-4 border-gray-300 hover:border-emerald-800 focus:outline-none focus:ring-4 focus:ring-amber-400 flex items-center gap-4"
-                  >
-                    {doneSet.has(l.lesson) ? (
-                      <CheckCircle2 className="w-8 h-8 text-emerald-800 shrink-0" aria-label="Đã học xong" />
-                    ) : (
-                      <span className="w-8 h-8 rounded-full border-4 border-gray-400 shrink-0" aria-hidden="true" />
-                    )}
-                    <span className="text-xl font-bold text-gray-900">{l.title}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          </section>
-        );
-      })}
-    </div>
-  );
-};
 
 type Stage = { kind: 'step'; index: number } | { kind: 'quiz' } | { kind: 'finished' };
 
@@ -215,14 +177,14 @@ const EasyLesson: React.FC<{
             {!answer &&
               lesson.quiz.options.map((option, i) => (
                 <BigButton key={i} tone="secondary" disabled={busy} onClick={() => choose(i)} className="justify-start text-left">
-                  <span className="w-10 h-10 rounded-full bg-emerald-800 text-white flex items-center justify-center shrink-0">{i + 1}</span>
+                  <span className="w-10 h-10 rounded-full bg-ocean-800 text-white flex items-center justify-center shrink-0">{i + 1}</span>
                   {option}
                 </BigButton>
               ))}
             {answer && (
-              <div className={`p-4 rounded-2xl border-4 ${answer.correct ? 'border-emerald-800 bg-emerald-50' : 'border-rose-700 bg-rose-50'}`}>
+              <div className={`p-4 rounded-2xl border-4 ${answer.correct ? 'border-ocean-800 bg-ocean-50' : 'border-rose-700 bg-rose-50'}`}>
                 <p className="text-2xl font-black flex items-center gap-2 text-gray-900">
-                  {answer.correct ? <CheckCircle2 className="w-8 h-8 text-emerald-800" /> : <XCircle className="w-8 h-8 text-rose-700" />}
+                  {answer.correct ? <CheckCircle2 className="w-8 h-8 text-ocean-800" /> : <XCircle className="w-8 h-8 text-rose-700" />}
                   {answer.correct ? 'Đúng rồi!' : `Đáp án đúng: ${lesson.quiz.options[answer.correctChoice]}`}
                 </p>
                 {answer.explanation && <p className="text-xl text-gray-900 mt-2">{answer.explanation}</p>}
@@ -232,7 +194,7 @@ const EasyLesson: React.FC<{
         )}
 
         {stage.kind === 'finished' && (
-          <p className="text-2xl font-black text-emerald-900 flex items-center gap-3">
+          <p className="text-2xl font-black text-ocean-900 flex items-center gap-3">
             <CheckCircle2 className="w-10 h-10" aria-hidden="true" /> {currentText}
           </p>
         )}
@@ -270,7 +232,7 @@ const EasyLesson: React.FC<{
         <button
           type="button"
           onClick={() => setStage({ kind: 'step', index: stage.index - 1 })}
-          className="text-lg font-bold text-emerald-900 underline min-h-[44px]"
+          className="text-lg font-bold text-ocean-900 underline min-h-[44px]"
         >
           Quay lại bước trước
         </button>
