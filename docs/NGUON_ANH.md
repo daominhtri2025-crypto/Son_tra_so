@@ -17,8 +17,8 @@ Không ảnh nào có số điện thoại, tên người, mã OTP hay mã QR th
 
 ## Bước chưa có ảnh thật
 
-Các bước không có trong bảng trên đang hiện sơ đồ minh họa. Chưa tìm được ảnh vừa đúng thao tác vừa rõ quyền sử dụng (ảnh Zalo, VNeID, ứng dụng ngân hàng, cổng thông tin phường và thành phố đều thuộc bản quyền của đơn vị chủ quản hoặc có thông tin cá nhân).
-Tình nguyện viên chụp trên điện thoại Android, che thông tin cá nhân, rồi tải lên ở **Ảnh và ghi âm** (hoặc trong ô sửa bài). Ảnh tải lên tự thay ảnh kho và sơ đồ.
+Các bước không có trong bảng trên tạm thời không hiện hình nào (sơ đồ vẽ đã được bỏ theo yêu cầu). Chưa tìm được ảnh vừa đúng thao tác vừa rõ quyền sử dụng (ảnh Zalo, VNeID, ứng dụng ngân hàng, cổng thông tin phường và thành phố đều thuộc bản quyền của đơn vị chủ quản hoặc có thông tin cá nhân).
+Tình nguyện viên chụp trên điện thoại Android, che thông tin cá nhân, rồi tải lên ở **Ảnh và ghi âm** (hoặc trong ô sửa bài). Ảnh tải lên hiện ngay ở bước đó sau khi bài được duyệt và đăng, và được ưu tiên hơn ảnh trong kho.
 
 ## Danh sách bước cần chụp
 
