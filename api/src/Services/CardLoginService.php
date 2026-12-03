@@ -29,6 +29,8 @@ use SonTra\Support\Validator;
 final class CardLoginService
 {
     private const PIN_LENGTH = 6;
+    private const BATCH_LIMIT = 100;
+    private const PERSONAS = ['elder', 'low_digital', 'trader', 'parent', 'worker', 'student'];
     private const IP_LIMIT_HITS = 30;
     private const IP_LIMIT_WINDOW = 900;
 
@@ -59,6 +61,7 @@ final class CardLoginService
         if (($input['consent'] ?? false) !== true) {
             throw new HttpException(400, 'Cần xác nhận người học đã được giải thích và đồng ý chính sách quyền riêng tư.');
         }
+        [$persona, $birthBand, $priority] = self::demographics($input);
         $phoneHash = $phone === null ? null : self::phoneHash($phone);
         if ($phoneHash !== null && $this->profiles->findByPhoneHash($phoneHash) !== null) {
             throw new HttpException(409, 'Số điện thoại này đã có hồ sơ học viên. Hãy tra cứu theo số điện thoại để cấp lại PIN hoặc thẻ.');
@@ -66,7 +69,7 @@ final class CardLoginService
 
         $pin = self::newPin();
         $token = bin2hex(random_bytes(16));
-        $accountId = Database::transaction(function () use ($staff, $fullName, $phone, $phoneHash, $groupId, $pin, $token): string {
+        $accountId = Database::transaction(function () use ($staff, $fullName, $phone, $phoneHash, $groupId, $pin, $token, $persona, $birthBand, $priority): string {
             $now = Clock::nowUtc();
             $id = Ids::random('acc-lrn-');
             $this->users->insert([
@@ -88,6 +91,9 @@ final class CardLoginService
             $this->profiles->insert([
                 'account_id' => $id,
                 'group_id' => $groupId,
+                'persona' => $persona,
+                'birth_year_band' => $birthBand,
+                'priority_flag' => $priority,
                 'phone_hash' => $phoneHash,
                 'pin_hash' => password_hash($pin, PASSWORD_DEFAULT),
                 'created_by' => $staff['id'],
@@ -98,6 +104,63 @@ final class CardLoginService
         });
 
         return ['learner' => $this->view($this->profiles->find($accountId)), 'pin' => $pin, 'cardToken' => $token];
+    }
+
+    /**
+     * Cập nhật nhóm đối tượng của học viên (chỉ khoảng năm sinh, không ngày sinh đầy đủ).
+     *
+     * @param array<string, mixed> $input {persona?, birthYearBand?, priority?}
+     * @return array<string, mixed>
+     */
+    public function updateProfile(array $staff, string $accountId, array $input): array
+    {
+        $this->managedProfile($staff, $accountId);
+        [$persona, $birthBand, $priority] = self::demographics($input);
+        $this->profiles->updateDemographics($accountId, $persona, $birthBand, $priority);
+        $this->audit->record($staff['id'], 'learner.profile_update', $accountId);
+        return $this->view($this->profiles->find($accountId));
+    }
+
+    /**
+     * In thẻ hàng loạt cho một tổ: mỗi học viên được cấp thẻ mới kèm PIN mới (PIN cũ chỉ lưu dạng băm nên không in lại được).
+     * PIN và token chỉ trả về MỘT lần. Tối đa 100 người mỗi lần; $learnerIds = null nghĩa là cả tổ.
+     *
+     * @param list<string>|null $learnerIds
+     * @return list<array{learner: array<string, mixed>, pin: string, cardToken: string}>
+     */
+    public function issueBatch(array $staff, int $groupId, ?array $learnerIds, bool $revokeOld): array
+    {
+        $this->assertStaff($staff);
+        if ($this->groups->find($groupId) === null) {
+            throw new HttpException(404, 'Tổ dân phố không tồn tại.');
+        }
+        if ($staff['role'] !== 'admin' && !$this->groups->volunteerHasGroup($staff['id'], $groupId)) {
+            throw new HttpException(403, 'Bạn chỉ được in thẻ cho tổ dân phố mình phụ trách.');
+        }
+        $inGroup = $this->profiles->idsInGroup($groupId);
+        $ids = $learnerIds === null ? $inGroup : array_values(array_unique($learnerIds));
+        if ($ids === [] || count($ids) > self::BATCH_LIMIT) {
+            throw new HttpException(400, sprintf('Chọn từ 1 đến %d học viên để in thẻ.', self::BATCH_LIMIT));
+        }
+        if (array_diff($ids, $inGroup) !== []) {
+            throw new HttpException(404, 'Có học viên không thuộc tổ này.');
+        }
+        return Database::transaction(function () use ($staff, $groupId, $ids, $revokeOld): array {
+            $out = [];
+            foreach ($ids as $id) {
+                $pin = self::newPin();
+                $token = bin2hex(random_bytes(16));
+                $this->profiles->updatePin($id, password_hash($pin, PASSWORD_DEFAULT));
+                $this->guard->clearFailures($id);
+                if ($revokeOld) {
+                    $this->cards->revokeAll($id);
+                }
+                $this->cards->insert(Ids::random('card-'), $id, hash('sha256', $token), $staff['id']);
+                $this->audit->record($staff['id'], 'card.batch_issue', $id, ['groupId' => $groupId, 'revokeOld' => $revokeOld]);
+                $out[] = ['learner' => $this->view($this->profiles->find($id)), 'pin' => $pin, 'cardToken' => $token];
+            }
+            return $out;
+        });
     }
 
     /** @return array<string, mixed> */
@@ -243,6 +306,29 @@ final class CardLoginService
         }
     }
 
+    /**
+     * @param array<string, mixed> $input
+     * @return array{0: ?string, 1: ?string, 2: int} persona, khoảng năm sinh (ví dụ 1950-1959), nhóm ưu tiên tự khai
+     */
+    private static function demographics(array $input): array
+    {
+        $persona = $input['persona'] ?? null;
+        if ($persona === '') {
+            $persona = null;
+        }
+        if ($persona !== null && !in_array($persona, self::PERSONAS, true)) {
+            throw new HttpException(400, 'Nhóm đối tượng không hợp lệ.');
+        }
+        $band = $input['birthYearBand'] ?? null;
+        if ($band === '') {
+            $band = null;
+        }
+        if ($band !== null && (!is_string($band) || preg_match('/^((?:19|20)\d)0-((?:19|20)\d)9$/', $band, $m) !== 1 || $m[1] !== $m[2])) {
+            throw new HttpException(400, 'Khoảng năm sinh phải theo thập niên, ví dụ 1950-1959.');
+        }
+        return [$persona, $band, ($input['priority'] ?? false) === true ? 1 : 0];
+    }
+
     private static function dummyHash(): string
     {
         static $hash = null;
@@ -267,6 +353,9 @@ final class CardLoginService
             'groupName' => $profile['group_name'],
             'activeCards' => count(array_filter($cards, static fn(array $c): bool => $c['revoked_at'] === null)),
             'pinUpdatedAt' => Clock::toIso($profile['pin_updated_at']),
+            'persona' => $profile['persona'] ?? null,
+            'birthYearBand' => $profile['birth_year_band'] ?? null,
+            'priority' => (int) ($profile['priority_flag'] ?? 0) === 1,
         ];
     }
 }

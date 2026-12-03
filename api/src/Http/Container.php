@@ -13,6 +13,7 @@ use SonTra\Controllers\SupportController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
+use SonTra\Controllers\PilotController;
 use SonTra\Controllers\PrivacyController;
 use SonTra\Repositories\AssessmentRepository;
 use SonTra\Repositories\AuditRepository;
@@ -22,7 +23,10 @@ use SonTra\Repositories\LoginCardRepository;
 use SonTra\Repositories\ClassRepository;
 use SonTra\Repositories\LessonContentRepository;
 use SonTra\Repositories\LessonRepository;
+use SonTra\Repositories\CompetencyRepository;
 use SonTra\Repositories\MaintenanceRepository;
+use SonTra\Repositories\ObservationRepository;
+use SonTra\Repositories\PilotRepository;
 use SonTra\Repositories\SettingsRepository;
 use SonTra\Repositories\ReviewRepository;
 use SonTra\Repositories\SupportRepository;
@@ -42,6 +46,9 @@ use SonTra\Services\JobsService;
 use SonTra\Services\SupportService;
 use SonTra\Services\CommunityService;
 use SonTra\Services\LoginGuard;
+use SonTra\Services\ContentSeeder;
+use SonTra\Services\ObservationService;
+use SonTra\Services\PilotReportService;
 use SonTra\Services\PrivacyService;
 use SonTra\Services\PasswordBreachChecker;
 use SonTra\Services\PasswordPolicy;
@@ -92,7 +99,8 @@ final class Container
             LessonRepository::class, ProgressRepository::class, AssessmentRepository::class,
             NewsRepository::class, HeroRepository::class, GroupRepository::class, LearnerProfileRepository::class,
             LoginCardRepository::class, AuditRepository::class, LessonContentRepository::class, ReviewRepository::class,
-            SupportRepository::class, ClassRepository::class, SettingsRepository::class, MaintenanceRepository::class => new $class(),
+            SupportRepository::class, ClassRepository::class, SettingsRepository::class, MaintenanceRepository::class, CompetencyRepository::class, ObservationRepository::class,
+            PilotRepository::class => new $class(),
             GoogleTokenVerifier::class, MediaService::class => new $class(),
             PasswordBreachChecker::class => new PasswordBreachChecker(),
             Mailer::class => $this->mailer(),
@@ -138,6 +146,7 @@ final class Container
                 $this->get(AuditRepository::class),
                 $this->get(SupportRepository::class),
                 $this->get(ClassRepository::class),
+                $this->get(ObservationRepository::class),
             ),
             EditorialService::class => new EditorialService(
                 $this->get(LessonRepository::class),
@@ -159,6 +168,29 @@ final class Container
                 $this->get(ClassRepository::class),
                 $this->get(GroupRepository::class),
                 $this->get(LessonRepository::class),
+            ),
+            ContentSeeder::class => new ContentSeeder(
+                $this->get(LessonContentRepository::class),
+                $this->get(CompetencyRepository::class),
+            ),
+            ObservationService::class => new ObservationService(
+                $this->get(ObservationRepository::class),
+                $this->get(CompetencyRepository::class),
+                $this->get(LearnerProfileRepository::class),
+                $this->get(GroupRepository::class),
+                $this->get(AuditRepository::class),
+                $this->get(PilotRepository::class),
+            ),
+            PilotReportService::class => new PilotReportService(
+                $this->get(PilotRepository::class),
+                $this->get(GroupRepository::class),
+                $this->get(AuditRepository::class),
+            ),
+            PilotController::class => new PilotController(
+                $this->get(Authenticator::class),
+                $this->get(ObservationService::class),
+                $this->get(CardLoginService::class),
+                $this->get(PilotReportService::class),
             ),
             JobsService::class => new JobsService(
                 $this->get(LessonRepository::class),

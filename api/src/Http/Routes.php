@@ -12,6 +12,7 @@ use SonTra\Controllers\EditorialController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
+use SonTra\Controllers\PilotController;
 use SonTra\Controllers\PrivacyController;
 use SonTra\Controllers\SupportController;
 
@@ -30,6 +31,7 @@ final class Routes
         $privacy = $c->get(PrivacyController::class);
         $editorial = $c->get(EditorialController::class);
         $support = $c->get(SupportController::class);
+        $pilot = $c->get(PilotController::class);
 
         // Xác thực và hồ sơ
         $router->add('GET', '/me', [$auth, 'me']);
@@ -56,6 +58,7 @@ final class Routes
         $router->add('POST', '/lessons/{no}/check', [$learner, 'check']);
 
         // Hỗ trợ: công khai (gọi hỗ trợ, nhờ gọi lại)
+        $router->add('GET', '/competency', [$pilot, 'framework']);
         $router->add('GET', '/support/info', [$support, 'info']);
         $router->add('POST', '/support/requests', [$support, 'createRequest']);
 
@@ -88,6 +91,11 @@ final class Routes
         $router->add('DELETE', '/volunteer/learners/{id}/cards', [$community, 'revokeCards']);
 
         // Hàng đợi nhờ gọi lại, ca trực, lớp học tại tổ dân phố (TNV theo tổ, Quản trị viên mọi tổ)
+        $router->add('POST', '/volunteer/observations', [$pilot, 'record']);
+        $router->add('GET', '/volunteer/learners/{id}/observations', [$pilot, 'learnerObservations']);
+        $router->add('PUT', '/volunteer/learners/{id}/profile', [$pilot, 'updateProfile']);
+        $router->add('GET', '/volunteer/groups/{id}/learners', [$pilot, 'groupLearners']);
+        $router->add('POST', '/volunteer/groups/{id}/cards', [$pilot, 'batchCards']);
         $router->add('GET', '/volunteer/support-requests', [$support, 'queue']);
         $router->add('PUT', '/volunteer/support-requests/{id}', [$support, 'updateRequest']);
         $router->add('GET', '/support/shifts', [$support, 'shifts']);
@@ -112,11 +120,14 @@ final class Routes
         $router->add('POST', '/admin/lessons/{no}/restore', [$content, 'restoreLesson']);
         $router->add('GET', '/admin/lesson-versions', [$content, 'lessonVersions']);
         $router->add('PUT', '/admin/lessons/{no}/variants', [$editorial, 'saveVariants']);
+        $router->add('PUT', '/admin/lessons/{no}/meta', [$editorial, 'updateMeta']);
         $router->add('POST', '/admin/lessons/{no}/tested', [$editorial, 'markTested']);
         $router->add('POST', '/admin/lessons/{no}/submit-review', [$editorial, 'submit']);
         $router->add('POST', '/admin/lessons/{no}/publish', [$editorial, 'publish']);
         $router->add('POST', '/admin/reviews/{id}/proxy', [$editorial, 'proxy']);
         $router->add('POST', '/admin/reviewers', [$editorial, 'createReviewer']);
+        $router->add('PUT', '/admin/groups/{id}/pilot', [$pilot, 'setPilot']);
+        $router->add('GET', '/admin/pilot/metrics', [$pilot, 'metrics']);
         $router->add('PUT', '/admin/support/phone', [$support, 'setPhone']);
         $router->add('POST', '/admin/support/shifts', [$support, 'createShift']);
         $router->add('DELETE', '/admin/support/shifts/{id}', [$support, 'deleteShift']);

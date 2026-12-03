@@ -16,9 +16,22 @@ final class ReviewRepository
         'evidence_reviewer_name', 'evidence_date', 'evidence_url', 'note', 'decided_at',
     ];
 
-    /** @return list<string> */
-    public function requiredOrgs(int $groupNo): array
+    /**
+     * Cơ quan bắt buộc thẩm định. Thẻ chủ đề (ví dụ health) có quy tắc riêng thì dùng quy tắc đó,
+     * ngược lại dùng quy tắc theo nhóm bài.
+     *
+     * @return list<string>
+     */
+    public function requiredOrgs(int $groupNo, ?string $tag = null): array
     {
+        if ($tag !== null && $tag !== '') {
+            $stmt = Database::connection()->prepare('SELECT org FROM review_tag_rules WHERE tag = ? ORDER BY org');
+            $stmt->execute([$tag]);
+            $orgs = $stmt->fetchAll(PDO::FETCH_COLUMN);
+            if ($orgs !== []) {
+                return $orgs;
+            }
+        }
         $stmt = Database::connection()->prepare('SELECT org FROM review_rules WHERE group_no = ? ORDER BY org');
         $stmt->execute([$groupNo]);
         return $stmt->fetchAll(PDO::FETCH_COLUMN);

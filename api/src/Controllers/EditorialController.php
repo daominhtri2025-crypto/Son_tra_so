@@ -27,6 +27,12 @@ final class EditorialController
         return Response::json(200, ['lesson' => $lesson]);
     }
 
+    /** PUT /admin/lessons/{no}/meta {area_code?, review_tag?, audience?} */
+    public function updateMeta(Request $req, array $params): Response
+    {
+        return Response::json(200, ['lesson' => $this->editorial->updateMeta($this->authenticator->required($req), (int) $params['no'], $req->body)]);
+    }
+
     /** POST /admin/lessons/{no}/tested */
     public function markTested(Request $req, array $params): Response
     {

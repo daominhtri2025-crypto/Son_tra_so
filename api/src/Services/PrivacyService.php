@@ -11,6 +11,7 @@ use SonTra\Repositories\ClassRepository;
 use SonTra\Repositories\SupportRepository;
 use SonTra\Repositories\LearnerProfileRepository;
 use SonTra\Repositories\LoginCardRepository;
+use SonTra\Repositories\ObservationRepository;
 use SonTra\Repositories\ProgressRepository;
 use SonTra\Repositories\SessionRepository;
 use SonTra\Repositories\UserRepository;
@@ -38,6 +39,7 @@ final class PrivacyService
         private readonly AuditRepository $audit,
         private readonly SupportRepository $support,
         private readonly ClassRepository $classes,
+        private readonly ObservationRepository $observations,
     ) {
     }
 
@@ -74,6 +76,13 @@ final class PrivacyService
                 'notes' => $a['notes'],
                 'createdAt' => Clock::toIso($a['created_at']),
             ], $this->assessments->forLearner($account['id'])),
+            'observations' => array_map(static fn(array $s): array => [
+                'phase' => $s['phase'],
+                'levels' => array_map(static fn($v): ?int => $v === null ? null : (int) $v, $s['levels']),
+                'confidence' => array_map('intval', $s['confidence']),
+                'note' => $s['note'],
+                'createdAt' => Clock::toIso($s['created_at']),
+            ], $this->observations->forLearner($account['id'])),
             'supportRequests' => array_map(static fn(array $r): array => [
                 'topic' => $r['topic'],
                 'phone' => $r['phone'],
@@ -105,6 +114,7 @@ final class PrivacyService
             $this->cards->deleteForAccount($account['id']);
             $this->profiles->delete($account['id']);
             $this->assessments->clearFreeText($account['id']);
+            $this->observations->clearNotesForLearner($account['id']);
             $this->support->anonymizeForAccount($account['id']);
             $this->classes->anonymizeForAccount($account['id']);
             $this->users->anonymize($account['id']);

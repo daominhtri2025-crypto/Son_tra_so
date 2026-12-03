@@ -61,6 +61,46 @@ final class EditorialService
         });
     }
 
+    /**
+     * Thông tin phân loại bài: miền năng lực (M0–M7), thẻ thẩm định đặc thù (ví dụ health), đối tượng.
+     * Đổi thẻ thẩm định khi đang thẩm định thì phải gửi lại (các yêu cầu cũ hết hiệu lực).
+     *
+     * @param array<string, mixed> $input {area_code?, review_tag?, audience?}
+     */
+    public function updateMeta(array $admin, int $lessonNo, array $input): array
+    {
+        $this->assertAdmin($admin);
+        $fields = [];
+        if (array_key_exists('area_code', $input)) {
+            $area = $input['area_code'];
+            if ($area !== null && (!is_string($area) || preg_match('/^M[0-7]$/', $area) !== 1)) {
+                throw new HttpException(400, 'Miền năng lực phải là M0 đến M7.');
+            }
+            $fields['area_code'] = $area;
+        }
+        if (array_key_exists('review_tag', $input)) {
+            $tag = $input['review_tag'];
+            if ($tag !== null && $tag !== '' && !isset(ReviewOrgs::TAGS[$tag])) {
+                throw new HttpException(400, 'Thẻ thẩm định không hợp lệ.');
+            }
+            $fields['review_tag'] = $tag === '' ? null : $tag;
+        }
+        if (array_key_exists('audience', $input)) {
+            if (!in_array($input['audience'], ['learner', 'volunteer'], true)) {
+                throw new HttpException(400, 'Đối tượng bài học không hợp lệ.');
+            }
+            $fields['audience'] = $input['audience'];
+        }
+        return Database::transaction(function () use ($admin, $lessonNo, $fields): array {
+            $row = $this->requireLesson($lessonNo);
+            if (array_key_exists('review_tag', $fields) && $fields['review_tag'] !== $row['review_tag'] && $row['status'] === 'in_review') {
+                $this->lessonService->markEdited($row, $admin['email']);
+            }
+            $this->lessons->update($lessonNo, $fields + ['updated_at' => Clock::nowUtc()]);
+            return $this->lessonService->adminView($this->lessons->find($lessonNo));
+        });
+    }
+
     /** Đã thử bài với người dân thật (ví dụ 3 người cao tuổi) và sửa xong: nháp → đã kiểm tra. */
     public function markTested(array $admin, int $lessonNo): array
     {
@@ -80,7 +120,7 @@ final class EditorialService
             $row = $this->requireLesson($lessonNo);
             $this->assertStatus($row, ['tested', 'needs_update'], 'Bài cần được kiểm tra với người dân (đã kiểm tra) trước khi gửi thẩm định.');
             $versionId = $this->snapshots->save($row, 'review', $admin['email']);
-            $orgs = $this->reviews->requiredOrgs((int) $row['group_no']) ?: ['ward'];
+            $orgs = $this->reviews->requiredOrgs((int) $row['group_no'], $row['review_tag']) ?: ['ward'];
             $this->reviews->supersedePending($lessonNo);
             foreach ($orgs as $org) {
                 $this->reviews->create($lessonNo, $versionId, $org);
@@ -167,7 +207,7 @@ final class EditorialService
                 array_filter($this->reviews->forVersion($versionId), static fn(array $r): bool => $r['status'] === 'approved'),
                 'org'
             );
-            $required = $this->reviews->requiredOrgs((int) $row['group_no']) ?: ['ward'];
+            $required = $this->reviews->requiredOrgs((int) $row['group_no'], $row['review_tag']) ?: ['ward'];
             $missing = array_diff($required, $approved);
             if ($missing !== []) {
                 throw new HttpException(409, 'Phiên bản này chưa được duyệt bởi: ' . implode(', ', array_map(
