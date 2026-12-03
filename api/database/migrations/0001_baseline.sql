@@ -1,6 +1,8 @@
 -- =====================================================================
--- Sơn Trà Số — Lược đồ MySQL 8.0 / MariaDB 10.6+ (InnoDB, utf8mb4)
--- Chạy một lần trên CSDL trống (hoặc chạy lại an toàn nhờ IF NOT EXISTS).
+-- Sơn Trà Số — Migration 0001: lược đồ gốc (baseline), MySQL 8.0 / MariaDB 10.6+ (InnoDB, utf8mb4)
+-- Bằng đúng api/database/schema.sql tại commit 94ca3cc. KHÔNG sửa tệp này: thay đổi mới viết thành
+-- tệp NNNN_mo_ta.sql kế tiếp. Chạy lại an toàn (IF NOT EXISTS) nên áp dụng được cả cho CSDL đã cài
+-- từ trước khi có migration; cũng import thẳng được bằng phpMyAdmin.
 -- =====================================================================
 
 CREATE TABLE IF NOT EXISTS accounts (

@@ -92,13 +92,13 @@ Tệp này chứa mật khẩu CSDL. Đặt ở thư mục gốc tài khoản, *
 
 Kết quả: `public_html` có `index.html`, `assets/`, `api/`, `uploads/`, `.htaccess`, `.user.ini`.
 
-Tệp `.htaccess` trong gói đã có sẵn dòng `SetEnv SONTRA_ENV_FILE /home/qiogdglehosting/sontra-config/son-tra.env`, nên không cần sửa tay.
+Không cần khai báo đường dẫn tệp cấu hình trong `.htaccess`: `Env.php` tự tìm `~/sontra-config/son-tra.env` (thư mục cha của `public_html`).
 
 ## Bước A4. Tạo bảng và dữ liệu mẫu
 
 Trong **phpMyAdmin** (cPanel → **Databases** → **phpMyAdmin**): ở cột trái, **chọn `qiogdglehosting_sontra1`** trước mỗi lần import.
 
-1. Tab **Import** → **Choose File** → `D:\UNG_DUNG_VIBE\Son_tra_so\api\database\schema.sql` → **Go**.
+1. Tab **Import** → **Choose File** → `D:\UNG_DUNG_VIBE\Son_tra_so\api\database\migrations\0001_baseline.sql` → **Go**.
 2. Tab **Import** → **Choose File** → `D:\UNG_DUNG_VIBE\Son_tra_so\api\database\seed.sql` → **Go**.
 3. Kiểm tra: bảng `lessons` có 9 dòng.
 
@@ -166,7 +166,7 @@ Bắt buộc tick ô ghi đè: nếu không, `index.html` cũ được giữ l�
 
 ## Bước B4. Cập nhật bảng (chỉ khi có thay đổi CSDL)
 
-Nếu bản mới có thay đổi về bảng: phpMyAdmin → chọn `qiogdglehosting_sontra1` → tab **Import** → `D:\UNG_DUNG_VIBE\Son_tra_so\api\database\schema.sql` → **Go**. Chạy lại an toàn, không mất dữ liệu.
+Nếu bản mới có thay đổi về bảng: phpMyAdmin → chọn `qiogdglehosting_sontra1` → tab **Import** → `D:\UNG_DUNG_VIBE\Son_tra_so\api\database\migrations\0001_baseline.sql` → **Go**. Chạy lại an toàn, không mất dữ liệu.
 
 ## Bước B5. Kiểm tra
 
@@ -264,7 +264,7 @@ Chỉ cần nếu mã trên host bị hỏng hoặc cần quay về phiên bản
 
 Áp dụng cho cả máy local và host. Trên host, đăng nhập bằng tài khoản quản trị tại `https://cds-sontra.io.vn`.
 
-**Bắt buộc sau khi cập nhật lên bản có tính năng này:** phpMyAdmin → chọn `qiogdglehosting_sontra1` → tab **Import** → `schema.sql` → **Go**. Nếu bỏ qua bước này, tab **Ảnh trang chủ** sẽ báo lỗi khi mở.
+**Bắt buộc sau khi cập nhật lên bản có tính năng này:** phpMyAdmin → chọn `qiogdglehosting_sontra1` → tab **Import** → `0001_baseline.sql` → **Go**. Nếu bỏ qua bước này, tab **Ảnh trang chủ** sẽ báo lỗi khi mở.
 
 ## D1. Cách quản lý ảnh trình chiếu
 

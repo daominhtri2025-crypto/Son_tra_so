@@ -194,11 +194,11 @@ DB_USER=root bash deploy/build-release.sh
 <li>Xóa tệp <code>son-tra-so-release.tar.gz</code> trên host.</li>
 </ol>
 <p>Kết quả: <code>public_html</code> có <code>index.html</code>, <code>assets/</code>, <code>api/</code>, <code>uploads/</code>, <code>.htaccess</code>, <code>.user.ini</code>.</p>
-<p>Tệp <code>.htaccess</code> trong gói đã có sẵn dòng <code>SetEnv SONTRA_ENV_FILE /home/qiogdglehosting/sontra-config/son-tra.env</code>, nên không cần sửa tay.</p>
+<p>Không cần khai báo đường dẫn tệp cấu hình trong <code>.htaccess</code>: <code>Env.php</code> tự tìm <code>~/sontra-config/son-tra.env</code> (thư mục cha của <code>public_html</code>).</p>
 <h2 id="buoc-a4-tao-bang-va-du-lieu-mau">Bước A4. Tạo bảng và dữ liệu mẫu</h2>
 <p>Trong <strong>phpMyAdmin</strong> (cPanel → <strong>Databases</strong> → <strong>phpMyAdmin</strong>): ở cột trái, <strong>chọn <code>qiogdglehosting_sontra1</code></strong> trước mỗi lần import.</p>
 <ol>
-<li>Tab <strong>Import</strong> → <strong>Choose File</strong> → <code>D:\UNG_DUNG_VIBE\Son_tra_so\api\database\schema.sql</code> → <strong>Go</strong>.</li>
+<li>Tab <strong>Import</strong> → <strong>Choose File</strong> → <code>D:\UNG_DUNG_VIBE\Son_tra_so\api\database\migrations\0001_baseline.sql</code> → <strong>Go</strong>.</li>
 <li>Tab <strong>Import</strong> → <strong>Choose File</strong> → <code>D:\UNG_DUNG_VIBE\Son_tra_so\api\database\seed.sql</code> → <strong>Go</strong>.</li>
 <li>Kiểm tra: bảng <code>lessons</code> có 9 dòng.</li>
 </ol>
@@ -249,7 +249,7 @@ DB_USER=root bash deploy/build-release.sh
 </ol>
 <p>Bắt buộc tick ô ghi đè: nếu không, <code>index.html</code> cũ được giữ lại và trình duyệt vẫn chạy giao diện cũ.</p>
 <h2 id="buoc-b4-cap-nhat-bang-chi-khi-co-thay-oi-csdl">Bước B4. Cập nhật bảng (chỉ khi có thay đổi CSDL)</h2>
-<p>Nếu bản mới có thay đổi về bảng: phpMyAdmin → chọn <code>qiogdglehosting_sontra1</code> → tab <strong>Import</strong> → <code>D:\UNG_DUNG_VIBE\Son_tra_so\api\database\schema.sql</code> → <strong>Go</strong>. Chạy lại an toàn, không mất dữ liệu.</p>
+<p>Nếu bản mới có thay đổi về bảng: phpMyAdmin → chọn <code>qiogdglehosting_sontra1</code> → tab <strong>Import</strong> → <code>D:\UNG_DUNG_VIBE\Son_tra_so\api\database\migrations\0001_baseline.sql</code> → <strong>Go</strong>. Chạy lại an toàn, không mất dữ liệu.</p>
 <h2 id="buoc-b5-kiem-tra">Bước B5. Kiểm tra</h2>
 <ol>
 <li>Mở <code>https://cds-sontra.io.vn</code>, nhấn <strong>Ctrl + F5</strong>.</li>
@@ -351,7 +351,7 @@ DB_USER=root bash deploy/build-release.sh
 </ul>
 <h1 id="phan-d-quan-ly-anh-trinh-chieu-trang-chu">PHẦN D. QUẢN LÝ ẢNH TRÌNH CHIẾU TRANG CHỦ</h1>
 <p>Áp dụng cho cả máy local và host. Trên host, đăng nhập bằng tài khoản quản trị tại <code>https://cds-sontra.io.vn</code>.</p>
-<p><strong>Bắt buộc sau khi cập nhật lên bản có tính năng này:</strong> phpMyAdmin → chọn <code>qiogdglehosting_sontra1</code> → tab <strong>Import</strong> → <code>schema.sql</code> → <strong>Go</strong>. Nếu bỏ qua bước này, tab <strong>Ảnh trang chủ</strong> sẽ báo lỗi khi mở.</p>
+<p><strong>Bắt buộc sau khi cập nhật lên bản có tính năng này:</strong> phpMyAdmin → chọn <code>qiogdglehosting_sontra1</code> → tab <strong>Import</strong> → <code>0001_baseline.sql</code> → <strong>Go</strong>. Nếu bỏ qua bước này, tab <strong>Ảnh trang chủ</strong> sẽ báo lỗi khi mở.</p>
 <h2 id="d1-cach-quan-ly-anh-trinh-chieu">D1. Cách quản lý ảnh trình chiếu</h2>
 <ol>
 <li>Vào <strong>Cổng Quản trị</strong> → tab <strong>Ảnh trang chủ</strong>.</li>

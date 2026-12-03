@@ -17,7 +17,7 @@ Mỗi lần có mã nguồn mới, luôn làm đủ năm bước theo thứ tự
 
 1. **Kéo mã mới** về máy (`git pull`).
 2. **Cài thư viện** nếu cần (`npm install`).
-3. **Cập nhật CSDL** (`migrate.php` ở local; `schema.sql` ở host).
+3. **Cập nhật CSDL** (`migrate.php` ở local; import tệp migration mới trong `api/database/migrations/` ở host).
 4. **Build giao diện** (`npm run build` ở local; `build-release.sh` để đóng gói host).
 5. **Tải lại trang** và kiểm tra bằng **Ctrl + F5**.
 
@@ -127,7 +127,7 @@ Tóm tắt:
 1. Sao lưu CSDL trong phpMyAdmin.
 2. Trên máy Windows: `bash deploy/build-release.sh` (tạo `release/son-tra-so-release.tar.gz`).
 3. Trên host: File Manager → xóa `public_html/assets/` → tải tệp `.tar.gz` lên `public_html` → **Extract** với ô **“Overwrite existing files”** được tick → xóa tệp `.tar.gz`.
-4. Chỉ khi có thay đổi CSDL: import lại `api/database/schema.sql`.
+4. Chỉ khi có thay đổi CSDL: import lần lượt các tệp migration mới trong `api/database/migrations/` (theo số thứ tự).
 5. Mở trang web, nhấn Ctrl + F5 và kiểm tra.
 
 Không ghi đè `public_html/uploads/`; `sontra-config/son-tra.env` nằm ngoài `public_html` nên không bị ảnh hưởng.
@@ -146,7 +146,7 @@ Không ghi đè `public_html/uploads/`; `sontra-config/son-tra.env` nằm ngoài
 Bản có tính năng ảnh trình chiếu thêm hai bảng mới (`hero_slides`, `site_settings`):
 
 - **Local:** chạy `php api/bin/migrate.php` (mục A4).
-- **Host:** import lại `api/database/schema.sql` trong phpMyAdmin (mục B4).
+- **Host:** import lần lượt các tệp migration mới trong `api/database/migrations/` (theo số thứ tự) trong phpMyAdmin (mục B4).
 
 Sau khi cập nhật, cổng quản trị có tab **Ảnh trang chủ**. Hướng dẫn sử dụng nằm trong [HUONG_DAN_INET_A_Z.md](HUONG_DAN_INET_A_Z.md), Phần D (áp dụng giống nhau trên local và host).
 
@@ -159,6 +159,6 @@ Sau khi cập nhật, cổng quản trị có tab **Ảnh trang chủ**. Hướn
 | Sao lưu | — | phpMyAdmin → Export |
 | Kéo mã mới | `git pull` | Trên máy Windows: `git pull` |
 | Build | `npm run build` | `bash deploy/build-release.sh` |
-| Cập nhật CSDL | `php api/bin/migrate.php` | Chỉ khi có thay đổi: import `schema.sql` |
+| Cập nhật CSDL | `php api/bin/migrate.php` | Chỉ khi có thay đổi: import tệp migration mới |
 | Đưa lên | Tải lại trang (Ctrl + F5) | Upload `.tar.gz` → Extract trong `public_html` |
 | Kiểm tra | `php api/bin/doctor.php`, trình duyệt | Mở trang web, Ctrl + F5 |

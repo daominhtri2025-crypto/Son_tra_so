@@ -213,13 +213,13 @@ Mã kiểm thử: <code>api/tests/run.php</code> (57 kiểm tra, chạy trên Ma
 <ul>
 <li>Backend PHP 8.1+ (PDO MySQL), phân lớp Controller → Service → Repository, container thủ công, không phụ thuộc Composer.</li>
 <li>Frontend giữ React/Vite; <code>apiRouter</code> chuyển thành HTTP client gọi <code>/api</code>.</li>
-<li>Lược đồ MySQL: <code>api/database/schema.sql</code> (InnoDB, utf8mb4).</li>
+<li>Lược đồ MySQL: <code>api/database/migrations/0001_baseline.sql</code> (InnoDB, utf8mb4).</li>
 </ul>
 <h2 id="a-lam-them-v9-anh-trinh-chieu-trang-chu-va-sua-loi-trien-khai-inet">Đã làm thêm (v9): ảnh trình chiếu trang chủ và sửa lỗi triển khai iNET</h2>
 <ul>
 <li>Trang chủ có khung trình chiếu ảnh (tối đa 5 slide hiển thị), quản lý trong cổng quản trị: thêm, sửa, ẩn/hiện, xóa, sắp xếp; chế độ theo thứ tự hoặc ngẫu nhiên. Ảnh tải lên được kiểm tra chữ ký tệp.</li>
 <li>Sửa lỗi 415 trên host iNET: PHP CGI đặt Content-Type ở khóa <code>CONTENT_TYPE</code>; ứng dụng nay đọc cả hai khóa.</li>
-<li>Cấu hình host đặt trong <code>sontra-config/son-tra.env</code> (ngoài <code>public_html</code>); <code>.htaccess</code> của gói đặt sẵn <code>SONTRA_ENV_FILE</code>.</li>
+<li>Cấu hình host đặt trong <code>sontra-config/son-tra.env</code> (ngoài <code>public_html</code>); <code>Env.php</code> tự tìm tệp này, không cần <code>SetEnv</code> trong <code>.htaccess</code>.</li>
 <li>Bỏ khối thông báo Session Cookie trên trang chủ.</li>
 <li>Kiểm thử: 112 đạt. Build release tự tạo CSDL kiểm thử; nạp bài học không dùng <code>/dev/null</code> (tương thích Windows).</li>
 </ul>

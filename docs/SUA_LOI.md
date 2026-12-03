@@ -33,13 +33,13 @@ Mã kiểm thử: `api/tests/run.php` (57 kiểm tra, chạy trên MariaDB 10.11
 
 - Backend PHP 8.1+ (PDO MySQL), phân lớp Controller → Service → Repository, container thủ công, không phụ thuộc Composer.
 - Frontend giữ React/Vite; `apiRouter` chuyển thành HTTP client gọi `/api`.
-- Lược đồ MySQL: `api/database/schema.sql` (InnoDB, utf8mb4).
+- Lược đồ MySQL: `api/database/migrations/0001_baseline.sql` (InnoDB, utf8mb4).
 
 ## Đã làm thêm (v9): ảnh trình chiếu trang chủ và sửa lỗi triển khai iNET
 
 - Trang chủ có khung trình chiếu ảnh (tối đa 5 slide hiển thị), quản lý trong cổng quản trị: thêm, sửa, ẩn/hiện, xóa, sắp xếp; chế độ theo thứ tự hoặc ngẫu nhiên. Ảnh tải lên được kiểm tra chữ ký tệp.
 - Sửa lỗi 415 trên host iNET: PHP CGI đặt Content-Type ở khóa `CONTENT_TYPE`; ứng dụng nay đọc cả hai khóa.
-- Cấu hình host đặt trong `sontra-config/son-tra.env` (ngoài `public_html`); `.htaccess` của gói đặt sẵn `SONTRA_ENV_FILE`.
+- Cấu hình host đặt trong `sontra-config/son-tra.env` (ngoài `public_html`); `Env.php` tự tìm tệp này, không cần `SetEnv` trong `.htaccess`.
 - Bỏ khối thông báo Session Cookie trên trang chủ.
 - Kiểm thử: 112 đạt. Build release tự tạo CSDL kiểm thử; nạp bài học không dùng `/dev/null` (tương thích Windows).
 
