@@ -31,6 +31,7 @@ import {
 import { GROUPS_META } from '../data/groups';
 import { GroupsAdmin } from '../features/admin/GroupsAdmin';
 import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
+import { PilotDashboard } from '../features/pilot/PilotDashboard';
 import { SupportAdmin } from '../features/support/SupportAdmin';
 import { SupportQueue } from '../features/support/SupportQueue';
 import { ClassesPanel } from '../features/classes/ClassesPanel';
@@ -132,7 +133,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   learners,
   onLessonChanged,
 }) => {
-  const [activeTab, setActiveTab] = useState<'reports' | 'volunteers' | 'groups' | 'lessons' | 'editorial' | 'support' | 'news' | 'hero'>('reports');
+  const [activeTab, setActiveTab] = useState<'reports' | 'volunteers' | 'groups' | 'lessons' | 'editorial' | 'support' | 'pilot' | 'news' | 'hero'>('reports');
   const [reportSubTab, setReportSubTab] = useState<'prepost' | 'groups' | 'learners'>('prepost');
 
   // Modal / Form thêm tình nguyện viên mới
@@ -699,10 +700,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <Users className="w-4 h-4" />
           Hỗ trợ & Lớp học
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('pilot')}
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+            activeTab === 'pilot'
+              ? 'bg-purple-700 text-white shadow-sm'
+              : 'text-gray-700 hover:bg-gray-100'
+          }`}
+        >
+          <BarChart3 className="w-4 h-4" />
+          Chỉ số Giai đoạn 1
+        </button>
       </div>
 
       {activeTab === 'hero' && <HeroSlidesAdmin />}
       {activeTab === 'groups' && <GroupsAdmin accounts={accounts} />}
+      {activeTab === 'pilot' && <PilotDashboard />}
       {activeTab === 'editorial' && <EditorialAdmin lessons={lessons} onLessonChanged={onLessonChanged} />}
       {activeTab === 'support' && (
         <div className="space-y-6">

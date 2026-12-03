@@ -137,6 +137,8 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
               </div>
             </section>
 
+            <MetaPanel lesson={lesson} onSave={(body) => act(`/admin/lessons/${lesson.lesson}/meta`, 'Đã lưu phân loại bài.', 'PUT', body)} />
+
             <ReviewPanel
               requests={requests.filter((r) => r.lesson === lesson.lesson && r.versionId === lesson.review_version_id)}
               onDone={(text) => {
@@ -165,6 +167,53 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
 
       <ReviewerAccountForm />
     </div>
+  );
+};
+
+/** Phân loại bài: miền năng lực M0–M7 và thẻ thẩm định đặc thù (bài y tế do Trạm y tế phường duyệt). */
+const AREAS = ['M0', 'M1', 'M2', 'M3', 'M4', 'M5', 'M6', 'M7'];
+
+const MetaPanel: React.FC<{ lesson: Lesson; onSave: (body: object) => Promise<string | null> }> = ({ lesson, onSave }) => {
+  const [area, setArea] = useState(lesson.area_code ?? '');
+  const [tag, setTag] = useState(lesson.review_tag ?? '');
+  const [error, setError] = useState<string | null>(null);
+  return (
+    <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
+      <h4 className="font-black text-gray-900">Phân loại bài</h4>
+      <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-900 mb-1">Miền năng lực</span>
+          <select className={field} value={area} onChange={(e) => setArea(e.target.value)}>
+            <option value="">Chưa gán</option>
+            {AREAS.map((a) => (
+              <option key={a} value={a}>
+                {a}
+              </option>
+            ))}
+          </select>
+        </label>
+        <label className="block">
+          <span className="block text-sm font-bold text-gray-900 mb-1">Cơ quan thẩm định đặc thù</span>
+          <select className={field} value={tag} onChange={(e) => setTag(e.target.value)}>
+            <option value="">Theo nhóm bài</option>
+            <option value="health">Bài y tế → Trạm y tế phường</option>
+          </select>
+        </label>
+        <button
+          type="button"
+          onClick={async () => setError(await onSave({ area_code: area || null, review_tag: tag || null }))}
+          className={`${button} bg-purple-800 text-white justify-center`}
+        >
+          Lưu phân loại
+        </button>
+      </div>
+      <p className="text-sm text-gray-800">Đối tượng: {lesson.audience === 'volunteer' ? 'tình nguyện viên (khóa nòng cốt)' : 'người dân'}.</p>
+      {error && (
+        <p role="alert" className="font-bold text-rose-800">
+          {error}
+        </p>
+      )}
+    </section>
   );
 };
 
