@@ -7,6 +7,8 @@ namespace SonTra\Services;
 use SonTra\Domain\UserView;
 use SonTra\Repositories\AssessmentRepository;
 use SonTra\Repositories\AuditRepository;
+use SonTra\Repositories\ClassRepository;
+use SonTra\Repositories\SupportRepository;
 use SonTra\Repositories\LearnerProfileRepository;
 use SonTra\Repositories\LoginCardRepository;
 use SonTra\Repositories\ProgressRepository;
@@ -34,6 +36,8 @@ final class PrivacyService
         private readonly ProgressRepository $progress,
         private readonly AssessmentRepository $assessments,
         private readonly AuditRepository $audit,
+        private readonly SupportRepository $support,
+        private readonly ClassRepository $classes,
     ) {
     }
 
@@ -70,6 +74,17 @@ final class PrivacyService
                 'notes' => $a['notes'],
                 'createdAt' => Clock::toIso($a['created_at']),
             ], $this->assessments->forLearner($account['id'])),
+            'supportRequests' => array_map(static fn(array $r): array => [
+                'topic' => $r['topic'],
+                'phone' => $r['phone'],
+                'status' => $r['status'],
+                'createdAt' => Clock::toIso($r['created_at']),
+            ], $this->support->requestsForAccount($account['id'])),
+            'classes' => array_map(static fn(array $c): array => [
+                'title' => $c['title'],
+                'startsAt' => Clock::toIso($c['starts_at']),
+                'attended' => (int) $c['attended'] === 1,
+            ], $this->classes->registrationsForAccount($account['id'])),
             'history' => array_map(static fn(array $h): array => [
                 'action' => $h['action'],
                 'at' => Clock::toIso($h['created_at']),
@@ -90,6 +105,8 @@ final class PrivacyService
             $this->cards->deleteForAccount($account['id']);
             $this->profiles->delete($account['id']);
             $this->assessments->clearFreeText($account['id']);
+            $this->support->anonymizeForAccount($account['id']);
+            $this->classes->anonymizeForAccount($account['id']);
             $this->users->anonymize($account['id']);
             $this->sessions->deleteForAccount($account['id']);
             $this->audit->record($account['id'], 'account.delete', $account['id']);

@@ -5,26 +5,58 @@ declare(strict_types=1);
 namespace SonTra\Services;
 
 use SonTra\Domain\Rules;
+use SonTra\Repositories\LessonContentRepository;
 use SonTra\Repositories\LessonRepository;
+use SonTra\Repositories\ReviewRepository;
 use SonTra\Support\Clock;
 use SonTra\Support\Database;
 use SonTra\Support\HttpException;
 use SonTra\Support\Validator;
 
-/** Vòng đời bài học: tạo, sửa (lưu phiên bản cũ), ẩn/hiện, xóa mềm, khôi phục (Quy tắc 4.4, 4.15, 4.16). */
+/**
+ * Vòng đời bài học: tạo, sửa (lưu phiên bản cũ), ẩn/hiện, xóa mềm, khôi phục (Quy tắc 4.4, 4.15, 4.16).
+ * Bài mới và bài vừa sửa ở trạng thái nháp; người học chỉ thấy phiên bản đã đăng (xem EditorialService).
+ */
 final class LessonService
 {
-    public function __construct(private readonly LessonRepository $lessons)
-    {
+    public function __construct(
+        private readonly LessonRepository $lessons,
+        private readonly LessonContentRepository $content,
+        private readonly LessonSnapshots $snapshots,
+        private readonly ReviewRepository $reviews,
+    ) {
     }
 
     /** @return list<array<string, mixed>> */
     public function listFor(?array $account): array
     {
-        $isAdmin = $account !== null && $account['role'] === 'admin';
-        $rows = $this->lessons->list($isAdmin, $isAdmin);
-        // Đáp án và giải thích chỉ trả về quản trị viên; học viên nhận đáp án qua POST /lessons/{no}/answer.
-        return array_map(fn(array $row): array => $this->view($row, $isAdmin), $rows);
+        if ($account !== null && $account['role'] === 'admin') {
+            return array_map(fn(array $row): array => $this->adminView($row), $this->lessons->list(true, true));
+        }
+        // Người học, khách: chỉ phiên bản đã đăng; không có đáp án (nhận qua POST /lessons/{no}/answer).
+        $published = $this->content->publishedSnapshots();
+        $views = [];
+        foreach ($this->lessons->list(false, false) as $row) {
+            $public = $this->snapshots->publicRow($row, $published[(int) $row['lesson_no']] ?? null);
+            if ($public !== null) {
+                $views[] = $this->view($public, false);
+            }
+        }
+        return $views;
+    }
+
+    /** Dạng quản trị: bản đang làm việc kèm trạng thái quy trình. @return array<string, mixed> */
+    public function adminView(array $row): array
+    {
+        $published = $this->content->published((int) $row['lesson_no']);
+        return $this->view($row + ['variants' => $this->content->variants((int) $row['lesson_no'])]) + [
+            'status' => $row['status'],
+            'review_version_id' => $row['review_version_id'] !== null ? (int) $row['review_version_id'] : null,
+            'published_version_id' => $published['version_id'] ?? null,
+            'published_at' => Clock::toIso($published['published_at'] ?? null),
+            'last_reviewed_at' => Clock::toIso($row['last_reviewed_at']),
+            'review_due_at' => Clock::toIso($row['review_due_at']),
+        ];
     }
 
     /** @return list<array<string, mixed>> */
@@ -64,11 +96,12 @@ final class LessonService
             $this->lessons->insert($fields + [
                 'lesson_no' => $number,
                 'hidden' => 0,
+                'status' => 'draft',
                 'deleted_at' => null,
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
-            return $this->view($this->lessons->find($number));
+            return $this->adminView($this->lessons->find($number));
         });
     }
 
@@ -79,9 +112,10 @@ final class LessonService
         return Database::transaction(function () use ($admin, $lessonNo, $input): array {
             $existing = $this->requireLesson($lessonNo);
             $this->snapshot($existing, $admin['email']);
+            $this->markEdited($existing, $admin['email']);
             $fields = $this->validateFields($input, false) + ['updated_at' => Clock::nowUtc()];
             $this->lessons->update($lessonNo, $fields);
-            return $this->view($this->lessons->find($lessonNo));
+            return $this->adminView($this->lessons->find($lessonNo));
         });
     }
 
@@ -94,7 +128,7 @@ final class LessonService
                 'hidden' => (int) $existing['hidden'] === 1 ? 0 : 1,
                 'updated_at' => Clock::nowUtc(),
             ]);
-            return $this->view($this->lessons->find($lessonNo));
+            return $this->adminView($this->lessons->find($lessonNo));
         });
     }
 
@@ -106,7 +140,7 @@ final class LessonService
             $now = Clock::nowUtc();
             $this->snapshot($existing, $admin['email'], $now);
             $this->lessons->update($lessonNo, ['deleted_at' => $now, 'updated_at' => $now]);
-            return $this->view($this->lessons->find($lessonNo));
+            return $this->adminView($this->lessons->find($lessonNo));
         });
     }
 
@@ -117,8 +151,19 @@ final class LessonService
             $existing = $this->requireLesson($lessonNo);
             $this->snapshot($existing, $admin['email']);
             $this->lessons->update($lessonNo, ['deleted_at' => null, 'updated_at' => Clock::nowUtc()]);
-            return $this->view($this->lessons->find($lessonNo));
+            return $this->adminView($this->lessons->find($lessonNo));
         });
+    }
+
+    /**
+     * Sửa nội dung: giữ phiên bản đang đăng cho người học, đưa bài về nháp, hủy các yêu cầu thẩm định đang chờ
+     * (chúng gắn với phiên bản cũ). Gọi trong giao dịch, trước khi ghi nội dung mới.
+     */
+    public function markEdited(array $row, string $by): void
+    {
+        $this->snapshots->ensureBaseline($row, $by);
+        $this->reviews->supersedePending((int) $row['lesson_no']);
+        $this->lessons->update((int) $row['lesson_no'], ['status' => 'draft', 'review_version_id' => null]);
     }
 
     /** @return array<string, mixed> */
@@ -242,6 +287,7 @@ final class LessonService
             'deleted_at' => Clock::toIso($row['deleted_at']),
             'created' => Clock::toIso($row['created_at']),
             'updated' => Clock::toIso($row['updated_at']),
+            'variants' => $row['variants'] ?? [],
         ];
     }
 }

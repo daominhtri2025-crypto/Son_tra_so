@@ -4,7 +4,7 @@
  * Định nghĩa kiểu dữ liệu cho ứng dụng Sơn Trà Số theo DAC_TA và MASTER_SPEC
  */
 
-export type Role = 'learner' | 'volunteer' | 'admin';
+export type Role = 'learner' | 'volunteer' | 'admin' | 'reviewer';
 
 export interface Learner {
   id: string;
@@ -39,6 +39,35 @@ export interface Lesson {
   deleted_at?: string | null; // Xóa mềm (Soft delete) bảo vệ tính toàn vẹn tham chiếu
   created: string;
   updated: string;
+  /** Hai mức trình bày (dễ / đầy đủ) với các bước có ảnh; bài cũ chưa có thì rỗng. */
+  variants?: Partial<Record<LessonLevel, LessonVariant>>;
+  /** Chỉ có ở dạng quản trị: trạng thái quy trình biên tập, thẩm định. */
+  status?: LessonStatus;
+  review_version_id?: number | null;
+  published_version_id?: number | null;
+  published_at?: string | null;
+  last_reviewed_at?: string | null;
+  review_due_at?: string | null;
+}
+
+export type LessonLevel = 'easy' | 'full';
+export type LessonStatus = 'draft' | 'tested' | 'in_review' | 'approved' | 'published' | 'needs_update';
+
+export interface LessonStep {
+  text: string;
+  /** Ảnh minh họa (ưu tiên chụp trên Android). */
+  image_url?: string | null;
+  image_alt?: string | null;
+  /** Khác biệt khi làm trên iPhone. */
+  ios_note?: string | null;
+}
+
+export interface LessonVariant {
+  goal?: string | null;
+  prepare?: string | null;
+  safety_note?: string | null;
+  practice?: string | null;
+  steps: LessonStep[];
 }
 
 export interface LessonVersion {
@@ -156,6 +185,8 @@ export interface UserContext {
   authProvider?: 'local' | 'google';
   phone?: string | null;
   organization?: string | null;
+  /** Cơ quan của người thẩm định (police, bank, ward, health). */
+  reviewerOrg?: string | null;
 }
 
 /** Kết quả chấm câu trắc nghiệm do máy chủ trả về. */

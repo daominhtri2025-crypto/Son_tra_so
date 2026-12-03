@@ -8,6 +8,8 @@ use SonTra\Controllers\AdminController;
 use SonTra\Controllers\AssessmentController;
 use SonTra\Controllers\AuthController;
 use SonTra\Controllers\CommunityController;
+use SonTra\Controllers\EditorialController;
+use SonTra\Controllers\SupportController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
@@ -17,7 +19,13 @@ use SonTra\Repositories\AuditRepository;
 use SonTra\Repositories\GroupRepository;
 use SonTra\Repositories\LearnerProfileRepository;
 use SonTra\Repositories\LoginCardRepository;
+use SonTra\Repositories\ClassRepository;
+use SonTra\Repositories\LessonContentRepository;
 use SonTra\Repositories\LessonRepository;
+use SonTra\Repositories\MaintenanceRepository;
+use SonTra\Repositories\SettingsRepository;
+use SonTra\Repositories\ReviewRepository;
+use SonTra\Repositories\SupportRepository;
 use SonTra\Repositories\HeroRepository;
 use SonTra\Repositories\NewsRepository;
 use SonTra\Repositories\ProgressRepository;
@@ -28,6 +36,10 @@ use SonTra\Services\AccountService;
 use SonTra\Services\AssessmentService;
 use SonTra\Services\AuthService;
 use SonTra\Services\CardLoginService;
+use SonTra\Services\ClassService;
+use SonTra\Services\EditorialService;
+use SonTra\Services\JobsService;
+use SonTra\Services\SupportService;
 use SonTra\Services\CommunityService;
 use SonTra\Services\LoginGuard;
 use SonTra\Services\PrivacyService;
@@ -41,6 +53,7 @@ use SonTra\Support\Env;
 use SonTra\Services\DashboardService;
 use SonTra\Services\GoogleTokenVerifier;
 use SonTra\Services\LessonService;
+use SonTra\Services\LessonSnapshots;
 use SonTra\Services\MediaService;
 use SonTra\Services\HeroService;
 use SonTra\Services\NewsService;
@@ -78,7 +91,8 @@ final class Container
             UserRepository::class, SessionRepository::class, RateLimitRepository::class,
             LessonRepository::class, ProgressRepository::class, AssessmentRepository::class,
             NewsRepository::class, HeroRepository::class, GroupRepository::class, LearnerProfileRepository::class,
-            LoginCardRepository::class, AuditRepository::class => new $class(),
+            LoginCardRepository::class, AuditRepository::class, LessonContentRepository::class, ReviewRepository::class,
+            SupportRepository::class, ClassRepository::class, SettingsRepository::class, MaintenanceRepository::class => new $class(),
             GoogleTokenVerifier::class, MediaService::class => new $class(),
             PasswordBreachChecker::class => new PasswordBreachChecker(),
             Mailer::class => $this->mailer(),
@@ -122,16 +136,66 @@ final class Container
                 $this->get(ProgressRepository::class),
                 $this->get(AssessmentRepository::class),
                 $this->get(AuditRepository::class),
+                $this->get(SupportRepository::class),
+                $this->get(ClassRepository::class),
+            ),
+            EditorialService::class => new EditorialService(
+                $this->get(LessonRepository::class),
+                $this->get(LessonContentRepository::class),
+                $this->get(ReviewRepository::class),
+                $this->get(LessonSnapshots::class),
+                $this->get(LessonService::class),
+                $this->get(AuditRepository::class),
+            ),
+            SupportService::class => new SupportService(
+                $this->get(SupportRepository::class),
+                $this->get(SettingsRepository::class),
+                $this->get(GroupRepository::class),
+                $this->get(LessonRepository::class),
+                $this->get(UserRepository::class),
+                $this->get(RateLimitRepository::class),
+            ),
+            ClassService::class => new ClassService(
+                $this->get(ClassRepository::class),
+                $this->get(GroupRepository::class),
+                $this->get(LessonRepository::class),
+            ),
+            JobsService::class => new JobsService(
+                $this->get(LessonRepository::class),
+                $this->get(SettingsRepository::class),
+                $this->get(MaintenanceRepository::class),
+            ),
+            EditorialController::class => new EditorialController(
+                $this->get(Authenticator::class),
+                $this->get(EditorialService::class),
+                $this->get(AccountService::class),
+            ),
+            SupportController::class => new SupportController(
+                $this->get(Authenticator::class),
+                $this->get(SupportService::class),
+                $this->get(ClassService::class),
+                $this->get(JobsService::class),
+                $this->get(LoginGuard::class),
             ),
             AccountService::class => new AccountService(
                 $this->get(UserRepository::class),
                 $this->get(SessionRepository::class),
                 $this->get(PasswordPolicy::class),
             ),
-            LessonService::class => new LessonService($this->get(LessonRepository::class)),
+            LessonSnapshots::class => new LessonSnapshots(
+                $this->get(LessonRepository::class),
+                $this->get(LessonContentRepository::class),
+            ),
+            LessonService::class => new LessonService(
+                $this->get(LessonRepository::class),
+                $this->get(LessonContentRepository::class),
+                $this->get(LessonSnapshots::class),
+                $this->get(ReviewRepository::class),
+            ),
             ProgressService::class => new ProgressService(
                 $this->get(ProgressRepository::class),
                 $this->get(LessonRepository::class),
+                $this->get(LessonSnapshots::class),
             ),
             AssessmentService::class => new AssessmentService(
                 $this->get(AssessmentRepository::class),

@@ -4,6 +4,7 @@
  * Trang chủ chỉ hiển thị tối đa 5 slide; quản trị có thể lưu nhiều hơn.
  */
 
+import { compressToWebp, HERO_IMAGE } from '../shared/media/webp';
 import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
@@ -15,30 +16,6 @@ const MAX_IMAGE_BYTES = 5 * 1024 * 1024;
 
 type LinkType = 'none' | 'url' | 'lesson' | 'news';
 
-/** Thu nhỏ ảnh có cạnh dài hơn 1600 px và lưu dạng JPEG; ảnh đã nhỏ thì giữ nguyên. */
-async function shrinkImage(file: File): Promise<File> {
-  const SMALL_ENOUGH = 1024 * 1024;
-  const MAX_SIDE = 1600;
-  if (file.size <= SMALL_ENOUGH) return file;
-  try {
-    const bitmap = await createImageBitmap(file);
-    const scale = Math.min(1, MAX_SIDE / Math.max(bitmap.width, bitmap.height));
-    const canvas = document.createElement('canvas');
-    canvas.width = Math.round(bitmap.width * scale);
-    canvas.height = Math.round(bitmap.height * scale);
-    const ctx = canvas.getContext('2d');
-    if (!ctx) return file;
-    ctx.fillStyle = '#ffffff';
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-    ctx.drawImage(bitmap, 0, 0, canvas.width, canvas.height);
-    bitmap.close();
-    const blob = await new Promise<Blob | null>((resolve) => canvas.toBlob(resolve, 'image/jpeg', 0.85));
-    if (!blob) return file;
-    return new File([blob], file.name.replace(/\.[^.]+$/, '') + '.jpg', { type: 'image/jpeg' });
-  } catch {
-    return file;
-  }
-}
 
 interface FormState {
   title: string;
@@ -174,8 +151,8 @@ export const HeroSlidesAdmin: React.FC = () => {
     }
     setUploading(true);
     setFormError('');
-    // Thu nhỏ ảnh trên trình duyệt để không vượt giới hạn tải tệp của PHP trên máy chủ.
-    const file = await shrinkImage(original);
+    // Nén và chuyển WebP trên trình duyệt (Đ2) để không vượt giới hạn tải tệp của PHP trên máy chủ.
+    const file = await compressToWebp(original, HERO_IMAGE).catch(() => original);
     if (file.size > MAX_IMAGE_BYTES) {
       setUploading(false);
       setFormError(`Ảnh vẫn quá lớn sau khi thu nhỏ (${(file.size / 1024 / 1024).toFixed(1)} MB). Hãy chọn ảnh khác, nhỏ hơn.`);

@@ -5,13 +5,11 @@
  * Trạng thái ứng dụng được nạp từ máy chủ (API /api). Giao diện không giữ dữ liệu mẫu hay mật khẩu.
  */
 
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
 import { Role, Lesson, LessonVersion, LearnerProgress, Assessment, NewsItem, Account, Learner, UserContext, AnswerResult, HeroSlide } from './types';
 import { PasswordResetModal } from './components/PasswordResetModal';
 import { Header } from './components/Header';
 import { LearnerPortal } from './components/LearnerPortal';
-import { AssessmentPortal } from './components/AssessmentPortal';
-import { AdminPortal } from './components/AdminPortal';
 import { AccessDenied } from './components/AccessDenied';
 import { LoginModal } from './components/LoginModal';
 import { ForcedChangePasswordModal } from './components/ForcedChangePasswordModal';
@@ -21,7 +19,7 @@ import { NewsDetailModal } from './components/NewsDetailModal';
 import { apiClient } from './services/apiClient';
 import { mergeProgress } from './utils/rules';
 import { useFontScale } from './shared/a11y/fontScale';
-import { navigate, PATHS, usePath } from './shared/navigation';
+import { lessonNoFromPath, navigate, PATHS, usePath } from './shared/navigation';
 import { loadPersona, Persona, savePersona } from './shared/persona';
 import {
   clearGuestProgress,
@@ -36,8 +34,16 @@ import { EasyMode } from './features/easy-mode/EasyMode';
 import { Emergency } from './features/support/Emergency';
 import { PrivacyPage } from './features/privacy/PrivacyPage';
 import { CardLogin } from './features/auth/CardLogin';
-import { CardIssuer } from './features/volunteer/CardIssuer';
+import { CallbackForm } from './features/support/CallbackForm';
 import { Heart, AlertCircle, CheckCircle2, X, LogIn } from 'lucide-react';
+
+// Phần dành cho tình nguyện viên, người thẩm định, quản trị: tải riêng khi cần để gói đầu tiên của người học nhẹ (B11).
+const AssessmentPortal = lazy(() => import('./components/AssessmentPortal').then((m) => ({ default: m.AssessmentPortal })));
+const AdminPortal = lazy(() => import('./components/AdminPortal').then((m) => ({ default: m.AdminPortal })));
+const CardIssuer = lazy(() => import('./features/volunteer/CardIssuer').then((m) => ({ default: m.CardIssuer })));
+const SupportQueue = lazy(() => import('./features/support/SupportQueue').then((m) => ({ default: m.SupportQueue })));
+const ClassesPanel = lazy(() => import('./features/classes/ClassesPanel').then((m) => ({ default: m.ClassesPanel })));
+const ReviewerPortal = lazy(() => import('./features/editorial/ReviewerPortal').then((m) => ({ default: m.ReviewerPortal })));
 
 /** Phiên đăng nhập nằm trong cookie HttpOnly; giao diện chỉ cần biết là đang có phiên. */
 const SESSION_ACTIVE = 'server-session';
@@ -108,8 +114,13 @@ export default function App() {
   const [persona, setPersona] = useState<Persona | null>(loadPersona);
   // B1: tiến độ khi chưa đăng nhập, lưu trên trình duyệt
   const [guestProgress, setGuestProgress] = useState<GuestProgress[]>(loadGuestProgress);
-  const [volunteerTab, setVolunteerTab] = useState<'assessments' | 'cards'>('assessments');
+  const [volunteerTab, setVolunteerTab] = useState<'assessments' | 'cards' | 'support' | 'classes'>('assessments');
   const [openHeroNews, setOpenHeroNews] = useState<NewsItem | null>(null);
+  // Liên kết chia sẻ /bai/<số> (ví dụ từ nhóm Zalo) mở thẳng bài đó.
+  const sharedLessonNo = lessonNoFromPath(path);
+  useEffect(() => {
+    if (sharedLessonNo !== null) setFocusLessonNo(sharedLessonNo);
+  }, [sharedLessonNo]);
   const [bootstrapped, setBootstrapped] = useState<boolean>(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [resetToken, setResetToken] = useState<string | null>(null);
@@ -156,8 +167,7 @@ export default function App() {
     setTimeout(() => setNotice(null), 6000);
   }, []);
 
-  const roleFor = (user: UserContext): Role =>
-    user.role === 'admin' ? 'admin' : user.role === 'volunteer' ? 'volunteer' : 'learner';
+  const roleFor = (user: UserContext): Role => user.role;
 
   /** Nạp dữ liệu riêng theo vai trò sau khi đăng nhập hoặc khi tải lại trang. */
   const loadPrivateData = useCallback(async (user: UserContext) => {
@@ -185,11 +195,16 @@ export default function App() {
       if (lrn.status === 200) setLearners(lrn.body.learners);
     }
     if (user.role === 'admin') {
-      const [users, prog, versions] = await Promise.all([
+      // Đ2: mở trang quản trị thì tự chạy tác vụ nền nếu lần chạy cuối đã quá 15 phút (không chờ kết quả).
+      void apiClient.request({ method: 'POST', path: '/admin/jobs/run-if-due', body: {} });
+      const [users, prog, versions, adminLessons] = await Promise.all([
         apiClient.request<{ users: any[]; learners: Learner[] }>({ method: 'GET', path: '/admin/users' }),
         apiClient.request<{ progress: LearnerProgress[] }>({ method: 'GET', path: '/admin/progress' }),
         apiClient.request<{ versions: LessonVersion[] }>({ method: 'GET', path: '/admin/lesson-versions' }),
+        apiClient.request<{ lessons: Lesson[] }>({ method: 'GET', path: '/admin/lessons' }),
       ]);
+      // Quản trị cần bản đang làm việc kèm trạng thái quy trình, không phải bản đã đăng.
+      if (adminLessons.status === 200) setLessons(adminLessons.body.lessons);
       if (users.status === 200) {
         setAccounts(users.body.users.map(toAccount));
         setLearners(users.body.learners);
@@ -265,7 +280,7 @@ export default function App() {
   const handleLoginSuccess = async (user: UserContext) => {
     await applyUser(user);
     const [ls, ns] = await Promise.all([
-      apiClient.request<{ lessons: Lesson[] }>({ method: 'GET', path: '/lessons' }),
+      apiClient.request<{ lessons: Lesson[] }>({ method: 'GET', path: user.role === 'admin' ? '/admin/lessons' : '/lessons' }),
       apiClient.request<{ news: NewsItem[] }>({ method: 'GET', path: '/news' }),
     ]);
     if (ls.status === 200) setLessons(ls.body.lessons);
@@ -554,6 +569,8 @@ export default function App() {
               navigate(PATHS.home);
             }}
           />
+        ) : path === PATHS.callback ? (
+          <CallbackForm currentUser={currentUser} />
         ) : path === PATHS.cardLogin ? (
           <CardLogin onLoginSuccess={handleLoginSuccess} />
         ) : path === PATHS.easy || path.startsWith(PATHS.easy + '/') ? (
@@ -581,7 +598,7 @@ export default function App() {
             }}
           />
         ) : (
-          <>
+          <Suspense fallback={<p className="text-center text-gray-700 py-16">Đang tải…</p>}>
             {currentRole === 'learner' && (
               <div className="space-y-6">
                 {isGuest && heroSlides.length > 0 && (
@@ -616,6 +633,7 @@ export default function App() {
                   onSubmitAnswer={onLearnerAnswer}
                   news={news}
                   focusLessonNo={focusLessonNo}
+                  onAskHelp={(no) => navigate(`${PATHS.callback}?bai=${no}`)}
                 />
               </div>
             )}
@@ -625,6 +643,8 @@ export default function App() {
                   {([
                     ['assessments', 'Phiếu quan sát'],
                     ['cards', 'Cấp thẻ học viên'],
+                    ['support', 'Nhờ gọi lại'],
+                    ['classes', 'Lớp học & in phiếu'],
                   ] as const).map(([tab, label]) => (
                     <button
                       key={tab}
@@ -638,7 +658,11 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                {volunteerTab === 'assessments' ? (
+                {volunteerTab === 'support' ? (
+                  <SupportQueue />
+                ) : volunteerTab === 'classes' ? (
+                  <ClassesPanel lessons={lessons} />
+                ) : volunteerTab === 'assessments' ? (
                   <AssessmentPortal
                     assessments={assessments}
                     onAddAssessment={handleAddAssessment}
@@ -652,6 +676,7 @@ export default function App() {
                 )}
               </div>
             )}
+            {currentRole === 'reviewer' && currentUser && <ReviewerPortal currentUser={currentUser} />}
             {currentRole === 'admin' && (
               <AdminPortal
                 lessons={lessons}
@@ -673,9 +698,10 @@ export default function App() {
                 onSyncNews={handleSyncNews}
                 sessionToken={sessionToken}
                 learners={learners}
+                onLessonChanged={(lesson) => setLessons((prev) => upsertBy(prev, lesson, 'lesson'))}
               />
             )}
-          </>
+          </Suspense>
         )}
       </main>
 

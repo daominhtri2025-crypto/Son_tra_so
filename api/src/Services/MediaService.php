@@ -25,24 +25,26 @@ final class MediaService
         if ($kind === 'video') {
             throw new HttpException(400, 'Video không tải lên được trên hosting này. Vui lòng dán liên kết YouTube hoặc URL video.');
         }
-        if ($kind !== 'audio' && $kind !== 'image') {
+        if (!in_array($kind, ['audio', 'image', 'evidence'], true)) {
             throw new HttpException(400, 'Loại đa phương tiện không hợp lệ.');
         }
         $size = is_file($tmpPath) ? (int) filesize($tmpPath) : 0;
         if ($size <= 0) {
             throw new HttpException(400, 'Tệp tải lên rỗng hoặc không đọc được.');
         }
-        $max = $kind === 'image' ? self::IMAGE_MAX : self::AUDIO_MAX;
+        $max = $kind === 'audio' ? self::AUDIO_MAX : self::IMAGE_MAX;
         if ($size > $max) {
-            throw new HttpException(413, $kind === 'image' ? 'Ảnh vượt quá 5 MB.' : 'Tệp âm thanh vượt quá 10 MB.');
+            throw new HttpException(413, $kind === 'audio' ? 'Tệp âm thanh vượt quá 10 MB.' : 'Tệp vượt quá 5 MB.');
         }
 
         $head = (string) file_get_contents($tmpPath, false, null, 0, 16);
         $ext = self::detectExtension($kind, $head);
         if ($ext === null) {
-            throw new HttpException(400, $kind === 'image'
-                ? 'Định dạng ảnh không được hỗ trợ. Chỉ chấp nhận JPG, PNG hoặc WebP.'
-                : 'Định dạng âm thanh không được hỗ trợ. Chỉ chấp nhận MP3, M4A, WAV hoặc OGG.');
+            throw new HttpException(400, match ($kind) {
+                'image' => 'Định dạng ảnh không được hỗ trợ. Chỉ chấp nhận JPG, PNG hoặc WebP.',
+                'evidence' => 'Minh chứng phải là ảnh (JPG, PNG, WebP) hoặc tệp PDF.',
+                default => 'Định dạng âm thanh không được hỗ trợ. Chỉ chấp nhận MP3, M4A, WAV hoặc OGG.',
+            });
         }
 
         $dir = self::directory();
@@ -66,6 +68,10 @@ final class MediaService
     {
         if ($kind === 'image') {
             return self::detectImage($head);
+        }
+        if ($kind === 'evidence') {
+            // Văn bản xác nhận của cơ quan thẩm định: ảnh chụp hoặc PDF.
+            return str_starts_with($head, '%PDF-') ? 'pdf' : self::detectImage($head);
         }
         if ($kind !== 'audio') {
             return null;

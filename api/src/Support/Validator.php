@@ -73,6 +73,18 @@ final class Validator
         return $value;
     }
 
+    /** Thời điểm ISO 8601 có múi giờ (ví dụ 2026-12-05T08:00:00+07:00) → chuỗi DATETIME UTC. */
+    public static function isoDateTime(mixed $value, string $field): string
+    {
+        $parsed = is_string($value) && preg_match('/^\d{4}-\d{2}-\d{2}T\d{2}:\d{2}(:\d{2}(\.\d+)?)?(Z|[+-]\d{2}:\d{2})$/', $value) === 1
+            ? date_create_immutable($value)
+            : false;
+        if ($parsed === false) {
+            throw new HttpException(400, sprintf('%s không hợp lệ.', $field));
+        }
+        return $parsed->setTimezone(new \DateTimeZone('UTC'))->format('Y-m-d H:i:s');
+    }
+
     public static function nullableInt(mixed $value, string $field, int $min, int $max): ?int
     {
         if ($value === null || $value === '') {

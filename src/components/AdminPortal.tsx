@@ -30,6 +30,10 @@ import {
 } from '../utils/rules';
 import { GROUPS_META } from '../data/groups';
 import { GroupsAdmin } from '../features/admin/GroupsAdmin';
+import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
+import { SupportAdmin } from '../features/support/SupportAdmin';
+import { SupportQueue } from '../features/support/SupportQueue';
+import { ClassesPanel } from '../features/classes/ClassesPanel';
 import { HeroSlidesAdmin } from './HeroSlidesAdmin';
 import {
   BarChart3,
@@ -102,6 +106,8 @@ interface AdminPortalProps {
   onSyncNews?: () => Promise<any>;
   sessionToken?: string | null;
   learners: Learner[];
+  /** Bài vừa đổi trạng thái biên tập/thẩm định (cập nhật danh sách ở App). */
+  onLessonChanged: (lesson: Lesson) => void;
 }
 
 export const AdminPortal: React.FC<AdminPortalProps> = ({
@@ -124,8 +130,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onSyncNews,
   sessionToken,
   learners,
+  onLessonChanged,
 }) => {
-  const [activeTab, setActiveTab] = useState<'reports' | 'volunteers' | 'groups' | 'lessons' | 'news' | 'hero'>('reports');
+  const [activeTab, setActiveTab] = useState<'reports' | 'volunteers' | 'groups' | 'lessons' | 'editorial' | 'support' | 'news' | 'hero'>('reports');
   const [reportSubTab, setReportSubTab] = useState<'prepost' | 'groups' | 'learners'>('prepost');
 
   // Modal / Form thêm tình nguyện viên mới
@@ -668,10 +675,42 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <Newspaper className="w-4 h-4" />
           Ảnh trang chủ
         </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('editorial')}
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+            activeTab === 'editorial'
+              ? 'bg-purple-700 text-white shadow-sm'
+              : 'text-gray-700 hover:bg-gray-100'
+          }`}
+        >
+          <BookOpen className="w-4 h-4" />
+          Biên tập & Thẩm định
+        </button>
+        <button
+          type="button"
+          onClick={() => setActiveTab('support')}
+          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
+            activeTab === 'support'
+              ? 'bg-purple-700 text-white shadow-sm'
+              : 'text-gray-700 hover:bg-gray-100'
+          }`}
+        >
+          <Users className="w-4 h-4" />
+          Hỗ trợ & Lớp học
+        </button>
       </div>
 
       {activeTab === 'hero' && <HeroSlidesAdmin />}
       {activeTab === 'groups' && <GroupsAdmin accounts={accounts} />}
+      {activeTab === 'editorial' && <EditorialAdmin lessons={lessons} onLessonChanged={onLessonChanged} />}
+      {activeTab === 'support' && (
+        <div className="space-y-6">
+          <SupportAdmin accounts={accounts} />
+          <SupportQueue />
+          <ClassesPanel lessons={lessons} />
+        </div>
+      )}
 
       {/* ================= TAB 1: THỐNG KÊ & BÁO CÁO CHUYÊN SÂU ================= */}
       {activeTab === 'reports' && (

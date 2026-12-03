@@ -7,7 +7,7 @@
  */
 
 import React, { useState } from 'react';
-import { HOTLINES, telHref } from '../../shared/support';
+import { HOTLINES, supportHotline, telHref, useSupportInfo } from '../../shared/support';
 import { readJson, writeJson } from '../../shared/storage';
 import { navigate, PATHS } from '../../shared/navigation';
 import { AlertTriangle, Landmark, PhoneCall, Save, Home } from 'lucide-react';
@@ -23,6 +23,9 @@ const STEPS = [
 ];
 
 export const Emergency: React.FC = () => {
+  const { phone: helpPhone } = useSupportInfo();
+  const ward = supportHotline(helpPhone);
+  const hotlines = ward ? [HOTLINES[0], ward, ...HOTLINES.slice(1)] : HOTLINES;
   const [bank, setBank] = useState<{ name: string; phone: string }>(() => readJson(BANK_KEY, { name: '', phone: '' }));
   const [draft, setDraft] = useState(bank);
   const [saved, setSaved] = useState(false);
@@ -57,7 +60,7 @@ export const Emergency: React.FC = () => {
             </span>
           </a>
         )}
-        {HOTLINES.map((h) => (
+        {hotlines.map((h) => (
           <a
             key={h.phone}
             href={telHref(h.phone)}

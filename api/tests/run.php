@@ -118,7 +118,8 @@ echo "[Tích hợp] Đặt lại CSDL kiểm thử\n";
 $pdo = Database::connection();
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
 foreach (['password_resets', 'sessions', 'rate_limits', 'learner_progress', 'assessments', 'lesson_versions', 'lessons', 'news', 'hero_slides', 'site_settings',
-    'login_cards', 'learner_profiles', 'volunteer_groups', 'residential_groups', 'audit_log', 'accounts'] as $t) {
+    'login_cards', 'learner_profiles', 'volunteer_groups', 'audit_log', 'lesson_published', 'lesson_steps', 'lesson_variants',
+    'review_requests', 'support_requests', 'support_shifts', 'class_registrations', 'class_sessions', 'residential_groups', 'accounts'] as $t) {
     $pdo->exec("TRUNCATE TABLE {$t}");
 }
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -450,6 +451,7 @@ check($pubCheck && $adminAfter !== null && $adminAfter['buttonTarget'] === null,
 call($router, 'POST', '/admin/lessons/0/toggle', [], $adminCookie, [], '10.0.13.56');
 
 require __DIR__ . '/community_privacy_test.php'; // B1, B2, B10
+require __DIR__ . '/editorial_support_test.php'; // Q3, hỗ trợ, lớp học, jobs
 
 // ----------------------------------------------------------------- Kết quả
 echo "\n" . ($failures === [] ? "TẤT CẢ ĐẠT" : "CÓ LỖI") . ": {$passes} đạt, " . count($failures) . " lỗi.\n";
