@@ -5,6 +5,7 @@ declare(strict_types=1);
 namespace SonTra\Repositories;
 
 use PDO;
+use SonTra\Support\Clock;
 use SonTra\Support\Database;
 
 /** Truy cập bảng accounts. Mọi cập nhật đi qua danh sách cột được phép (chống mass assignment). */
@@ -72,9 +73,24 @@ final class UserRepository
             return;
         }
         $sets[] = 'updated_at = ?';
-        $values[] = \SonTra\Support\Clock::nowUtc();
+        $values[] = Clock::nowUtc();
         $values[] = $id;
         $this->pdo()->prepare('UPDATE accounts SET ' . implode(', ', $sets) . ' WHERE id = ?')->execute($values);
+    }
+
+    /**
+     * Xóa dữ liệu định danh nhưng giữ bản ghi (đã ẩn danh) để số liệu tổng hợp còn đúng (B10).
+     * Tài khoản bị vô hiệu hóa, không còn cách nào đăng nhập lại.
+     */
+    public function anonymize(string $id): void
+    {
+        $pdo = $this->pdo();
+        $pdo->prepare(
+            "UPDATE accounts SET email = NULL, full_name = 'Người học đã xóa dữ liệu', phone = NULL, organization = NULL,
+               avatar_url = NULL, password_hash = NULL, google_sub = NULL, active = 0, privacy_consent_at = NULL,
+               failed_attempts = 0, locked_until = NULL, updated_at = ? WHERE id = ?"
+        )->execute([Clock::nowUtc(), $id]);
+        $pdo->prepare('DELETE FROM password_resets WHERE account_id = ?')->execute([$id]);
     }
 
     /** Mã học viên tiếp theo dạng ST-HV-NNN (gọi trong giao dịch có khóa). */

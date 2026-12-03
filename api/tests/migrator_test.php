@@ -57,11 +57,12 @@ $migrator = Migrator::forApp($pdo);
 // 1. CSDL mới hoàn toàn.
 dropAllTables($pdo);
 $done = $migrator->migrate();
-check($done === ['0001_baseline'], 'CSDL mới: áp dụng 0001_baseline');
-$expectedTables = ['accounts', 'assessments', 'hero_slides', 'learner_progress', 'lesson_versions', 'lessons', 'news',
-    'password_resets', 'rate_limits', 'sessions', 'site_settings'];
+$appMigrations = array_column($migrator->available(), 'name');
+check($done === $appMigrations && $done[0] === '0001_baseline', 'CSDL mới: áp dụng mọi migration theo thứ tự, bắt đầu từ 0001_baseline');
+$expectedTables = ['accounts', 'assessments', 'audit_log', 'hero_slides', 'learner_profiles', 'learner_progress', 'lesson_versions',
+    'lessons', 'login_cards', 'news', 'password_resets', 'rate_limits', 'residential_groups', 'sessions', 'site_settings', 'volunteer_groups'];
 $fresh = schemaSnapshot($pdo);
-check(array_keys($fresh) === $expectedTables, 'CSDL mới: đủ 11 bảng nghiệp vụ như schema.sql cũ');
+check(array_keys($fresh) === $expectedTables, 'CSDL mới: đủ 16 bảng nghiệp vụ');
 check($migrator->migrate() === [] && $migrator->pending() === [], 'Chạy lại: không còn migration nào, không lỗi');
 
 // 2. CSDL có sẵn, cài bằng schema.sql/phpMyAdmin trước khi có migration (chưa có schema_migrations).
@@ -71,7 +72,7 @@ foreach (Migrator::statements((string) file_get_contents(__DIR__ . '/../database
 }
 $pdo->exec("INSERT INTO site_settings (setting_key, setting_value, updated_at) VALUES ('hero_mode', 'random', UTC_TIMESTAMP())");
 $done = $migrator->migrate();
-check($done === ['0001_baseline'], 'CSDL có sẵn: ghi nhận baseline mà không báo lỗi');
+check($done === $appMigrations, 'CSDL có sẵn: ghi nhận baseline và chạy tiếp các migration mới');
 check(schemaSnapshot($pdo) === $fresh, 'CSDL có sẵn và CSDL mới cho cùng cấu trúc');
 check($pdo->query("SELECT setting_value FROM site_settings WHERE setting_key = 'hero_mode'")->fetchColumn() === 'random',
     'CSDL có sẵn: dữ liệu cũ được giữ nguyên');
@@ -79,29 +80,31 @@ check($pdo->query("SELECT setting_value FROM site_settings WHERE setting_key = '
 // 3. Thư mục migration tạm: thứ tự, phát hiện sửa tệp, trùng số, tệp lỗi.
 $dir = sys_get_temp_dir() . '/sontra-migrations-' . bin2hex(random_bytes(4));
 mkdir($dir);
-copy(__DIR__ . '/../database/migrations/0001_baseline.sql', "{$dir}/0001_baseline.sql");
-file_put_contents("{$dir}/0002_probe.sql", "-- bảng thử\nCREATE TABLE IF NOT EXISTS zz_migrator_probe (id INT NOT NULL);\n");
+foreach (glob(__DIR__ . '/../database/migrations/*.sql') ?: [] as $file) {
+    copy($file, $dir . '/' . basename($file));
+}
+file_put_contents("{$dir}/9002_probe.sql", "-- bảng thử\nCREATE TABLE IF NOT EXISTS zz_migrator_probe (id INT NOT NULL);\n");
 file_put_contents("{$dir}/README.md", 'không phải migration');
 file_put_contents("{$dir}/2_sai_ten.sql", 'SELECT 1;');
 $temp = new Migrator($pdo, $dir, 0);
-check(array_column($temp->pending(), 'name') === ['0002_probe'], 'Chỉ 0002 còn chờ; bỏ qua tệp sai mẫu tên');
-check($temp->migrate() === ['0002_probe'] && (int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables
-    WHERE table_schema = DATABASE() AND table_name = 'zz_migrator_probe'")->fetchColumn() === 1, 'Áp dụng 0002 và ghi nhận');
+check(array_column($temp->pending(), 'name') === ['9002_probe'], 'Chỉ 9002 còn chờ; bỏ qua tệp sai mẫu tên');
+check($temp->migrate() === ['9002_probe'] && (int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables
+    WHERE table_schema = DATABASE() AND table_name = 'zz_migrator_probe'")->fetchColumn() === 1, 'Áp dụng 9002 và ghi nhận');
 
-file_put_contents("{$dir}/0002_probe.sql", "-- bảng thử\r\nCREATE TABLE IF NOT EXISTS zz_migrator_probe (id INT NOT NULL);\r\n");
+file_put_contents("{$dir}/9002_probe.sql", "-- bảng thử\r\nCREATE TABLE IF NOT EXISTS zz_migrator_probe (id INT NOT NULL);\r\n");
 check($temp->pending() === [], 'Đổi xuống dòng LF sang CRLF không bị coi là sửa tệp');
-file_put_contents("{$dir}/0002_probe.sql", "CREATE TABLE IF NOT EXISTS zz_migrator_probe (id BIGINT NOT NULL);\n");
+file_put_contents("{$dir}/9002_probe.sql", "CREATE TABLE IF NOT EXISTS zz_migrator_probe (id BIGINT NOT NULL);\n");
 check(throwsWith(fn() => $temp->migrate(), 'bị sửa'), 'Sửa nội dung migration đã áp dụng: bị chặn');
-file_put_contents("{$dir}/0002_probe.sql", "-- bảng thử\nCREATE TABLE IF NOT EXISTS zz_migrator_probe (id INT NOT NULL);\n");
+file_put_contents("{$dir}/9002_probe.sql", "-- bảng thử\nCREATE TABLE IF NOT EXISTS zz_migrator_probe (id INT NOT NULL);\n");
 
-file_put_contents("{$dir}/0003_loi.sql", "CREATE TABLE zz_migrator_probe (id INT);\n");
-check(throwsWith(fn() => $temp->migrate(), 'zz_migrator_probe') && !isset($temp->applied()['0003']),
+file_put_contents("{$dir}/9003_loi.sql", "CREATE TABLE zz_migrator_probe (id INT);\n");
+check(throwsWith(fn() => $temp->migrate(), 'zz_migrator_probe') && !isset($temp->applied()['9003']),
     'Migration lỗi: báo lỗi, không ghi nhận để sửa rồi chạy lại');
-unlink("{$dir}/0003_loi.sql");
+unlink("{$dir}/9003_loi.sql");
 
-file_put_contents("{$dir}/0002_trung_so.sql", 'SELECT 1;');
+file_put_contents("{$dir}/9002_trung_so.sql", 'SELECT 1;');
 check(throwsWith(fn() => $temp->pending(), 'Trùng số phiên bản'), 'Hai tệp trùng số phiên bản: bị chặn');
-unlink("{$dir}/0002_trung_so.sql");
+unlink("{$dir}/9002_trung_so.sql");
 
 // 4. Hai tiến trình cùng chạy: tiến trình sau bị từ chối.
 $other = new PDO(sprintf('mysql:host=%s;port=%s;dbname=%s;charset=utf8mb4', Env::get('DB_HOST', 'localhost'),
@@ -113,7 +116,7 @@ $other = null;
 
 // Dọn dẹp: trả CSDL về đúng các migration của ứng dụng.
 $pdo->exec('DROP TABLE IF EXISTS zz_migrator_probe');
-$pdo->exec("DELETE FROM schema_migrations WHERE version <> '0001'");
+$pdo->exec("DELETE FROM schema_migrations WHERE version >= '9000'");
 array_map('unlink', glob("{$dir}/*") ?: []);
 rmdir($dir);
 check($migrator->pending() === [] && schemaSnapshot($pdo) === $fresh, 'Sau kiểm thử: CSDL khớp migration của ứng dụng');

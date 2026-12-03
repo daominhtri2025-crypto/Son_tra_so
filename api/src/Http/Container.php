@@ -7,10 +7,16 @@ namespace SonTra\Http;
 use SonTra\Controllers\AdminController;
 use SonTra\Controllers\AssessmentController;
 use SonTra\Controllers\AuthController;
+use SonTra\Controllers\CommunityController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
+use SonTra\Controllers\PrivacyController;
 use SonTra\Repositories\AssessmentRepository;
+use SonTra\Repositories\AuditRepository;
+use SonTra\Repositories\GroupRepository;
+use SonTra\Repositories\LearnerProfileRepository;
+use SonTra\Repositories\LoginCardRepository;
 use SonTra\Repositories\LessonRepository;
 use SonTra\Repositories\HeroRepository;
 use SonTra\Repositories\NewsRepository;
@@ -21,6 +27,10 @@ use SonTra\Repositories\UserRepository;
 use SonTra\Services\AccountService;
 use SonTra\Services\AssessmentService;
 use SonTra\Services\AuthService;
+use SonTra\Services\CardLoginService;
+use SonTra\Services\CommunityService;
+use SonTra\Services\LoginGuard;
+use SonTra\Services\PrivacyService;
 use SonTra\Services\PasswordBreachChecker;
 use SonTra\Services\PasswordPolicy;
 use SonTra\Services\PasswordResetService;
@@ -67,7 +77,8 @@ final class Container
         return match ($class) {
             UserRepository::class, SessionRepository::class, RateLimitRepository::class,
             LessonRepository::class, ProgressRepository::class, AssessmentRepository::class,
-            NewsRepository::class, HeroRepository::class => new $class(),
+            NewsRepository::class, HeroRepository::class, GroupRepository::class, LearnerProfileRepository::class,
+            LoginCardRepository::class, AuditRepository::class => new $class(),
             GoogleTokenVerifier::class, MediaService::class => new $class(),
             PasswordBreachChecker::class => new PasswordBreachChecker(),
             Mailer::class => $this->mailer(),
@@ -79,12 +90,38 @@ final class Container
                 $this->get(PasswordPolicy::class),
                 $this->get(Mailer::class),
             ),
+            LoginGuard::class => new LoginGuard(
+                $this->get(UserRepository::class),
+                $this->get(RateLimitRepository::class),
+            ),
             AuthService::class => new AuthService(
                 $this->get(UserRepository::class),
                 $this->get(SessionRepository::class),
-                $this->get(RateLimitRepository::class),
+                $this->get(LoginGuard::class),
                 $this->get(GoogleTokenVerifier::class),
                 $this->get(PasswordPolicy::class),
+            ),
+            CardLoginService::class => new CardLoginService(
+                $this->get(UserRepository::class),
+                $this->get(LearnerProfileRepository::class),
+                $this->get(LoginCardRepository::class),
+                $this->get(GroupRepository::class),
+                $this->get(AuditRepository::class),
+                $this->get(LoginGuard::class),
+                $this->get(AuthService::class),
+            ),
+            CommunityService::class => new CommunityService(
+                $this->get(GroupRepository::class),
+                $this->get(UserRepository::class),
+            ),
+            PrivacyService::class => new PrivacyService(
+                $this->get(UserRepository::class),
+                $this->get(LearnerProfileRepository::class),
+                $this->get(LoginCardRepository::class),
+                $this->get(SessionRepository::class),
+                $this->get(ProgressRepository::class),
+                $this->get(AssessmentRepository::class),
+                $this->get(AuditRepository::class),
             ),
             AccountService::class => new AccountService(
                 $this->get(UserRepository::class),
@@ -112,6 +149,16 @@ final class Container
                 $this->get(AuthService::class),
                 $this->get(AccountService::class),
                 $this->get(PasswordResetService::class),
+                $this->get(CardLoginService::class),
+            ),
+            CommunityController::class => new CommunityController(
+                $this->get(Authenticator::class),
+                $this->get(CommunityService::class),
+                $this->get(CardLoginService::class),
+            ),
+            PrivacyController::class => new PrivacyController(
+                $this->get(Authenticator::class),
+                $this->get(PrivacyService::class),
             ),
             ContentController::class => new ContentController(
                 $this->get(Authenticator::class),

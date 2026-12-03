@@ -117,7 +117,8 @@ require __DIR__ . '/migrator_test.php'; // xóa sạch rồi dựng lại CSDL b
 echo "[Tích hợp] Đặt lại CSDL kiểm thử\n";
 $pdo = Database::connection();
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
-foreach (['password_resets', 'sessions', 'rate_limits', 'learner_progress', 'assessments', 'lesson_versions', 'lessons', 'news', 'hero_slides', 'site_settings', 'accounts'] as $t) {
+foreach (['password_resets', 'sessions', 'rate_limits', 'learner_progress', 'assessments', 'lesson_versions', 'lessons', 'news', 'hero_slides', 'site_settings',
+    'login_cards', 'learner_profiles', 'volunteer_groups', 'residential_groups', 'audit_log', 'accounts'] as $t) {
     $pdo->exec("TRUNCATE TABLE {$t}");
 }
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -140,10 +141,10 @@ $container->override(PasswordBreachChecker::class, $breach);
 Routes::register($router, $container);
 
 /** @return Response */
-function call(Router $router, string $method, string $path, array $body = [], ?string $cookie = null, array $headers = [], string $ip = '10.0.0.1'): Response
+function call(Router $router, string $method, string $path, array $body = [], ?string $cookie = null, array $headers = [], string $ip = '10.0.0.1', array $query = []): Response
 {
     $defaults = ['content-type' => 'application/json'];
-    $request = new Request($method, $path, [], $body, $headers + $defaults, $cookie ? ['st_session' => $cookie] : [], $ip);
+    $request = new Request($method, $path, $query, $body, $headers + $defaults, $cookie ? ['st_session' => $cookie] : [], $ip);
     try {
         Security::guard($request);
         return $router->dispatch($request);
@@ -186,10 +187,10 @@ $r = call($router, 'POST', '/auth/login', ['email' => 'a@b.c', 'password' => 'x'
 check($r->status === 415, 'Yêu cầu ghi không phải JSON → 415');
 
 echo "[Tích hợp] Đăng ký học viên và mã học viên\n";
-$r = call($router, 'POST', '/auth/register', ['email' => 'hv1@t.test', 'password' => 'HocVien2026!!', 'fullName' => 'Bác Thử Nghiệm'], null, [], '10.0.3.1');
+$r = call($router, 'POST', '/auth/register', ['email' => 'hv1@t.test', 'password' => 'HocVien2026!!', 'fullName' => 'Bác Thử Nghiệm', 'acceptPrivacy' => true], null, [], '10.0.3.1');
 $lrn1Cookie = cookieFrom($r);
 check($r->status === 201 && ($r->body['user']['code'] ?? '') === 'ST-HV-001', 'Đăng ký → 201, mã ST-HV-001');
-$r = call($router, 'POST', '/auth/register', ['email' => 'hv2@t.test', 'password' => 'HocVien2026!!', 'fullName' => 'Cô Thử Hai'], null, [], '10.0.3.2');
+$r = call($router, 'POST', '/auth/register', ['email' => 'hv2@t.test', 'password' => 'HocVien2026!!', 'fullName' => 'Cô Thử Hai', 'acceptPrivacy' => true], null, [], '10.0.3.2');
 check(($r->body['user']['code'] ?? '') === 'ST-HV-002', 'Mã học viên tăng tuần tự ST-HV-002');
 $r = call($router, 'POST', '/auth/login', ['type' => 'learner', 'code' => 'ST-HV-002'], null, [], '10.0.3.3');
 check($r->status === 400, 'Đăng nhập bằng mã học viên (không mật khẩu) bị từ chối (lỗi S3 đã sửa)');
@@ -341,10 +342,10 @@ check($r->status === 403, 'Quản trị viên không làm quiz như học viên'
 echo "[Tích hợp] Kiểm tra mật khẩu bị rò rỉ\n";
 $leakedSuffix = strtoupper(substr(sha1('Mat-khau-bi-lo-2026'), 5));
 $breach->__construct(static fn(string $prefix): ?string => $leakedSuffix . ':12345');
-$r = call($router, 'POST', '/auth/register', ['email' => 'leak@t.test', 'password' => 'Mat-khau-bi-lo-2026', 'fullName' => 'Thử Rò Rỉ'], null, [], '10.0.11.1');
+$r = call($router, 'POST', '/auth/register', ['email' => 'leak@t.test', 'password' => 'Mat-khau-bi-lo-2026', 'fullName' => 'Thử Rò Rỉ', 'acceptPrivacy' => true], null, [], '10.0.11.1');
 check($r->status === 400 && str_contains($r->body['error'], 'rò rỉ'), 'Mật khẩu đã bị rò rỉ bị từ chối khi đăng ký');
 $breach->__construct(static fn(string $prefix): ?string => null);
-$r = call($router, 'POST', '/auth/register', ['email' => 'leak2@t.test', 'password' => 'Mat-khau-moi-2026!', 'fullName' => 'Thử Mạng Lỗi'], null, [], '10.0.11.2');
+$r = call($router, 'POST', '/auth/register', ['email' => 'leak2@t.test', 'password' => 'Mat-khau-moi-2026!', 'fullName' => 'Thử Mạng Lỗi', 'acceptPrivacy' => true], null, [], '10.0.11.2');
 check($r->status === 201, 'Dịch vụ rò rỉ lỗi: mặc định cho qua (PWNED_CHECK_FAIL_OPEN=true)');
 $breach->__construct(static fn(string $prefix): ?string => '');
 
@@ -447,6 +448,8 @@ $adminAfter = null;
 foreach ($r->body['slides'] as $sl) { if ($sl['id'] === $lessonSlideId) { $adminAfter = $sl; } }
 check($pubCheck && $adminAfter !== null && $adminAfter['buttonTarget'] === null, 'Bài học đã ẩn: nút không hiển thị với khách');
 call($router, 'POST', '/admin/lessons/0/toggle', [], $adminCookie, [], '10.0.13.56');
+
+require __DIR__ . '/community_privacy_test.php'; // B1, B2, B10
 
 // ----------------------------------------------------------------- Kết quả
 echo "\n" . ($failures === [] ? "TẤT CẢ ĐẠT" : "CÓ LỖI") . ": {$passes} đạt, " . count($failures) . " lỗi.\n";

@@ -28,6 +28,19 @@ final class LearnerController
         return Response::json(200, ['progress' => $row]);
     }
 
+    /** POST /lessons/{no}/check — khách chưa đăng nhập tự kiểm tra đáp án; không lưu gì (B1). */
+    public function check(Request $req, array $params): Response
+    {
+        return Response::json(200, $this->progress->checkAnswer((int) $params['no'], $req->body['choice'] ?? null));
+    }
+
+    /** POST /progress/merge {items: [...]} — gộp tiến độ đã học khi chưa đăng nhập. */
+    public function merge(Request $req, array $params): Response
+    {
+        $rows = $this->progress->mergeGuest($this->authenticator->required($req), $req->body['items'] ?? null);
+        return Response::json(200, ['progress' => $rows]);
+    }
+
     /** @param array<string, mixed> $params */
     public function answer(Request $req, array $params): Response
     {

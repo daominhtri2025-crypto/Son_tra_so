@@ -4,7 +4,6 @@ declare(strict_types=1);
 
 namespace SonTra\Services;
 
-use SonTra\Repositories\RateLimitRepository;
 use SonTra\Repositories\SessionRepository;
 use SonTra\Repositories\UserRepository;
 use SonTra\Support\Clock;
@@ -23,8 +22,6 @@ use SonTra\Domain\UserView;
  */
 final class AuthService
 {
-    private const MAX_FAILED_ATTEMPTS = 5;
-    private const LOCK_MINUTES = 15;
     private const IP_LIMIT_WINDOW = 900;   // 15 phút
     private const IP_LIMIT_HITS = 30;
 
@@ -34,19 +31,22 @@ final class AuthService
     public function __construct(
         private readonly UserRepository $users,
         private readonly SessionRepository $sessions,
-        private readonly RateLimitRepository $limits,
+        private readonly LoginGuard $guard,
         private readonly GoogleTokenVerifier $google,
         private readonly PasswordPolicy $policy,
     ) {
     }
 
     /** @return array{user: array<string, mixed>, token: string} */
-    public function register(string $email, string $password, string $fullName, string $ip): array
+    public function register(string $email, string $password, string $fullName, bool $acceptPrivacy, string $ip): array
     {
-        $this->throttle('register', $ip, 10, 3600);
+        $this->guard->throttle('register', $ip, 10, 3600);
         $email = Validator::email($email);
         $password = $this->policy->assertAcceptable($password);
         $fullName = Validator::text($fullName, 'Họ và tên', 2, 200);
+        if (!$acceptPrivacy) {
+            throw new HttpException(400, 'Vui lòng đọc và đồng ý với chính sách quyền riêng tư trước khi tạo tài khoản.');
+        }
 
         if ($this->users->findByEmail($email) !== null) {
             throw new HttpException(409, 'Địa chỉ email này đã được đăng ký trong hệ thống.');
@@ -65,6 +65,7 @@ final class AuthService
                 'active' => 1,
                 'must_change' => 0,
                 'failed_attempts' => 0,
+                'privacy_consent_at' => $now,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
@@ -78,7 +79,7 @@ final class AuthService
     /** @return array{user: array<string, mixed>, token: string} */
     public function loginWithPassword(string $email, string $password, string $ip): array
     {
-        $this->throttle('login', $ip, self::IP_LIMIT_HITS, self::IP_LIMIT_WINDOW);
+        $this->guard->throttle('login', $ip, self::IP_LIMIT_HITS, self::IP_LIMIT_WINDOW);
         $email = strtolower(trim($email));
         $account = $this->users->findByEmail($email);
         $genericError = new HttpException(401, 'Email hoặc mật khẩu không chính xác.');
@@ -88,17 +89,11 @@ final class AuthService
             throw $genericError;
         }
 
-        if ($account['locked_until'] !== null && strtotime($account['locked_until'] . ' UTC') > time()) {
-            $minutes = (int) ceil((strtotime($account['locked_until'] . ' UTC') - time()) / 60);
-            throw new HttpException(423, sprintf(
-                'Tài khoản tạm thời bị khóa do nhập sai nhiều lần. Vui lòng thử lại sau %d phút.',
-                $minutes
-            ));
-        }
+        $this->guard->assertNotLocked($account);
 
         $hash = $account['password_hash'];
         if ($hash === null || !password_verify($password, $hash)) {
-            $this->recordFailure($account);
+            $this->guard->recordFailure($account);
             throw $genericError;
         }
 
@@ -109,7 +104,7 @@ final class AuthService
         if (password_needs_rehash($hash, PASSWORD_DEFAULT)) {
             $this->users->update($account['id'], ['password_hash' => password_hash($password, PASSWORD_DEFAULT)]);
         }
-        $this->users->update($account['id'], ['failed_attempts' => 0, 'locked_until' => null]);
+        $this->guard->clearFailures($account['id']);
 
         $account = $this->users->findById($account['id']) ?? $account;
         return ['user' => UserView::context($account), 'token' => $this->issueSession($account['id'])];
@@ -118,7 +113,7 @@ final class AuthService
     /** @return array{user: array<string, mixed>, token: string} */
     public function loginWithGoogle(string $credential, string $ip): array
     {
-        $this->throttle('google', $ip, 30, self::IP_LIMIT_WINDOW);
+        $this->guard->throttle('google', $ip, 30, self::IP_LIMIT_WINDOW);
         $profile = $this->google->verify($credential);
 
         $account = $this->users->findByGoogleSub($profile['sub']);
@@ -164,6 +159,8 @@ final class AuthService
                 'active' => 1,
                 'must_change' => 0,
                 'failed_attempts' => 0,
+                // Giao diện thông báo chính sách ngay cạnh nút Google: đăng nhập lần đầu là đồng ý.
+                'privacy_consent_at' => $now,
                 'created_at' => $now,
                 'updated_at' => $now,
             ];
@@ -240,31 +237,5 @@ final class AuthService
     private static function dummyHash(): string
     {
         return self::$dummyHash ??= password_hash(bin2hex(random_bytes(16)), PASSWORD_DEFAULT);
-    }
-
-    /** @param array<string, mixed> $account */
-    private function recordFailure(array $account): void
-    {
-        $failed = (int) $account['failed_attempts'] + 1;
-        if ($failed >= self::MAX_FAILED_ATTEMPTS) {
-            $this->users->update($account['id'], [
-                'failed_attempts' => 0,
-                'locked_until' => Clock::inUtc('+' . self::LOCK_MINUTES . ' minutes'),
-            ]);
-            throw new HttpException(423, sprintf(
-                'Nhập sai %d lần liên tiếp. Tài khoản bị khóa tạm thời %d phút.',
-                self::MAX_FAILED_ATTEMPTS,
-                self::LOCK_MINUTES
-            ));
-        }
-        $this->users->update($account['id'], ['failed_attempts' => $failed]);
-    }
-
-    private function throttle(string $scope, string $ip, int $maxHits, int $windowSeconds): void
-    {
-        $hits = $this->limits->hit($scope . ':ip:' . $ip, $windowSeconds);
-        if ($hits > $maxHits) {
-            throw new HttpException(429, 'Quá nhiều yêu cầu từ địa chỉ mạng này. Vui lòng thử lại sau.');
-        }
     }
 }
