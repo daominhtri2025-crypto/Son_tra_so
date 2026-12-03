@@ -37,9 +37,9 @@ export const ForgotPasswordForm: React.FC<{ onBack: () => void }> = ({ onBack })
         </p>
       ) : (
         <form onSubmit={submit} className="space-y-3">
-          <label htmlFor="forgot-email" className="block text-xs font-bold text-gray-700">Email tài khoản</label>
+          <label htmlFor="forgot-email" className="block text-sm font-bold text-gray-700">Email tài khoản</label>
           <div className="relative">
-            <Mail className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+            <Mail className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
             <input
               id="forgot-email"
               type="email"
@@ -65,7 +65,7 @@ export const ForgotPasswordForm: React.FC<{ onBack: () => void }> = ({ onBack })
           </button>
         </form>
       )}
-      <button type="button" onClick={onBack} className="text-xs font-semibold text-emerald-800 underline">
+      <button type="button" onClick={onBack} className="text-sm font-semibold text-emerald-800 underline">
         Quay lại đăng nhập
       </button>
     </div>
@@ -100,17 +100,17 @@ export const PasswordResetModal: React.FC<{
   return (
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4" role="dialog" aria-modal="true" aria-labelledby="reset-title">
       <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl relative space-y-4">
-        <button type="button" onClick={onClose} className="absolute right-4 top-4 text-gray-400 hover:text-gray-700" aria-label="Đóng">
+        <button type="button" onClick={onClose} className="absolute right-4 top-4 text-gray-600 hover:text-gray-700" aria-label="Đóng">
           <X className="w-5 h-5" />
         </button>
         <h2 id="reset-title" className="text-lg font-black text-gray-900">Đặt mật khẩu mới</h2>
         <form onSubmit={submit} className="space-y-3">
           <div>
-            <label htmlFor="reset-new" className="block text-xs font-bold text-gray-700 mb-1">Mật khẩu mới (10–200 ký tự)</label>
+            <label htmlFor="reset-new" className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu mới (10–200 ký tự)</label>
             <input id="reset-new" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500" required minLength={10} maxLength={200} />
           </div>
           <div>
-            <label htmlFor="reset-confirm" className="block text-xs font-bold text-gray-700 mb-1">Nhập lại mật khẩu mới</label>
+            <label htmlFor="reset-confirm" className="block text-sm font-bold text-gray-700 mb-1">Nhập lại mật khẩu mới</label>
             <input id="reset-confirm" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500" required minLength={10} maxLength={200} />
           </div>
           {error && (

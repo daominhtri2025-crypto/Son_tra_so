@@ -14,6 +14,21 @@ final class AssessmentRepository
         return Database::connection()->query('SELECT * FROM assessments ORDER BY created_at DESC')->fetchAll();
     }
 
+    /** @return list<array<string, mixed>> */
+    public function forLearner(string $learnerId): array
+    {
+        $stmt = Database::connection()->prepare('SELECT * FROM assessments WHERE learner_id = ? ORDER BY created_at');
+        $stmt->execute([$learnerId]);
+        return $stmt->fetchAll();
+    }
+
+    /** Xóa phần ghi chú tự do (có thể chứa thông tin nhận dạng), giữ điểm số để thống kê ẩn danh. */
+    public function clearFreeText(string $learnerId): void
+    {
+        Database::connection()->prepare('UPDATE assessments SET location = NULL, notes = NULL WHERE learner_id = ?')
+            ->execute([$learnerId]);
+    }
+
     /** @return array<string, mixed>|null */
     public function findByClientId(string $learnerId, string $clientId): ?array
     {

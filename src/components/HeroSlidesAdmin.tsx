@@ -79,7 +79,7 @@ const SlideThumb: React.FC<{ url: string }> = ({ url }) => {
   React.useEffect(() => setFailed(false), [url]);
   if (failed) {
     return (
-      <div className="w-full sm:w-40 h-24 shrink-0 rounded-xl bg-red-50 border border-red-200 text-red-800 text-xs p-2 flex items-center justify-center text-center">
+      <div className="w-full sm:w-40 h-24 shrink-0 rounded-xl bg-red-50 border border-red-200 text-red-800 text-sm p-2 flex items-center justify-center text-center">
         Không tải được ảnh. Bấm “Sửa” để chọn lại ảnh.
       </div>
     );
@@ -337,19 +337,19 @@ export const HeroSlidesAdmin: React.FC = () => {
                 <SlideThumb url={slide.imageUrl} />
                 <div className="flex-1 min-w-0 space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
-                    <span className="text-xs font-bold text-gray-500">#{index + 1}</span>
+                    <span className="text-sm font-bold text-gray-500">#{index + 1}</span>
                     <h4 className="font-bold text-gray-900 truncate">{slide.title}</h4>
-                    {slide.hidden && <span className="text-xs px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">Đang ẩn</span>}
+                    {slide.hidden && <span className="text-sm px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">Đang ẩn</span>}
                     {!slide.hidden && onHome && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Hiển thị trên trang chủ</span>
+                      <span className="text-sm px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800">Hiển thị trên trang chủ</span>
                     )}
                     {!slide.hidden && !onHome && (
-                      <span className="text-xs px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Chưa hiển thị (vượt giới hạn)</span>
+                      <span className="text-sm px-2 py-0.5 rounded-full bg-amber-100 text-amber-800">Chưa hiển thị (vượt giới hạn)</span>
                     )}
                   </div>
                   {slide.body && <p className="text-sm text-gray-600 line-clamp-2">{slide.body}</p>}
                   {slide.buttonLabel && slide.buttonUrl && (
-                    <p className="text-xs text-gray-500">
+                    <p className="text-sm text-gray-500">
                       Nút: “{slide.buttonLabel}” → {slide.buttonTarget ? `${slide.buttonTarget.type === 'lesson' ? 'Bài học' : slide.buttonTarget.type === 'news' ? 'Tin tức' : 'Liên kết'}: ${slide.buttonTarget.type === 'url' ? slide.buttonTarget.href : slide.buttonTarget.label}` : 'liên kết không còn hợp lệ (bài/tin đã ẩn hoặc xóa)'}
                     </p>
                   )}
@@ -419,7 +419,7 @@ export const HeroSlidesAdmin: React.FC = () => {
             <h4 className="text-lg font-extrabold text-gray-900">{editingId === 'new' ? 'Thêm slide' : 'Sửa slide'}</h4>
 
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Ảnh (JPG, PNG hoặc WebP, tối đa 5 MB) — <span className="font-normal">cần chọn ảnh để lưu</span>:</label>
+              <label className="block text-sm font-bold text-gray-700 mb-1">Ảnh (JPG, PNG hoặc WebP, tối đa 5 MB) — <span className="font-normal">cần chọn ảnh để lưu</span>:</label>
               {form.imageUrl && (
                 <img src={form.imageUrl} alt="" className="w-full h-40 object-cover rounded-xl mb-2 bg-gray-100" />
               )}
@@ -432,11 +432,11 @@ export const HeroSlidesAdmin: React.FC = () => {
                 }}
                 className="block w-full text-sm"
               />
-              {uploading && <p className="text-xs text-gray-500 mt-1">Đang tải ảnh lên...</p>}
+              {uploading && <p className="text-sm text-gray-500 mt-1">Đang tải ảnh lên...</p>}
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Tiêu đề (3–200 ký tự):</label>
+              <label className="block text-sm font-bold text-gray-700 mb-1">Tiêu đề (3–200 ký tự):</label>
               <input
                 type="text"
                 value={form.title}
@@ -447,7 +447,7 @@ export const HeroSlidesAdmin: React.FC = () => {
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-gray-700 mb-1">Nội dung (tối đa 1000 ký tự):</label>
+              <label className="block text-sm font-bold text-gray-700 mb-1">Nội dung (tối đa 1000 ký tự):</label>
               <textarea
                 value={form.body}
                 onChange={(e) => setForm({ ...form, body: e.target.value })}
@@ -458,7 +458,7 @@ export const HeroSlidesAdmin: React.FC = () => {
 
             <div className="space-y-3 rounded-xl border border-gray-200 p-3">
               <div>
-                <label className="block text-xs font-bold text-gray-700 mb-1">Nút bấm (tùy chọn):</label>
+                <label className="block text-sm font-bold text-gray-700 mb-1">Nút bấm (tùy chọn):</label>
                 <select
                   value={form.linkType}
                   onChange={(e) => setForm({ ...form, linkType: e.target.value as LinkType })}
@@ -473,7 +473,7 @@ export const HeroSlidesAdmin: React.FC = () => {
 
               {form.linkType !== 'none' && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Nhãn nút:</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Nhãn nút:</label>
                   <input
                     type="text"
                     value={form.buttonLabel}
@@ -486,7 +486,7 @@ export const HeroSlidesAdmin: React.FC = () => {
 
               {form.linkType === 'lesson' && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Chọn bài học:</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Chọn bài học:</label>
                   <select
                     value={form.lessonNo}
                     onChange={(e) => setForm({ ...form, lessonNo: e.target.value })}
@@ -499,13 +499,13 @@ export const HeroSlidesAdmin: React.FC = () => {
                       </option>
                     ))}
                   </select>
-                  <p className="text-xs text-gray-500 mt-1">Bài đang ẩn sẽ không hiển thị nút với khách.</p>
+                  <p className="text-sm text-gray-500 mt-1">Bài đang ẩn sẽ không hiển thị nút với khách.</p>
                 </div>
               )}
 
               {form.linkType === 'news' && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Chọn tin tức:</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Chọn tin tức:</label>
                   <select
                     value={form.newsId}
                     onChange={(e) => setForm({ ...form, newsId: e.target.value })}
@@ -523,7 +523,7 @@ export const HeroSlidesAdmin: React.FC = () => {
 
               {form.linkType === 'url' && (
                 <div>
-                  <label className="block text-xs font-bold text-gray-700 mb-1">Đường dẫn (https://... hoặc /trang):</label>
+                  <label className="block text-sm font-bold text-gray-700 mb-1">Đường dẫn (https://... hoặc /trang):</label>
                   <input
                     type="text"
                     value={form.buttonUrl}
@@ -554,7 +554,7 @@ export const HeroSlidesAdmin: React.FC = () => {
                 {saving ? 'Đang lưu...' : 'Lưu slide'}
               </button>
             </div>
-            {!form.imageUrl && <p className="text-xs text-gray-500">Cần chọn ảnh trước khi lưu.</p>}
+            {!form.imageUrl && <p className="text-sm text-gray-500">Cần chọn ảnh trước khi lưu.</p>}
           </form>
         </div>
       )}

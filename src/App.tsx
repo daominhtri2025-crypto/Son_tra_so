@@ -16,9 +16,28 @@ import { AccessDenied } from './components/AccessDenied';
 import { LoginModal } from './components/LoginModal';
 import { ForcedChangePasswordModal } from './components/ForcedChangePasswordModal';
 import { ProfileSettingsModal } from './components/ProfileSettingsModal';
-import { WelcomeLanding } from './components/WelcomeLanding';
+import { HeroSlider } from './components/HeroSlider';
+import { NewsDetailModal } from './components/NewsDetailModal';
 import { apiClient } from './services/apiClient';
-import { Heart, AlertCircle, CheckCircle2, X } from 'lucide-react';
+import { mergeProgress } from './utils/rules';
+import { useFontScale } from './shared/a11y/fontScale';
+import { navigate, PATHS, usePath } from './shared/navigation';
+import { loadPersona, Persona, savePersona } from './shared/persona';
+import {
+  clearGuestProgress,
+  GUEST_LEARNER_ID,
+  GuestProgress,
+  loadGuestProgress,
+  saveGuestProgress,
+  toMergeItems,
+} from './shared/guestProgress';
+import { WhoAmI } from './features/persona/WhoAmI';
+import { EasyMode } from './features/easy-mode/EasyMode';
+import { Emergency } from './features/support/Emergency';
+import { PrivacyPage } from './features/privacy/PrivacyPage';
+import { CardLogin } from './features/auth/CardLogin';
+import { CardIssuer } from './features/volunteer/CardIssuer';
+import { Heart, AlertCircle, CheckCircle2, X, LogIn } from 'lucide-react';
 
 /** Phiên đăng nhập nằm trong cookie HttpOnly; giao diện chỉ cần biết là đang có phiên. */
 const SESSION_ACTIVE = 'server-session';
@@ -84,7 +103,13 @@ async function lessonPayload(lesson: Partial<Lesson>): Promise<Record<string, un
 
 export default function App() {
   const [currentRole, setCurrentRole] = useState<Role>('learner');
-  const [isLargeFont, setIsLargeFont] = useState<boolean>(false);
+  const [fontScale, setFontScale] = useFontScale();
+  const path = usePath();
+  const [persona, setPersona] = useState<Persona | null>(loadPersona);
+  // B1: tiến độ khi chưa đăng nhập, lưu trên trình duyệt
+  const [guestProgress, setGuestProgress] = useState<GuestProgress[]>(loadGuestProgress);
+  const [volunteerTab, setVolunteerTab] = useState<'assessments' | 'cards'>('assessments');
+  const [openHeroNews, setOpenHeroNews] = useState<NewsItem | null>(null);
   const [bootstrapped, setBootstrapped] = useState<boolean>(false);
   const [notice, setNotice] = useState<Notice>(null);
   const [resetToken, setResetToken] = useState<string | null>(null);
@@ -137,8 +162,19 @@ export default function App() {
   /** Nạp dữ liệu riêng theo vai trò sau khi đăng nhập hoặc khi tải lại trang. */
   const loadPrivateData = useCallback(async (user: UserContext) => {
     if (user.role === 'learner') {
-      const res = await apiClient.request<{ progress: LearnerProgress[] }>({ method: 'GET', path: '/progress' });
-      if (res.status === 200) setProgress(res.body.progress);
+      const pending = loadGuestProgress();
+      const res =
+        pending.length > 0
+          ? await apiClient.request<{ progress: LearnerProgress[] }>({ method: 'POST', path: '/progress/merge', body: { items: toMergeItems(pending) } })
+          : await apiClient.request<{ progress: LearnerProgress[] }>({ method: 'GET', path: '/progress' });
+      if (res.status === 200) {
+        setProgress(res.body.progress);
+        if (pending.length > 0) {
+          clearGuestProgress();
+          setGuestProgress([]);
+          setNotice({ type: 'success', text: `Đã chuyển ${pending.length} bài đã học trên máy này vào tài khoản.` });
+        }
+      }
     }
     if (user.role === 'volunteer' || user.role === 'admin') {
       const [asm, lrn] = await Promise.all([
@@ -242,6 +278,60 @@ export default function App() {
     setDeniedAttempt(null);
     clearPrivateData();
     setCurrentRole('learner');
+  };
+
+  // ---------------------------------------------------------------- Khách (B1)
+  const updateGuest = (lessonNo: number, change: Partial<GuestProgress>) => {
+    setGuestProgress((prev) => {
+      const current = prev.find((p) => p.lesson === lessonNo);
+      const merged: GuestProgress = {
+        ...mergeProgress(current, { learner: GUEST_LEARNER_ID, lesson: lessonNo, ...change }),
+        proof: change.proof ?? current?.proof,
+      };
+      const next = [...prev.filter((p) => p.lesson !== lessonNo), merged];
+      saveGuestProgress(next);
+      return next;
+    });
+  };
+
+  const handleGuestAnswer = async (lessonNo: number, choice: number): Promise<AnswerResult | null> => {
+    const res = await apiClient.request<AnswerResult & { proof: string | null }>({
+      method: 'POST',
+      path: `/lessons/${lessonNo}/check`,
+      body: { choice },
+    });
+    if (res.status !== 200) {
+      flash('error', res.body.error || 'Không chấm được câu trả lời.');
+      return null;
+    }
+    updateGuest(lessonNo, res.body.correct ? { read: 1, score: 1, proof: res.body.proof ?? undefined } : { read: 1 });
+    return { correct: res.body.correct, correctChoice: res.body.correctChoice, explanation: res.body.explanation };
+  };
+
+  const isGuest = !currentUser;
+  const learnerProgress = isGuest ? guestProgress : progress;
+  const onLearnerProgress = (updated: LearnerProgress) =>
+    isGuest ? updateGuest(updated.lesson, { read: updated.read, done: updated.done }) : handleUpdateProgress(updated);
+  const onLearnerAnswer = (lessonNo: number, choice: number) =>
+    isGuest ? handleGuestAnswer(lessonNo, choice) : handleSubmitAnswer(lessonNo, choice);
+  const markProgress = (lessonNo: number, change: { read?: number; done?: number }) => {
+    if (isGuest) {
+      updateGuest(lessonNo, change);
+      return;
+    }
+    const current = progress.find((p) => p.lesson === lessonNo);
+    void handleUpdateProgress(mergeProgress(current, { learner: currentUser!.id, lesson: lessonNo, ...change }));
+  };
+
+  const choosePersona = (next: Persona | null) => {
+    setPersona(next);
+    savePersona(next);
+    if (next && next.fontScale > fontScale) setFontScale(next.fontScale);
+  };
+
+  const openLesson = (lessonNo: number) => {
+    setFocusLessonNo(lessonNo);
+    setTimeout(() => document.getElementById('active-lesson-viewer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
   };
 
   // ---------------------------------------------------------------- Học viên
@@ -414,7 +504,7 @@ export default function App() {
   };
 
   return (
-    <div className={`min-h-screen bg-slate-100 flex flex-col font-sans ${isLargeFont ? 'text-lg' : 'text-base'}`}>
+    <div className="min-h-screen bg-slate-100 flex flex-col font-sans text-base">
       <Header
         currentRole={deniedAttempt ? (deniedAttempt.targetRole as Role) : currentRole}
         currentUser={currentUser}
@@ -422,8 +512,8 @@ export default function App() {
         onOpenLogin={() => setIsLoginModalOpen(true)}
         onLogout={handleLogout}
         onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
-        isLargeFont={isLargeFont}
-        onToggleLargeFont={() => setIsLargeFont((prev) => !prev)}
+        fontScale={fontScale}
+        onFontScale={setFontScale}
       />
 
       {notice && (
@@ -448,8 +538,34 @@ export default function App() {
       )}
 
       <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
-        {!bootstrapped ? (
-          <p className="text-center text-gray-500 py-16">Đang tải dữ liệu…</p>
+        {path === PATHS.emergency ? (
+          <Emergency />
+        ) : !bootstrapped ? (
+          <p className="text-center text-gray-700 py-16">Đang tải dữ liệu…</p>
+        ) : path === PATHS.privacy ? (
+          <PrivacyPage
+            currentUser={currentUser}
+            onOpenLogin={() => setIsLoginModalOpen(true)}
+            onDeleted={(message) => {
+              setCurrentUser(null);
+              clearPrivateData();
+              setCurrentRole('learner');
+              flash('success', message);
+              navigate(PATHS.home);
+            }}
+          />
+        ) : path === PATHS.cardLogin ? (
+          <CardLogin onLoginSuccess={handleLoginSuccess} />
+        ) : path === PATHS.easy || path.startsWith(PATHS.easy + '/') ? (
+          <EasyMode
+            path={path}
+            lessons={lessons}
+            progress={learnerProgress}
+            learnerId={currentUser?.id ?? GUEST_LEARNER_ID}
+            persona={persona}
+            onMarkProgress={markProgress}
+            onSubmitAnswer={onLearnerAnswer}
+          />
         ) : deniedAttempt ? (
           <AccessDenied
             currentRole={currentUser?.role || 'learner'}
@@ -464,41 +580,77 @@ export default function App() {
               setIsLoginModalOpen(true);
             }}
           />
-        ) : !currentUser ? (
-          <WelcomeLanding
-            onLoginSuccess={handleLoginSuccess}
-            news={news}
-            heroSlides={heroSlides}
-            onOpenLesson={(no) => {
-              setFocusLessonNo(no);
-              setIsLoginModalOpen(true);
-            }}
-            isLargeFont={isLargeFont}
-          />
         ) : (
           <>
             {currentRole === 'learner' && (
-              <LearnerPortal
-                currentUser={currentUser}
-                lessons={lessons}
-                progress={progress}
-                onUpdateProgress={handleUpdateProgress}
-                onSubmitAnswer={handleSubmitAnswer}
-                news={news}
-                focusLessonNo={focusLessonNo}
-                isLargeFont={isLargeFont}
-              />
+              <div className="space-y-6">
+                {isGuest && heroSlides.length > 0 && (
+                  <HeroSlider
+                    slides={heroSlides}
+                    onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
+                    onOpenLesson={openLesson}
+                  />
+                )}
+                {isGuest && (
+                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl border border-gray-300 p-4">
+                    <p className="text-base text-gray-800">
+                      Bác học ngay được, không cần tài khoản. Đăng nhập để giữ kết quả khi đổi điện thoại.
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => setIsLoginModalOpen(true)}
+                      className="shrink-0 min-h-[48px] px-5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-bold flex items-center gap-2"
+                    >
+                      <LogIn className="w-5 h-5" aria-hidden="true" /> Đăng nhập
+                    </button>
+                  </div>
+                )}
+                {(isGuest || currentUser?.role === 'learner') && (
+                  <WhoAmI persona={persona} onChoose={choosePersona} lessons={lessons} progress={learnerProgress} onOpenLesson={openLesson} />
+                )}
+                <LearnerPortal
+                  currentUser={currentUser}
+                  lessons={lessons}
+                  progress={learnerProgress}
+                  onUpdateProgress={onLearnerProgress}
+                  onSubmitAnswer={onLearnerAnswer}
+                  news={news}
+                  focusLessonNo={focusLessonNo}
+                />
+              </div>
             )}
             {currentRole === 'volunteer' && (
-              <AssessmentPortal
-                assessments={assessments}
-                onAddAssessment={handleAddAssessment}
-                learners={learners}
-                accounts={accounts}
-                staffEmails={staffEmails}
-                onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
-                isLargeFont={isLargeFont}
-              />
+              <div className="space-y-6">
+                <div role="tablist" aria-label="Công việc tình nguyện viên" className="bg-white rounded-3xl border border-gray-200 p-2 flex gap-2">
+                  {([
+                    ['assessments', 'Phiếu quan sát'],
+                    ['cards', 'Cấp thẻ học viên'],
+                  ] as const).map(([tab, label]) => (
+                    <button
+                      key={tab}
+                      type="button"
+                      role="tab"
+                      aria-selected={volunteerTab === tab}
+                      onClick={() => setVolunteerTab(tab)}
+                      className={`min-h-[44px] px-4 rounded-2xl font-bold ${volunteerTab === tab ? 'bg-emerald-800 text-white' : 'text-gray-800 hover:bg-gray-100'}`}
+                    >
+                      {label}
+                    </button>
+                  ))}
+                </div>
+                {volunteerTab === 'assessments' ? (
+                  <AssessmentPortal
+                    assessments={assessments}
+                    onAddAssessment={handleAddAssessment}
+                    learners={learners}
+                    accounts={accounts}
+                    staffEmails={staffEmails}
+                    onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
+                  />
+                ) : (
+                  <CardIssuer />
+                )}
+              </div>
             )}
             {currentRole === 'admin' && (
               <AdminPortal
@@ -521,7 +673,6 @@ export default function App() {
                 onSyncNews={handleSyncNews}
                 sessionToken={sessionToken}
                 learners={learners}
-                isLargeFont={isLargeFont}
               />
             )}
           </>
@@ -539,6 +690,8 @@ export default function App() {
           onClose={() => setResetToken(null)}
         />
       )}
+
+      {openHeroNews && <NewsDetailModal item={openHeroNews} onClose={() => setOpenHeroNews(null)} />}
 
       <LoginModal isOpen={isLoginModalOpen} onClose={() => setIsLoginModalOpen(false)} onLoginSuccess={handleLoginSuccess} />
 
@@ -571,15 +724,19 @@ export default function App() {
         />
       )}
 
-      <footer className="bg-slate-900 text-slate-400 py-6 border-t border-slate-800 mt-12 text-xs sm:text-sm">
+      <footer className="bg-slate-900 text-slate-300 py-6 border-t border-slate-800 mt-12 text-sm">
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <div>
             <div className="font-bold text-slate-200">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</div>
-            <p className="text-slate-500 mt-0.5">
+            <p className="text-slate-300 mt-0.5">
               Chủ website nghiên cứu: <strong>Mr. Phạm Phú Anh - Mr. Đào Ngọc Tuấn Anh</strong>
             </p>
           </div>
-          <div className="flex items-center gap-2 text-slate-400">
+          <div className="flex items-center gap-2 text-slate-300">
+            <a href={PATHS.privacy} className="underline hover:text-white">
+              Quyền riêng tư
+            </a>
+            <span aria-hidden="true">·</span>
             <span>Đồng hành cùng người dân phường Sơn Trà</span>
             <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
           </div>

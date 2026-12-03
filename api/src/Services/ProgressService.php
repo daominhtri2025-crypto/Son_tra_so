@@ -9,6 +9,7 @@ use SonTra\Repositories\LessonRepository;
 use SonTra\Repositories\ProgressRepository;
 use SonTra\Support\Clock;
 use SonTra\Support\HttpException;
+use SonTra\Support\Secrets;
 use SonTra\Support\Validator;
 
 /** Tiến độ học viên: chỉ học viên ghi được tiến độ của chính mình; hợp nhất theo Quy tắc 4.1. */
@@ -65,6 +66,9 @@ final class ProgressService
         ]);
     }
 
+    /** Số mục tối đa trong một lần gộp tiến độ của khách. */
+    private const MERGE_LIMIT = 500;
+
     /**
      * Chấm câu trắc nghiệm trên máy chủ (Quy tắc 4.17). Chỉ bài đang hiện mới được chấm.
      *
@@ -73,14 +77,7 @@ final class ProgressService
     public function answerQuiz(array $account, int $lessonNo, mixed $choice): array
     {
         $this->assertLearner($account);
-        $lesson = $this->lessons->find($lessonNo);
-        if ($lesson === null || $lesson['deleted_at'] !== null || (int) $lesson['hidden'] === 1) {
-            throw new HttpException(404, 'Bài học không tồn tại hoặc đang ẩn.');
-        }
-        $quiz = json_decode((string) $lesson['quiz_json'], true, 512, JSON_THROW_ON_ERROR);
-        $selected = Validator::int($choice, 'Lựa chọn', 0, count($quiz['options']) - 1);
-
-        $correct = $selected === (int) $quiz['correctChoice'];
+        ['correct' => $correct, 'correctChoice' => $correctChoice, 'explanation' => $explanation] = $this->grade($lessonNo, $choice);
         $merged = Rules::mergeProgress(
             $this->progress->find($account['id'], $lessonNo),
             ['read' => 1, 'done' => 0, 'score' => $correct ? 1 : 0],
@@ -90,8 +87,8 @@ final class ProgressService
 
         return [
             'correct' => $correct,
-            'correctChoice' => (int) $quiz['correctChoice'],
-            'explanation' => (string) $quiz['explanation'],
+            'correctChoice' => $correctChoice,
+            'explanation' => $explanation,
             'progress' => $this->view([
                 'learner_id' => $account['id'],
                 'lesson_no' => $lessonNo,
@@ -102,6 +99,68 @@ final class ProgressService
                 'updated_at' => Clock::nowUtc(),
             ]),
         ];
+    }
+
+    /**
+     * Chấm cho khách chưa đăng nhập (B1): không ghi CSDL. Trả lời đúng thì kèm "proof" (HMAC của máy chủ)
+     * để khi đăng nhập, điểm này được gộp vào tài khoản mà client không tự khai được.
+     *
+     * @return array{correct: bool, correctChoice: int, explanation: string, proof: ?string}
+     */
+    public function checkAnswer(int $lessonNo, mixed $choice): array
+    {
+        $result = $this->grade($lessonNo, $choice);
+        return $result + ['proof' => $result['correct'] ? self::quizProof($lessonNo) : null];
+    }
+
+    /**
+     * Gộp tiến độ học khi chưa đăng nhập (lưu trên trình duyệt) vào tài khoản theo Quy tắc 4.1 (lấy giá trị lớn nhất).
+     * Điểm chỉ được nhận khi kèm proof hợp lệ; bài không tồn tại thì bỏ qua.
+     *
+     * @return list<array<string, mixed>>
+     */
+    public function mergeGuest(array $account, mixed $items): array
+    {
+        $this->assertLearner($account);
+        if (!is_array($items) || !array_is_list($items) || count($items) > self::MERGE_LIMIT) {
+            throw new HttpException(400, 'Dữ liệu tiến độ không hợp lệ.');
+        }
+        foreach ($items as $item) {
+            if (!is_array($item) || !is_int($item['lesson'] ?? null) || $this->lessons->find($item['lesson']) === null) {
+                continue;
+            }
+            $lessonNo = $item['lesson'];
+            $proof = is_string($item['proof'] ?? null) ? $item['proof'] : '';
+            $incoming = [
+                'read' => !empty($item['read']) ? 1 : 0,
+                'done' => !empty($item['done']) ? 1 : 0,
+                'score' => !empty($item['score']) && hash_equals(self::quizProof($lessonNo), $proof) ? 1 : 0,
+            ];
+            $merged = Rules::mergeProgress($this->progress->find($account['id'], $lessonNo), $incoming, Clock::nowUtc());
+            $this->progress->save($account['id'], $lessonNo, $merged);
+        }
+        return $this->forLearner($account);
+    }
+
+    /** @return array{correct: bool, correctChoice: int, explanation: string} */
+    private function grade(int $lessonNo, mixed $choice): array
+    {
+        $lesson = $this->lessons->find($lessonNo);
+        if ($lesson === null || $lesson['deleted_at'] !== null || (int) $lesson['hidden'] === 1) {
+            throw new HttpException(404, 'Bài học không tồn tại hoặc đang ẩn.');
+        }
+        $quiz = json_decode((string) $lesson['quiz_json'], true, 512, JSON_THROW_ON_ERROR);
+        $selected = Validator::int($choice, 'Lựa chọn', 0, count($quiz['options']) - 1);
+        return [
+            'correct' => $selected === (int) $quiz['correctChoice'],
+            'correctChoice' => (int) $quiz['correctChoice'],
+            'explanation' => (string) $quiz['explanation'],
+        ];
+    }
+
+    private static function quizProof(int $lessonNo): string
+    {
+        return Secrets::hmac('quiz-correct', (string) $lessonNo);
     }
 
     private function assertLearner(array $account): void

@@ -1,1 +1,25 @@
 @import "tailwindcss";
+
+/* B3: cỡ chữ gốc do người dùng chọn (100/125/150%) được đặt trên <html> bằng fontScale.ts; mọi rem phóng theo. */
+html {
+  -webkit-text-size-adjust: 100%;
+}
+
+/* In thẻ học viên: chỉ in khung #print-card, đúng cỡ thẻ ngang. */
+@media print {
+  body * {
+    visibility: hidden;
+  }
+  #print-card,
+  #print-card * {
+    visibility: visible;
+  }
+  #print-card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    width: 90mm;
+    border: 1px solid #000;
+    font-size: 11pt;
+  }
+}

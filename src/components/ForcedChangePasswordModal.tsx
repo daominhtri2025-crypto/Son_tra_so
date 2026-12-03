@@ -75,7 +75,7 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
             <ShieldAlert className="w-6 h-6" />
           </div>
           <div>
-            <span className="text-xs font-bold text-amber-700 font-mono uppercase bg-amber-50 px-2 py-0.5 rounded">
+            <span className="text-sm font-bold text-amber-700 font-mono uppercase bg-amber-50 px-2 py-0.5 rounded">
               Yêu cầu bắt buộc (FR-AUTH-07)
             </span>
             <h3 className="text-xl font-black text-gray-900 mt-0.5">
@@ -84,17 +84,17 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
           </div>
         </div>
 
-        <p className="text-xs sm:text-sm text-gray-600 leading-relaxed">
+        <p className="text-sm text-gray-600 leading-relaxed">
           Tài khoản <strong>{user.email}</strong> vừa được cấp mới hoặc đặt lại. Theo <strong>Quy tắc nghiệp vụ 4.14</strong>, bạn bắt buộc phải thiết lập mật khẩu cá nhân mới trước khi sử dụng các chức năng của hệ thống.
         </p>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">
+            <label className="block text-sm font-bold text-gray-700 mb-1">
               Mật khẩu mới (10 - 200 ký tự):
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+              <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
               <input
                 type="password"
                 value={newPassword}
@@ -109,11 +109,11 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
           </div>
 
           <div>
-            <label className="block text-xs font-bold text-gray-700 mb-1">
+            <label className="block text-sm font-bold text-gray-700 mb-1">
               Xác nhận lại mật khẩu mới:
             </label>
             <div className="relative">
-              <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-400" />
+              <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
               <input
                 type="password"
                 value={confirmPassword}
@@ -128,7 +128,7 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
           </div>
 
           {errorMessage && (
-            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-start gap-2">
+            <div className="p-3 rounded-xl bg-rose-50 border border-rose-200 text-rose-800 text-sm flex items-start gap-2">
               <AlertCircle className="w-4 h-4 text-rose-600 shrink-0 mt-0.5" />
               <span>{errorMessage}</span>
             </div>

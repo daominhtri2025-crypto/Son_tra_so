@@ -11,6 +11,7 @@ use SonTra\Http\Response;
 use SonTra\Http\SessionCookie;
 use SonTra\Services\AccountService;
 use SonTra\Services\AuthService;
+use SonTra\Services\CardLoginService;
 use SonTra\Services\PasswordResetService;
 use SonTra\Support\HttpException;
 use SonTra\Support\Validator;
@@ -23,6 +24,7 @@ final class AuthController
         private readonly AuthService $auth,
         private readonly AccountService $accounts,
         private readonly PasswordResetService $resets,
+        private readonly CardLoginService $cards,
     ) {
     }
 
@@ -41,6 +43,7 @@ final class AuthController
             (string) ($req->body['email'] ?? ''),
             (string) ($req->body['password'] ?? ''),
             (string) ($req->body['fullName'] ?? ''),
+            ($req->body['acceptPrivacy'] ?? false) === true,
             $req->ip,
         );
         return $this->session(201, $result);
@@ -58,6 +61,18 @@ final class AuthController
             throw new HttpException(400, 'Vui lòng nhập đầy đủ email và mật khẩu.');
         }
         return $this->session(200, $this->auth->loginWithPassword($email, $password, $req->ip));
+    }
+
+    /** POST /auth/card {token, pin} — quét thẻ QR rồi nhập PIN (B2). */
+    public function cardLogin(Request $req, array $params): Response
+    {
+        return $this->session(200, $this->cards->loginWithCard($req->body['token'] ?? null, $req->body['pin'] ?? null, $req->ip));
+    }
+
+    /** POST /auth/phone {phone, pin} — số điện thoại + PIN (Đ3). */
+    public function phoneLogin(Request $req, array $params): Response
+    {
+        return $this->session(200, $this->cards->loginWithPhone($req->body['phone'] ?? null, $req->body['pin'] ?? null, $req->ip));
     }
 
     public function google(Request $req, array $params): Response

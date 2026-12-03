@@ -38,6 +38,10 @@ RewriteRule ^ index.html [L]
   Header always set Referrer-Policy "strict-origin-when-cross-origin"
   Header always set Permissions-Policy "camera=(), microphone=(), geolocation=()"
   Header always set Strict-Transport-Security "max-age=31536000; includeSubDomains"
+  # Service Worker phải luôn được kiểm tra bản mới, không lưu theo quy tắc 7 ngày của JavaScript.
+  <Files "sw.js">
+    Header set Cache-Control "no-cache"
+  </Files>
 </IfModule>
 
 <IfModule mod_expires.c>
