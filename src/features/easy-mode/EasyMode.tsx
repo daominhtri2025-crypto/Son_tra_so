@@ -9,7 +9,6 @@
 import React, { useEffect, useState } from 'react';
 import { AnswerResult, Lesson, LearnerProgress } from '../../types';
 import { LessonContent } from '../learn/LessonSteps';
-import { Persona } from '../../shared/persona';
 import { navigate, PATHS } from '../../shared/navigation';
 import { useSupportInfo } from '../../shared/support';
 import { describePhone } from '../../shared/phone/phoneFormat';
@@ -22,14 +21,13 @@ interface EasyModeProps {
   lessons: Lesson[];
   progress: LearnerProgress[];
   learnerId: string;
-  persona: Persona | null;
   onMarkProgress: (lessonNo: number, change: { read?: number; done?: number }) => void;
   onSubmitAnswer: (lessonNo: number, choice: number) => Promise<AnswerResult | null>;
 }
 
 const LESSON_PATH = /^\/de\/bai\/(\d+)$/;
 
-export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, learnerId, persona, onMarkProgress, onSubmitAnswer }) => {
+export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, learnerId, onMarkProgress, onSubmitAnswer }) => {
   const match = LESSON_PATH.exec(path);
   const lesson = match ? lessons.find((l) => l.lesson === Number(match[1]) && l.hidden !== 1 && !l.deleted_at) : undefined;
   const { phone: helpPhone } = useSupportInfo();
@@ -45,7 +43,7 @@ export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, lea
           onSubmitAnswer={onSubmitAnswer}
         />
       ) : (
-        <EasyLessonList lessons={lessons} progress={progress} learnerId={learnerId} persona={persona} />
+        <EasyLessonList lessons={lessons} progress={progress} learnerId={learnerId} />
       )}
       <HelpBar phone={helpPhone} />
     </div>

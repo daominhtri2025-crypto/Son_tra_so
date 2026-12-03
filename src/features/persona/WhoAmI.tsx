@@ -6,7 +6,7 @@
 
 import React from 'react';
 import { Lesson, LearnerProgress } from '../../types';
-import { GROUPS_META } from '../../data/groups';
+import { areaLabelOf, inLearningOrder } from '../learn/lessonCatalog';
 import { PERSONAS, Persona } from '../../shared/persona';
 import { navigate, PATHS } from '../../shared/navigation';
 import { Compass, PlayCircle, RefreshCw, Footprints } from 'lucide-react';
@@ -23,7 +23,8 @@ interface WhoAmIProps {
 function suggestedLessons(persona: Persona, lessons: Lesson[], progress: LearnerProgress[]): Lesson[] {
   const done = new Set(progress.filter((p) => p.done === 1).map((p) => p.lesson));
   const visible = lessons.filter((l) => l.hidden !== 1 && !l.deleted_at && !done.has(l.lesson));
-  return persona.groups.flatMap((g) => visible.filter((l) => l.group_no === g).sort((a, b) => a.lesson - b.lesson)).slice(0, 3);
+  const ordered = inLearningOrder(visible);
+  return persona.groups.flatMap((g) => ordered.filter((l) => l.group_no === g)).slice(0, 3);
 }
 
 export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, progress, onOpenLesson }) => {
@@ -55,14 +56,13 @@ export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, prog
   }
 
   const picks = suggestedLessons(persona, lessons, progress);
-  const groupNames = persona.groups.slice(0, 3).map((g) => GROUPS_META.find((m) => m.id === g)?.name.replace(/^Nhóm \d+: /, '') ?? '');
 
   return (
     <section aria-labelledby="who-am-i-title" className="bg-ocean-50 rounded-3xl border-2 border-ocean-700 p-5 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 id="who-am-i-title" className="text-xl font-black text-gray-900">Gợi ý cho: {persona.label.replace(/^Tôi /, 'người ')}</h2>
-          <p className="text-gray-800 text-base">Nên học theo thứ tự: {groupNames.join(' → ')}.</p>
+          <p className="text-gray-800 text-base">Nên học các bài dưới đây trước.</p>
         </div>
         <button
           type="button"
@@ -96,6 +96,7 @@ export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, prog
                 <span>
                   <span className="block text-sm font-bold text-ocean-900">Bài gợi ý {i + 1}</span>
                   <span className="block text-base font-bold text-gray-900">{lesson.title}</span>
+                  <span className="block text-sm text-gray-700">{areaLabelOf(lesson)}</span>
                 </span>
               </button>
             </li>

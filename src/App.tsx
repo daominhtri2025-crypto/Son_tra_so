@@ -593,7 +593,6 @@ export default function App() {
             lessons={learnerLessons}
             progress={learnerProgress}
             learnerId={currentUser?.id ?? GUEST_LEARNER_ID}
-            persona={persona}
             onMarkProgress={markProgress}
             onSubmitAnswer={onLearnerAnswer}
           />
