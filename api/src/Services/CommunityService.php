@@ -72,7 +72,7 @@ final class CommunityService
     /** @param array<string, mixed> $row */
     private function view(array $row): array
     {
-        return ['id' => (int) $row['id'], 'name' => $row['name']];
+        return ['id' => (int) $row['id'], 'name' => $row['name'], 'isPilot' => (int) ($row['is_pilot'] ?? 0) === 1];
     }
 
     private function assertAdmin(array $account): void

@@ -51,6 +51,7 @@ final class LessonService
         $published = $this->content->published((int) $row['lesson_no']);
         return $this->view($row + ['variants' => $this->content->variants((int) $row['lesson_no'])]) + [
             'status' => $row['status'],
+            'review_tag' => $row['review_tag'],
             'review_version_id' => $row['review_version_id'] !== null ? (int) $row['review_version_id'] : null,
             'published_version_id' => $published['version_id'] ?? null,
             'published_at' => Clock::toIso($published['published_at'] ?? null),
@@ -288,6 +289,8 @@ final class LessonService
             'created' => Clock::toIso($row['created_at']),
             'updated' => Clock::toIso($row['updated_at']),
             'variants' => $row['variants'] ?? [],
+            'area_code' => $row['area_code'] ?? null,
+            'audience' => $row['audience'] ?? 'learner',
         ];
     }
 }

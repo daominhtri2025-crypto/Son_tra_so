@@ -33,6 +33,7 @@ import { WhoAmI } from './features/persona/WhoAmI';
 import { EasyMode } from './features/easy-mode/EasyMode';
 import { Emergency } from './features/support/Emergency';
 import { PrivacyPage } from './features/privacy/PrivacyPage';
+import { BundleProgress } from './features/learn/BundleProgress';
 import { CardLogin } from './features/auth/CardLogin';
 import { CallbackForm } from './features/support/CallbackForm';
 import { Heart, AlertCircle, CheckCircle2, X, LogIn } from 'lucide-react';
@@ -43,6 +44,8 @@ const AdminPortal = lazy(() => import('./components/AdminPortal').then((m) => ({
 const CardIssuer = lazy(() => import('./features/volunteer/CardIssuer').then((m) => ({ default: m.CardIssuer })));
 const SupportQueue = lazy(() => import('./features/support/SupportQueue').then((m) => ({ default: m.SupportQueue })));
 const ClassesPanel = lazy(() => import('./features/classes/ClassesPanel').then((m) => ({ default: m.ClassesPanel })));
+const ObservationForm = lazy(() => import('./features/pilot/ObservationForm').then((m) => ({ default: m.ObservationForm })));
+const BatchCards = lazy(() => import('./features/pilot/BatchCards').then((m) => ({ default: m.BatchCards })));
 const ReviewerPortal = lazy(() => import('./features/editorial/ReviewerPortal').then((m) => ({ default: m.ReviewerPortal })));
 
 /** Phiên đăng nhập nằm trong cookie HttpOnly; giao diện chỉ cần biết là đang có phiên. */
@@ -114,7 +117,7 @@ export default function App() {
   const [persona, setPersona] = useState<Persona | null>(loadPersona);
   // B1: tiến độ khi chưa đăng nhập, lưu trên trình duyệt
   const [guestProgress, setGuestProgress] = useState<GuestProgress[]>(loadGuestProgress);
-  const [volunteerTab, setVolunteerTab] = useState<'assessments' | 'cards' | 'support' | 'classes'>('assessments');
+  const [volunteerTab, setVolunteerTab] = useState<'assessments' | 'observe' | 'cards' | 'batch' | 'support' | 'classes'>('observe');
   const [openHeroNews, setOpenHeroNews] = useState<NewsItem | null>(null);
   // Liên kết chia sẻ /bai/<số> (ví dụ từ nhóm Zalo) mở thẳng bài đó.
   const sharedLessonNo = lessonNoFromPath(path);
@@ -623,6 +626,9 @@ export default function App() {
                   </div>
                 )}
                 {(isGuest || currentUser?.role === 'learner') && (
+                  <BundleProgress lessons={lessons} progress={learnerProgress} onOpenLesson={openLesson} />
+                )}
+                {(isGuest || currentUser?.role === 'learner') && (
                   <WhoAmI persona={persona} onChoose={choosePersona} lessons={lessons} progress={learnerProgress} onOpenLesson={openLesson} />
                 )}
                 <LearnerPortal
@@ -641,8 +647,10 @@ export default function App() {
               <div className="space-y-6">
                 <div role="tablist" aria-label="Công việc tình nguyện viên" className="bg-white rounded-3xl border border-gray-200 p-2 flex gap-2">
                   {([
-                    ['assessments', 'Phiếu quan sát'],
+                    ['observe', 'Phiếu trước – sau'],
                     ['cards', 'Cấp thẻ học viên'],
+                    ['batch', 'In thẻ hàng loạt'],
+                    ['assessments', 'Phiếu 5 nhiệm vụ (cũ)'],
                     ['support', 'Nhờ gọi lại'],
                     ['classes', 'Lớp học & in phiếu'],
                   ] as const).map(([tab, label]) => (
@@ -658,7 +666,11 @@ export default function App() {
                     </button>
                   ))}
                 </div>
-                {volunteerTab === 'support' ? (
+                {volunteerTab === 'observe' ? (
+                  <ObservationForm />
+                ) : volunteerTab === 'batch' ? (
+                  <BatchCards />
+                ) : volunteerTab === 'support' ? (
                   <SupportQueue />
                 ) : volunteerTab === 'classes' ? (
                   <ClassesPanel lessons={lessons} />

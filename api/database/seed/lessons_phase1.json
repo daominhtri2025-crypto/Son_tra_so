@@ -1,0 +1,1866 @@
+{
+ "lessons": [
+  {
+   "lesson": 9,
+   "title": "Gọi điện thoại và nghe máy",
+   "group_no": 1,
+   "area_code": "M0",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Gọi cho người thân và nghe được khi có người gọi đến.\n\n1. Mở ứng dụng Điện thoại (biểu tượng hình ống nghe).\n2. Chọn Danh bạ, chạm vào tên người thân, rồi chạm biểu tượng ống nghe để gọi.\n3. Hoặc chọn Bàn phím, bấm từng số, rồi chạm nút gọi màu xanh.\n4. Khi có cuộc gọi đến, chạm nút xanh để nghe, nút đỏ để từ chối. Một số máy phải vuốt nút sang bên.\n5. Muốn nghe rõ hơn, chạm biểu tượng loa ngoài. Nói xong chạm nút đỏ để kết thúc.",
+   "quiz": {
+    "question": "Khi có số lạ gọi đến mà bác không quen, bác nên làm gì?",
+    "options": [
+     "Nghe máy và làm theo mọi yêu cầu của người gọi",
+     "Không vội làm theo yêu cầu, có thể từ chối hoặc hỏi lại người thân",
+     "Đọc ngay số thẻ ngân hàng cho họ",
+     "Chuyển tiền để được giúp"
+    ],
+    "correctChoice": 1,
+    "explanation": "Người lạ gọi đến chưa chắc đáng tin. Bác cứ bình tĩnh, không đọc mã OTP hay số thẻ, và hỏi lại người thân trước khi làm theo."
+   },
+   "next_step": "Bác nhờ người thân gọi thử cho bác, rồi bác tự bấm nghe và tự gọi lại.",
+   "variants": {
+    "easy": {
+     "goal": "Gọi cho người thân và nghe được khi có người gọi đến.",
+     "prepare": null,
+     "safety_note": null,
+     "practice": "Tự gọi cho một người thân và nghe lại cuộc gọi của họ.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng có hình ống nghe (Điện thoại).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm vào tên người thân trong danh bạ, rồi chạm hình ống nghe màu xanh để gọi.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi có người gọi đến, vuốt hoặc chạm vào nút màu xanh để nghe, nút màu đỏ để từ chối.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Muốn tắt máy sau khi nói xong, chạm nút màu đỏ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Gọi cho người thân và nghe được khi có người gọi đến.",
+     "prepare": null,
+     "safety_note": null,
+     "practice": "Tự gọi cho một người thân và nghe lại cuộc gọi của họ.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng Điện thoại (biểu tượng hình ống nghe).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn Danh bạ, chạm vào tên người thân, rồi chạm biểu tượng ống nghe để gọi.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Hoặc chọn Bàn phím, bấm từng số, rồi chạm nút gọi màu xanh.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi có cuộc gọi đến, chạm nút xanh để nghe, nút đỏ để từ chối. Một số máy phải vuốt nút sang bên.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: nghe bằng cách vuốt nút xanh sang phải, hoặc chạm 'Trả lời' khi máy đang mở."
+      },
+      {
+       "text": "Muốn nghe rõ hơn, chạm biểu tượng loa ngoài. Nói xong chạm nút đỏ để kết thúc.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 10,
+   "title": "Nhắn tin và nói để nhập chữ",
+   "group_no": 1,
+   "area_code": "M0",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Soạn tin nhắn bằng giọng nói khi gõ chữ còn chậm.\n\n1. Mở ứng dụng Tin nhắn hoặc Zalo, chọn người cần nhắn.\n2. Chạm vào ô soạn tin để bàn phím hiện lên.\n3. Chạm biểu tượng micro trên bàn phím, nói chậm, rõ từng câu ngắn. Nói 'chấm' hoặc 'phẩy' nếu cần dấu câu.\n4. Đọc lại tin nhắn. Chạm vào chỗ sai để sửa bằng bàn phím.\n5. Kiểm tra đúng người nhận rồi mới chạm nút gửi.",
+   "quiz": {
+    "question": "Trước khi chạm nút gửi, bác nên làm gì?",
+    "options": [
+     "Gửi ngay cho nhanh",
+     "Đọc lại tin và kiểm tra đúng người nhận",
+     "Xóa hết tin nhắn",
+     "Tắt điện thoại"
+    ],
+    "correctChoice": 1,
+    "explanation": "Giọng nói đôi khi bị nhận sai chữ. Đọc lại và kiểm tra người nhận giúp tin không bị gửi nhầm."
+   },
+   "next_step": "Bác thử nói một câu 'Chào con, bác khỏe' vào ô soạn tin.",
+   "variants": {
+    "easy": {
+     "goal": "Soạn tin nhắn bằng giọng nói khi gõ chữ còn chậm.",
+     "prepare": null,
+     "safety_note": null,
+     "practice": "Soạn một tin bằng giọng nói gửi cho người thân.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng Tin nhắn hoặc Zalo và chọn người cần nhắn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm vào ô soạn tin để hiện bàn phím.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm biểu tượng micro trên bàn phím, nói rõ từng câu ngắn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: biểu tượng micro nằm ở góc dưới bên phải bàn phím."
+      },
+      {
+       "text": "Đọc lại tin, sửa chữ sai nếu có, rồi mới chạm nút gửi.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Soạn tin nhắn bằng giọng nói khi gõ chữ còn chậm.",
+     "prepare": null,
+     "safety_note": null,
+     "practice": "Soạn một tin bằng giọng nói gửi cho người thân.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng Tin nhắn hoặc Zalo, chọn người cần nhắn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm vào ô soạn tin để bàn phím hiện lên.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm biểu tượng micro trên bàn phím, nói chậm, rõ từng câu ngắn. Nói 'chấm' hoặc 'phẩy' nếu cần dấu câu.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: biểu tượng micro nằm ở góc dưới bên phải bàn phím."
+      },
+      {
+       "text": "Đọc lại tin nhắn. Chạm vào chỗ sai để sửa bằng bàn phím.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Kiểm tra đúng người nhận rồi mới chạm nút gửi.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 11,
+   "title": "Cài ứng dụng từ kho ứng dụng chính thức",
+   "group_no": 1,
+   "area_code": "M0",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Biết chỗ tải ứng dụng an toàn và tránh tải ứng dụng giả.\n\n1. Mở CH Play (hình tam giác nhiều màu).\n2. Chạm ô tìm kiếm, gõ đúng tên ứng dụng cần tải.\n3. Xem kỹ tên nhà phát hành. Ứng dụng của cơ quan nhà nước hoặc ngân hàng phải ghi đúng tên đơn vị đó.\n4. Xem số lượt tải và đánh giá. Ứng dụng giả thường có rất ít lượt tải hoặc tên viết sai chính tả.\n5. Chạm Cài đặt và chờ máy tải xong. Nếu máy hỏi quyền truy cập, chỉ cho quyền thật sự cần.",
+   "quiz": {
+    "question": "Bác nên tải ứng dụng từ đâu để an toàn?",
+    "options": [
+     "Đường link người lạ gửi qua tin nhắn",
+     "CH Play hoặc App Store",
+     "Trang web bất kỳ có chữ 'tải ngay'",
+     "Tệp người lạ gửi qua Zalo"
+    ],
+    "correctChoice": 1,
+    "explanation": "Kho ứng dụng chính thức có kiểm tra cơ bản. Tệp hoặc link lạ có thể là ứng dụng giả, đánh cắp thông tin."
+   },
+   "next_step": "Bác mở CH Play (hoặc App Store) và tìm thử ứng dụng Zalo, xem tên nhà phát hành.",
+   "variants": {
+    "easy": {
+     "goal": "Biết chỗ tải ứng dụng an toàn và tránh tải ứng dụng giả.",
+     "prepare": null,
+     "safety_note": "Chỉ tải ứng dụng từ CH Play (Android) hoặc App Store (iPhone). Không bấm đường link lạ để tải ứng dụng.",
+     "practice": "Tìm một ứng dụng và đọc tên nhà phát hành, không cần cài.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng CH Play (hình tam giác nhiều màu).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: mở App Store (biểu tượng chữ A màu xanh)."
+      },
+      {
+       "text": "Chạm vào ô tìm kiếm và gõ tên ứng dụng cần tải.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xem kỹ tên nhà phát hành có đúng cơ quan hay công ty thật không, rồi mới chạm Cài đặt.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết chỗ tải ứng dụng an toàn và tránh tải ứng dụng giả.",
+     "prepare": null,
+     "safety_note": "Chỉ tải ứng dụng từ CH Play (Android) hoặc App Store (iPhone). Không bấm đường link lạ để tải ứng dụng.",
+     "practice": "Tìm một ứng dụng và đọc tên nhà phát hành, không cần cài.",
+     "steps": [
+      {
+       "text": "Mở CH Play (hình tam giác nhiều màu).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: mở App Store (biểu tượng chữ A màu xanh)."
+      },
+      {
+       "text": "Chạm ô tìm kiếm, gõ đúng tên ứng dụng cần tải.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xem kỹ tên nhà phát hành. Ứng dụng của cơ quan nhà nước hoặc ngân hàng phải ghi đúng tên đơn vị đó.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xem số lượt tải và đánh giá. Ứng dụng giả thường có rất ít lượt tải hoặc tên viết sai chính tả.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm Cài đặt và chờ máy tải xong. Nếu máy hỏi quyền truy cập, chỉ cho quyền thật sự cần.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: chạm Nhận, rồi xác nhận bằng mật khẩu, Face ID hoặc Touch ID."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 12,
+   "title": "Giữ pin và sạc điện thoại an toàn",
+   "group_no": 1,
+   "area_code": "M0",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Biết xem pin, sạc đúng cách để điện thoại luôn dùng được khi cần gọi.\n\n1. Nhìn biểu tượng pin ở góc trên màn hình. Vuốt từ trên xuống để xem phần trăm pin.\n2. Khi pin còn dưới 20%, cắm sạc bằng củ sạc và dây đi kèm máy.\n3. Đặt máy ở nơi thoáng, không để dưới gối hoặc trên chăn khi đang sạc.\n4. Pin đầy thì rút sạc. Nếu máy nóng bất thường hoặc có mùi lạ, rút sạc ngay và nhờ người có kinh nghiệm xem giúp.\n5. Bật chế độ Tiết kiệm pin khi đi xa mà chưa có chỗ sạc.",
+   "quiz": {
+    "question": "Khi sạc, bác nên để điện thoại ở đâu?",
+    "options": [
+     "Dưới gối cho ấm",
+     "Nơi thoáng, bằng phẳng",
+     "Trong túi vải đóng kín",
+     "Trên chăn dày"
+    ],
+    "correctChoice": 1,
+    "explanation": "Nơi thoáng giúp máy tỏa nhiệt. Để máy dưới gối hoặc chăn khi sạc dễ làm máy quá nóng."
+   },
+   "next_step": "Hôm nay bác kiểm tra xem điện thoại đang còn bao nhiêu phần trăm pin.",
+   "variants": {
+    "easy": {
+     "goal": "Biết xem pin, sạc đúng cách để điện thoại luôn dùng được khi cần gọi.",
+     "prepare": null,
+     "safety_note": "Dùng bộ sạc đi kèm máy hoặc loại uy tín. Không sạc khi máy bị nóng bất thường, phồng hoặc ẩm ướt.",
+     "practice": "Xem phần trăm pin và đặt lịch sạc cố định mỗi tối.",
+     "steps": [
+      {
+       "text": "Nhìn hình pin ở góc màn hình để biết còn bao nhiêu phần trăm.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi pin dưới 20%, cắm sạc bằng bộ sạc của máy.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Rút sạc khi đầy và không để máy dưới gối khi sạc.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết xem pin, sạc đúng cách để điện thoại luôn dùng được khi cần gọi.",
+     "prepare": null,
+     "safety_note": "Dùng bộ sạc đi kèm máy hoặc loại uy tín. Không sạc khi máy bị nóng bất thường, phồng hoặc ẩm ướt.",
+     "practice": "Xem phần trăm pin và đặt lịch sạc cố định mỗi tối.",
+     "steps": [
+      {
+       "text": "Nhìn biểu tượng pin ở góc trên màn hình. Vuốt từ trên xuống để xem phần trăm pin.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi pin còn dưới 20%, cắm sạc bằng củ sạc và dây đi kèm máy.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Đặt máy ở nơi thoáng, không để dưới gối hoặc trên chăn khi đang sạc.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Pin đầy thì rút sạc. Nếu máy nóng bất thường hoặc có mùi lạ, rút sạc ngay và nhờ người có kinh nghiệm xem giúp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Bật chế độ Tiết kiệm pin khi đi xa mà chưa có chỗ sạc.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: Cài đặt → Pin → Chế độ nguồn điện thấp."
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 13,
+   "title": "Cập nhật điện thoại và dọn bớt bộ nhớ",
+   "group_no": 1,
+   "area_code": "M0",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Cập nhật máy để an toàn hơn và giải phóng bộ nhớ khi máy báo đầy.\n\n1. Vào Cài đặt, kéo xuống chọn Cập nhật phần mềm (có thể nằm trong mục Giới thiệu về điện thoại).\n2. Nếu có bản mới, nối Wifi và cắm sạc để máy không tắt giữa chừng.\n3. Chạm Tải về và cài đặt. Máy có thể tự khởi động lại, bác chờ cho xong.\n4. Khi máy báo hết bộ nhớ, vào Cài đặt → Bộ nhớ để xem thứ gì chiếm nhiều chỗ.\n5. Chỉ xóa ảnh, video đã sao lưu hoặc không cần nữa. Nếu chưa chắc, bác nhờ người thân xem cùng.",
+   "quiz": {
+    "question": "Máy báo có bản cập nhật mới, bác nên cài khi nào?",
+    "options": [
+     "Khi máy đang cắm sạc và kết nối Wifi",
+     "Khi pin còn 3%",
+     "Khi đang đi ngoài đường dùng 4G yếu",
+     "Khi người lạ nhắn tin yêu cầu cài"
+    ],
+    "correctChoice": 0,
+    "explanation": "Cắm sạc và có Wifi giúp việc cập nhật không bị dở dang. Chỉ tin thông báo của chính máy, không tin tin nhắn của người lạ."
+   },
+   "next_step": "Bác mở Cài đặt và xem phiên bản phần mềm hiện tại của máy.",
+   "variants": {
+    "easy": {
+     "goal": "Cập nhật máy để an toàn hơn và giải phóng bộ nhớ khi máy báo đầy.",
+     "prepare": null,
+     "safety_note": "Chỉ cập nhật theo thông báo của chính điện thoại, không bấm vào tin nhắn mời 'cập nhật' từ người lạ.",
+     "practice": "Tìm đến mục Cập nhật phần mềm và xem máy có bản mới hay chưa.",
+     "steps": [
+      {
+       "text": "Vào Cài đặt, tìm mục Cập nhật phần mềm.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nếu có bản mới, kết nối Wifi và cắm sạc rồi chạm Tải về và cài đặt.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi máy báo đầy bộ nhớ, nhờ người thân xóa bớt ảnh và video đã sao lưu.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Cập nhật máy để an toàn hơn và giải phóng bộ nhớ khi máy báo đầy.",
+     "prepare": null,
+     "safety_note": "Chỉ cập nhật theo thông báo của chính điện thoại, không bấm vào tin nhắn mời 'cập nhật' từ người lạ.",
+     "practice": "Tìm đến mục Cập nhật phần mềm và xem máy có bản mới hay chưa.",
+     "steps": [
+      {
+       "text": "Vào Cài đặt, kéo xuống chọn Cập nhật phần mềm (có thể nằm trong mục Giới thiệu về điện thoại).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: Cài đặt → Cài đặt chung → Cập nhật phần mềm."
+      },
+      {
+       "text": "Nếu có bản mới, nối Wifi và cắm sạc để máy không tắt giữa chừng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm Tải về và cài đặt. Máy có thể tự khởi động lại, bác chờ cho xong.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi máy báo hết bộ nhớ, vào Cài đặt → Bộ nhớ để xem thứ gì chiếm nhiều chỗ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chỉ xóa ảnh, video đã sao lưu hoặc không cần nữa. Nếu chưa chắc, bác nhờ người thân xem cùng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 14,
+   "title": "Chụp ảnh và xem lại ảnh",
+   "group_no": 1,
+   "area_code": "M0",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Chụp ảnh giấy tờ, đơn thuốc hay ảnh gia đình và xem lại khi cần.\n\n1. Mở ứng dụng Máy ảnh (biểu tượng hình máy ảnh).\n2. Cầm máy hai tay cho vững, hướng vào vật cần chụp.\n3. Chạm vào chỗ muốn rõ nét trên màn hình, đợi khung vàng hiện ra.\n4. Chạm nút tròn lớn để chụp. Muốn đổi sang camera trước để tự chụp, chạm biểu tượng hai mũi tên xoay.\n5. Xem lại ảnh: chạm hình nhỏ ở góc hoặc mở ứng dụng Thư viện (Ảnh). Muốn xóa ảnh hỏng, chạm biểu tượng thùng rác.",
+   "quiz": {
+    "question": "Ảnh căn cước công dân của bác nên để ở đâu?",
+    "options": [
+     "Đăng lên trang cá nhân cho bạn bè xem",
+     "Gửi cho người lạ tự xưng nhân viên hỗ trợ",
+     "Chỉ lưu trong máy, chỉ gửi khi chính bác chủ động làm thủ tục thật",
+     "Gửi vào nhóm Zalo đông người"
+    ],
+    "correctChoice": 2,
+    "explanation": "Ảnh giấy tờ có thể bị dùng để mạo danh, vay tiền. Chỉ gửi khi chính bác làm thủ tục thật với nơi đáng tin."
+   },
+   "next_step": "Bác chụp thử một bức ảnh bông hoa hoặc bàn ghế và xem lại.",
+   "variants": {
+    "easy": {
+     "goal": "Chụp ảnh giấy tờ, đơn thuốc hay ảnh gia đình và xem lại khi cần.",
+     "prepare": null,
+     "safety_note": "Không đăng ảnh giấy tờ tùy thân lên mạng xã hội.",
+     "practice": "Chụp một ảnh và xem lại trong thư viện.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng Máy ảnh.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Hướng máy vào vật cần chụp, chạm vào chỗ muốn rõ nét rồi chạm nút tròn lớn để chụp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm hình thu nhỏ ở góc để xem lại ảnh vừa chụp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Chụp ảnh giấy tờ, đơn thuốc hay ảnh gia đình và xem lại khi cần.",
+     "prepare": null,
+     "safety_note": "Không đăng ảnh giấy tờ tùy thân lên mạng xã hội.",
+     "practice": "Chụp một ảnh và xem lại trong thư viện.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng Máy ảnh (biểu tượng hình máy ảnh).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Cầm máy hai tay cho vững, hướng vào vật cần chụp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm vào chỗ muốn rõ nét trên màn hình, đợi khung vàng hiện ra.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chạm nút tròn lớn để chụp. Muốn đổi sang camera trước để tự chụp, chạm biểu tượng hai mũi tên xoay.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xem lại ảnh: chạm hình nhỏ ở góc hoặc mở ứng dụng Thư viện (Ảnh). Muốn xóa ảnh hỏng, chạm biểu tượng thùng rác.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 15,
+   "title": "Khóa màn hình điện thoại",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Đặt khóa màn hình để người khác nhặt được máy cũng không xem được tin nhắn, tiền trong máy.\n\n1. Vào Cài đặt, tìm mục Khóa màn hình (hoặc Bảo mật và quyền riêng tư).\n2. Chọn kiểu khóa: mã số, hình vẽ, hoặc vân tay. Mã số 6 chữ số thường dễ nhớ mà khó đoán hơn hình vẽ.\n3. Tránh ngày sinh, 123456, hoặc số điện thoại. Chọn dãy số chỉ bác biết.\n4. Nhập lại lần hai để xác nhận. Thử khóa màn hình rồi mở lại để chắc mã đúng.\n5. Đặt thời gian tự khóa ngắn, khoảng 30 giây đến 1 phút.",
+   "quiz": {
+    "question": "Mã mở khóa điện thoại nào an toàn hơn?",
+    "options": [
+     "Ngày sinh của bác",
+     "123456",
+     "Dãy 6 số chỉ bác biết, không liên quan ngày sinh",
+     "Số điện thoại của bác"
+    ],
+    "correctChoice": 2,
+    "explanation": "Ngày sinh, dãy số liền nhau và số điện thoại đều dễ bị đoán. Dãy số ngẫu nhiên chỉ bác biết an toàn hơn."
+   },
+   "next_step": "Bác kiểm tra xem điện thoại của mình đã có khóa màn hình chưa.",
+   "variants": {
+    "easy": {
+     "goal": "Đặt khóa màn hình để người khác nhặt được máy cũng không xem được tin nhắn, tiền trong máy.",
+     "prepare": null,
+     "safety_note": "Không dùng ngày sinh hoặc số 1234 làm mã mở khóa. Không nói mã mở khóa cho người ngoài gia đình.",
+     "practice": "Đặt hoặc đổi mã khóa màn hình rồi khóa máy thử.",
+     "steps": [
+      {
+       "text": "Vào Cài đặt, tìm mục Khóa màn hình hoặc Mật khẩu và bảo mật.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn mã gồm 6 số khó đoán hoặc vân tay.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: Cài đặt → Face ID và Mật mã (hoặc Touch ID và Mật mã)."
+      },
+      {
+       "text": "Nhập lại mã lần nữa để xác nhận và ghi mã vào chỗ chỉ mình bác biết.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Đặt khóa màn hình để người khác nhặt được máy cũng không xem được tin nhắn, tiền trong máy.",
+     "prepare": null,
+     "safety_note": "Không dùng ngày sinh hoặc số 1234 làm mã mở khóa. Không nói mã mở khóa cho người ngoài gia đình.",
+     "practice": "Đặt hoặc đổi mã khóa màn hình rồi khóa máy thử.",
+     "steps": [
+      {
+       "text": "Vào Cài đặt, tìm mục Khóa màn hình (hoặc Bảo mật và quyền riêng tư).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": "Trên iPhone: Cài đặt → Face ID và Mật mã (hoặc Touch ID và Mật mã)."
+      },
+      {
+       "text": "Chọn kiểu khóa: mã số, hình vẽ, hoặc vân tay. Mã số 6 chữ số thường dễ nhớ mà khó đoán hơn hình vẽ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Tránh ngày sinh, 123456, hoặc số điện thoại. Chọn dãy số chỉ bác biết.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nhập lại lần hai để xác nhận. Thử khóa màn hình rồi mở lại để chắc mã đúng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Đặt thời gian tự khóa ngắn, khoảng 30 giây đến 1 phút.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 16,
+   "title": "Mật khẩu và xác thực hai lớp",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Hiểu vì sao không dùng một mật khẩu cho mọi nơi và biết xác thực hai lớp là gì.\n\n1. Giải thích: mật khẩu là chìa khóa. Dùng chung một chìa cho nhiều cửa thì mất một chỗ là mất tất cả.\n2. Đặt mật khẩu dài từ 10 ký tự, nên là một câu bác dễ nhớ, không dùng ngày sinh hay tên mình.\n3. Ghi mật khẩu vào sổ cất kín ở nhà, không chụp ảnh gửi qua Zalo.\n4. Xác thực hai lớp là: ngoài mật khẩu còn cần một mã gửi về điện thoại. Vào Cài đặt bảo mật của tài khoản để bật.\n5. Không bao giờ đọc mã gửi về điện thoại cho người khác, kể cả khi họ nói đang giúp bác.",
+   "quiz": {
+    "question": "Có người xưng là nhân viên ngân hàng gọi hỏi mã xác thực vừa gửi về điện thoại bác. Bác nên làm gì?",
+    "options": [
+     "Đọc mã cho họ để được hỗ trợ nhanh",
+     "Không đọc mã, cúp máy và tự gọi số tổng đài in trên thẻ để hỏi lại",
+     "Chụp ảnh mã gửi cho họ",
+     "Nhắn mã vào Zalo"
+    ],
+    "correctChoice": 1,
+    "explanation": "Ngân hàng thật không yêu cầu khách đọc mã xác thực cho mình. Bác cúp máy và tự gọi số in trên thẻ để kiểm tra."
+   },
+   "next_step": "Bác kiểm tra: mật khẩu Zalo của bác có giống mật khẩu ngân hàng không?",
+   "variants": {
+    "easy": {
+     "goal": "Hiểu vì sao không dùng một mật khẩu cho mọi nơi và biết xác thực hai lớp là gì.",
+     "prepare": null,
+     "safety_note": "Không nói mật khẩu hoặc mã xác thực (OTP) cho bất kỳ ai, kể cả người xưng là nhân viên ngân hàng hay cơ quan nhà nước.",
+     "practice": "Đổi một mật khẩu yếu thành một câu dài dễ nhớ.",
+     "steps": [
+      {
+       "text": "Mỗi tài khoản quan trọng (ngân hàng, Zalo, email) nên có mật khẩu khác nhau.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Mật khẩu nên dài, dễ nhớ với bác nhưng người khác khó đoán, ví dụ một câu bác thuộc lòng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Bật xác thực hai lớp ở nơi có mục này. Mã gửi về điện thoại là của riêng bác.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Hiểu vì sao không dùng một mật khẩu cho mọi nơi và biết xác thực hai lớp là gì.",
+     "prepare": null,
+     "safety_note": "Không nói mật khẩu hoặc mã xác thực (OTP) cho bất kỳ ai, kể cả người xưng là nhân viên ngân hàng hay cơ quan nhà nước.",
+     "practice": "Đổi một mật khẩu yếu thành một câu dài dễ nhớ.",
+     "steps": [
+      {
+       "text": "Giải thích: mật khẩu là chìa khóa. Dùng chung một chìa cho nhiều cửa thì mất một chỗ là mất tất cả.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Đặt mật khẩu dài từ 10 ký tự, nên là một câu bác dễ nhớ, không dùng ngày sinh hay tên mình.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Ghi mật khẩu vào sổ cất kín ở nhà, không chụp ảnh gửi qua Zalo.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xác thực hai lớp là: ngoài mật khẩu còn cần một mã gửi về điện thoại. Vào Cài đặt bảo mật của tài khoản để bật.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không bao giờ đọc mã gửi về điện thoại cho người khác, kể cả khi họ nói đang giúp bác.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 17,
+   "title": "Tin nhắn trúng thưởng và việc nhẹ lương cao",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Nhận ra các tin nhắn dụ dỗ để lấy tiền hoặc thông tin.\n\n1. Kẻ lừa đảo thường nhắn: trúng thưởng, nhận quà, việc nhẹ lương cao, hỗ trợ vay nhanh.\n2. Dấu hiệu chung: thúc giục làm ngay, hứa lợi nhuận lớn, yêu cầu chuyển tiền trước hoặc đọc mã.\n3. Không bấm vào đường link trong tin nhắn lạ, dù link trông giống trang thật.\n4. Không kết bạn, không nhập nhóm do người lạ mời làm nhiệm vụ kiếm tiền.\n5. Cần xác minh, hãy hỏi người thân hoặc gọi tình nguyện viên tổ dân phố trước khi làm theo.",
+   "quiz": {
+    "question": "Một tin nhắn nói bác 'trúng xe máy', yêu cầu chuyển 2 triệu đồng phí để nhận. Bác nên:",
+    "options": [
+     "Chuyển ngay kẻo mất quà",
+     "Không chuyển, đây là dấu hiệu lừa đảo",
+     "Chuyển nửa trước",
+     "Gửi số tài khoản cho họ"
+    ],
+    "correctChoice": 1,
+    "explanation": "Thưởng thật không bắt người nhận trả tiền trước. Yêu cầu chuyển tiền trước là dấu hiệu lừa đảo."
+   },
+   "next_step": "Bác nhớ lại: đã nhận tin nhắn nào kiểu này chưa? Cho người thân xem cùng.",
+   "variants": {
+    "easy": {
+     "goal": "Nhận ra các tin nhắn dụ dỗ để lấy tiền hoặc thông tin.",
+     "prepare": null,
+     "safety_note": "Không chuyển tiền để 'nhận thưởng', 'đóng phí giữ chỗ', 'làm nhiệm vụ nhận hoa hồng'.",
+     "practice": "Đọc một tin nhắn mẫu và chỉ ra 2 dấu hiệu đáng ngờ.",
+     "steps": [
+      {
+       "text": "Tin báo trúng thưởng khi bác không tham gia gì là tin giả.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Việc nhẹ lương cao mà bắt bác đóng tiền trước là lừa đảo.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Gặp tin lạ thì không bấm link, không trả lời, báo cho người thân.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Nhận ra các tin nhắn dụ dỗ để lấy tiền hoặc thông tin.",
+     "prepare": null,
+     "safety_note": "Không chuyển tiền để 'nhận thưởng', 'đóng phí giữ chỗ', 'làm nhiệm vụ nhận hoa hồng'.",
+     "practice": "Đọc một tin nhắn mẫu và chỉ ra 2 dấu hiệu đáng ngờ.",
+     "steps": [
+      {
+       "text": "Kẻ lừa đảo thường nhắn: trúng thưởng, nhận quà, việc nhẹ lương cao, hỗ trợ vay nhanh.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Dấu hiệu chung: thúc giục làm ngay, hứa lợi nhuận lớn, yêu cầu chuyển tiền trước hoặc đọc mã.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không bấm vào đường link trong tin nhắn lạ, dù link trông giống trang thật.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không kết bạn, không nhập nhóm do người lạ mời làm nhiệm vụ kiếm tiền.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Cần xác minh, hãy hỏi người thân hoặc gọi tình nguyện viên tổ dân phố trước khi làm theo.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 18,
+   "title": "Không đăng giấy tờ và thông tin cá nhân lên mạng",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Biết thông tin nào nên giữ kín và quyền của bác đối với dữ liệu của mình.\n\n1. Thông tin phải giữ kín: số căn cước, số thẻ ngân hàng, mã OTP, mật khẩu.\n2. Trước khi đăng ảnh, nhìn kỹ xem có giấy tờ, địa chỉ nhà, biển số xe, vé có mã vạch trong ảnh không.\n3. Không gửi ảnh giấy tờ cho người lạ qua Zalo, kể cả khi họ nói cần để 'xác minh'.\n4. Khi cơ quan thật cần giấy tờ, họ hướng dẫn rõ nơi nộp chính thức. Bác có thể hỏi lại tình nguyện viên hoặc gọi 1022.\n5. Bác có quyền xem, tải về và xóa dữ liệu của mình trên ứng dụng Sơn Trà Số (mục Quyền riêng tư).",
+   "quiz": {
+    "question": "Người lạ nhắn bác gửi ảnh căn cước để 'xác minh nhận quà'. Bác nên:",
+    "options": [
+     "Gửi ngay",
+     "Không gửi và chặn người đó",
+     "Gửi ảnh mờ",
+     "Gửi mặt sau thôi"
+    ],
+    "correctChoice": 1,
+    "explanation": "Ảnh căn cước có thể bị dùng để mạo danh. Không gửi cho người lạ, dù họ nói lý do gì."
+   },
+   "next_step": "Bác xem lại trang cá nhân của mình, có ảnh giấy tờ nào không?",
+   "variants": {
+    "easy": {
+     "goal": "Biết thông tin nào nên giữ kín và quyền của bác đối với dữ liệu của mình.",
+     "prepare": null,
+     "safety_note": "Không đăng ảnh căn cước, thẻ ngân hàng, vé máy bay, mã vạch lên mạng xã hội.",
+     "practice": "Rà soát 5 ảnh gần nhất đã đăng, tìm thông tin cần che.",
+     "steps": [
+      {
+       "text": "Căn cước, thẻ ngân hàng, mã OTP là thông tin phải giữ kín.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Trước khi đăng ảnh lên mạng, xem trong ảnh có giấy tờ, số nhà hay biển số xe không.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Bác có quyền hỏi nơi giữ dữ liệu của mình và đề nghị xóa khi không cần.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết thông tin nào nên giữ kín và quyền của bác đối với dữ liệu của mình.",
+     "prepare": null,
+     "safety_note": "Không đăng ảnh căn cước, thẻ ngân hàng, vé máy bay, mã vạch lên mạng xã hội.",
+     "practice": "Rà soát 5 ảnh gần nhất đã đăng, tìm thông tin cần che.",
+     "steps": [
+      {
+       "text": "Thông tin phải giữ kín: số căn cước, số thẻ ngân hàng, mã OTP, mật khẩu.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Trước khi đăng ảnh, nhìn kỹ xem có giấy tờ, địa chỉ nhà, biển số xe, vé có mã vạch trong ảnh không.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không gửi ảnh giấy tờ cho người lạ qua Zalo, kể cả khi họ nói cần để 'xác minh'.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi cơ quan thật cần giấy tờ, họ hướng dẫn rõ nơi nộp chính thức. Bác có thể hỏi lại tình nguyện viên hoặc gọi 1022.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Bác có quyền xem, tải về và xóa dữ liệu của mình trên ứng dụng Sơn Trà Số (mục Quyền riêng tư).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 19,
+   "title": "Lỡ bị lừa rồi thì làm gì",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Biết ngay các bước phải làm trong vài phút đầu khi nghi bị lừa.\n\n1. Bình tĩnh. Ngừng ngay chuyển tiền và không đọc thêm mã xác thực nào.\n2. Gọi tổng đài ngân hàng theo số in sau thẻ để báo khóa thẻ hoặc tạm dừng giao dịch.\n3. Giữ nguyên tin nhắn, cuộc trò chuyện, số tài khoản nhận tiền. Không xóa để làm bằng chứng.\n4. Đến Công an phường hoặc gọi 113 để trình báo. Mang theo căn cước và các bằng chứng đã giữ.\n5. Nhờ người thân hoặc tình nguyện viên đi cùng. Cẩn thận người lạ nhận 'giúp lấy lại tiền' vì có thể là lừa lần hai.",
+   "quiz": {
+    "question": "Việc đầu tiên khi nghi mình vừa bị lừa chuyển tiền là gì?",
+    "options": [
+     "Chuyển thêm tiền để lấy lại",
+     "Gọi tổng đài ngân hàng để khóa thẻ và báo Công an phường",
+     "Xóa hết tin nhắn",
+     "Chờ vài ngày xem sao"
+    ],
+    "correctChoice": 1,
+    "explanation": "Báo ngân hàng và công an càng sớm càng có cơ hội ngăn chặn. Giữ bằng chứng, không xóa tin nhắn."
+   },
+   "next_step": "Bác ghi số tổng đài ngân hàng của mình vào trang 'Tôi vừa bị lừa' trên máy.",
+   "variants": {
+    "easy": {
+     "goal": "Biết ngay các bước phải làm trong vài phút đầu khi nghi bị lừa.",
+     "prepare": null,
+     "safety_note": "Không chuyển thêm tiền. Không tin lời hứa 'lấy lại tiền' của người lạ trên mạng.",
+     "practice": "Lưu số tổng đài ngân hàng vào ô lưu sẵn ở trang khẩn cấp.",
+     "steps": [
+      {
+       "text": "Ngừng ngay mọi giao dịch và không đọc thêm mã cho ai.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Gọi tổng đài ngân hàng (số in sau thẻ) để khóa thẻ, tài khoản.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Báo Công an phường, giữ lại tin nhắn, số điện thoại, số tài khoản của người lạ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết ngay các bước phải làm trong vài phút đầu khi nghi bị lừa.",
+     "prepare": null,
+     "safety_note": "Không chuyển thêm tiền. Không tin lời hứa 'lấy lại tiền' của người lạ trên mạng.",
+     "practice": "Lưu số tổng đài ngân hàng vào ô lưu sẵn ở trang khẩn cấp.",
+     "steps": [
+      {
+       "text": "Bình tĩnh. Ngừng ngay chuyển tiền và không đọc thêm mã xác thực nào.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Gọi tổng đài ngân hàng theo số in sau thẻ để báo khóa thẻ hoặc tạm dừng giao dịch.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Giữ nguyên tin nhắn, cuộc trò chuyện, số tài khoản nhận tiền. Không xóa để làm bằng chứng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Đến Công an phường hoặc gọi 113 để trình báo. Mang theo căn cước và các bằng chứng đã giữ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nhờ người thân hoặc tình nguyện viên đi cùng. Cẩn thận người lạ nhận 'giúp lấy lại tiền' vì có thể là lừa lần hai.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 20,
+   "title": "Cuộc gọi video và giọng nói giả mạo người thân",
+   "group_no": 5,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Biết kẻ xấu có thể giả hình hoặc giọng người thân và cách kiểm tra lại.\n\n1. Kẻ xấu có thể chiếm tài khoản Zalo hoặc giả hình, giả giọng người thân để xin tiền gấp.\n2. Dấu hiệu: nói gấp, bảo đừng kể ai, hình hoặc tiếng hơi giật, câu chuyện khác thường.\n3. Việc cần làm: bình tĩnh, cúp máy, gọi lại bằng số điện thoại cũ đã lưu trong danh bạ.\n4. Hỏi một câu chỉ người thật biết, hoặc hỏi người nhà khác xem có đúng không.\n5. Chưa kiểm tra xong thì chưa chuyển tiền. Gia đình có thể thống nhất trước một 'câu hỏi bí mật' chung.",
+   "quiz": {
+    "question": "Con bác nhắn Zalo xin chuyển tiền gấp, nói đừng báo ai. Bác nên:",
+    "options": [
+     "Chuyển ngay vì là con mình",
+     "Gọi lại bằng số cũ của con và hỏi người nhà khác trước khi chuyển",
+     "Chuyển nửa số tiền",
+     "Gửi mã OTP cho con"
+    ],
+    "correctChoice": 1,
+    "explanation": "Tài khoản có thể bị chiếm. Gọi lại bằng số cũ là cách kiểm tra đơn giản và hiệu quả."
+   },
+   "next_step": "Cả nhà nghĩ một câu hỏi bí mật chỉ người trong gia đình biết.",
+   "variants": {
+    "easy": {
+     "goal": "Biết kẻ xấu có thể giả hình hoặc giọng người thân và cách kiểm tra lại.",
+     "prepare": null,
+     "safety_note": "Với yêu cầu chuyển tiền gấp, luôn kiểm tra lại bằng một cách khác (gọi số cũ, hỏi người nhà khác).",
+     "practice": "Hỏi con cháu: nếu có tin xin tiền gấp, hai bên sẽ kiểm tra bằng cách nào?",
+     "steps": [
+      {
+       "text": "Có người nhắn hoặc gọi video xưng là con cháu và nhờ chuyển tiền gấp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Cúp máy và gọi lại bằng số điện thoại cũ mà bác đã lưu.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Hỏi một câu chỉ người thật biết, hoặc hỏi người nhà khác.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết kẻ xấu có thể giả hình hoặc giọng người thân và cách kiểm tra lại.",
+     "prepare": null,
+     "safety_note": "Với yêu cầu chuyển tiền gấp, luôn kiểm tra lại bằng một cách khác (gọi số cũ, hỏi người nhà khác).",
+     "practice": "Hỏi con cháu: nếu có tin xin tiền gấp, hai bên sẽ kiểm tra bằng cách nào?",
+     "steps": [
+      {
+       "text": "Kẻ xấu có thể chiếm tài khoản Zalo hoặc giả hình, giả giọng người thân để xin tiền gấp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Dấu hiệu: nói gấp, bảo đừng kể ai, hình hoặc tiếng hơi giật, câu chuyện khác thường.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Việc cần làm: bình tĩnh, cúp máy, gọi lại bằng số điện thoại cũ đã lưu trong danh bạ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Hỏi một câu chỉ người thật biết, hoặc hỏi người nhà khác xem có đúng không.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chưa kiểm tra xong thì chưa chuyển tiền. Gia đình có thể thống nhất trước một 'câu hỏi bí mật' chung.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 21,
+   "title": "Cài đặt VNeID đúng cách",
+   "group_no": 2,
+   "area_code": "M3",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Cài đúng ứng dụng VNeID chính thức và biết điều kiện để dùng.\n\n1. Mở CH Play hoặc App Store, gõ VNeID vào ô tìm kiếm.\n2. Kiểm tra nhà phát hành là cơ quan thuộc Bộ Công an, rồi chạm Cài đặt.\n3. Mở ứng dụng và làm theo hướng dẫn tạo hoặc kích hoạt tài khoản.\n4. Một số chức năng cần tài khoản định danh điện tử đã được xác thực tại cơ quan Công an. Bác hỏi Công an phường để biết thủ tục hiện hành.\n5. Không cho ai mượn máy khi VNeID đang mở, không đọc mã xác thực cho người khác.",
+   "quiz": {
+    "question": "Ứng dụng VNeID chính thức bác nên tải từ đâu?",
+    "options": [
+     "Link người lạ gửi qua Zalo",
+     "CH Play hoặc App Store",
+     "Trang web bất kỳ",
+     "Tệp cài đặt do người quen gửi"
+    ],
+    "correctChoice": 1,
+    "explanation": "Ứng dụng giả mạo VNeID đã từng xuất hiện. Chỉ tải từ kho ứng dụng chính thức và xem đúng nhà phát hành."
+   },
+   "next_step": "Bác hỏi Công an phường: tài khoản định danh điện tử của mình đã được xác thực chưa?",
+   "variants": {
+    "easy": {
+     "goal": "Cài đúng ứng dụng VNeID chính thức và biết điều kiện để dùng.",
+     "prepare": null,
+     "safety_note": "Chỉ tải VNeID từ CH Play hoặc App Store. Không đăng nhập VNeID theo đường link do người lạ gửi.",
+     "practice": "Mở kho ứng dụng và tìm VNeID, đọc tên nhà phát hành.",
+     "steps": [
+      {
+       "text": "Mở CH Play hoặc App Store và gõ VNeID.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn ứng dụng do Bộ Công an phát hành rồi chạm Cài đặt.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Dùng tài khoản VNeID cần được xác thực tại cơ quan Công an. Nếu chưa có, hỏi tại Công an phường.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Cài đúng ứng dụng VNeID chính thức và biết điều kiện để dùng.",
+     "prepare": null,
+     "safety_note": "Chỉ tải VNeID từ CH Play hoặc App Store. Không đăng nhập VNeID theo đường link do người lạ gửi.",
+     "practice": "Mở kho ứng dụng và tìm VNeID, đọc tên nhà phát hành.",
+     "steps": [
+      {
+       "text": "Mở CH Play hoặc App Store, gõ VNeID vào ô tìm kiếm.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Kiểm tra nhà phát hành là cơ quan thuộc Bộ Công an, rồi chạm Cài đặt.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Mở ứng dụng và làm theo hướng dẫn tạo hoặc kích hoạt tài khoản.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Một số chức năng cần tài khoản định danh điện tử đã được xác thực tại cơ quan Công an. Bác hỏi Công an phường để biết thủ tục hiện hành.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không cho ai mượn máy khi VNeID đang mở, không đọc mã xác thực cho người khác.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 22,
+   "title": "Xem giấy tờ tích hợp trên VNeID",
+   "group_no": 2,
+   "area_code": "M3",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Mở xem căn cước, giấy tờ đã tích hợp trong VNeID khi cần.\n\n1. Mở VNeID, đăng nhập bằng mật khẩu hoặc vân tay, khuôn mặt (nếu đã cài).\n2. Chọn mục Ví giấy tờ (tên mục có thể thay đổi theo phiên bản).\n3. Chọn giấy tờ cần xem, ví dụ căn cước hoặc bảo hiểm y tế nếu đã tích hợp.\n4. Khi cơ quan chức năng yêu cầu, bác mở mã QR trong ứng dụng để họ quét. Bác chủ động mở, không đưa mật khẩu.\n5. Xem xong thoát ứng dụng và khóa màn hình.",
+   "quiz": {
+    "question": "Người lạ nhắn bác chụp màn hình VNeID gửi để 'kiểm tra'. Bác nên:",
+    "options": [
+     "Gửi ngay",
+     "Không gửi, vì ảnh có thể bị dùng để mạo danh",
+     "Gửi nhưng che một nửa",
+     "Gửi qua email"
+    ],
+    "correctChoice": 1,
+    "explanation": "Giấy tờ trong VNeID là thông tin nhạy cảm. Không gửi ảnh chụp cho người lạ."
+   },
+   "next_step": "Bác mở VNeID lần lượt xem có những loại giấy tờ nào đã tích hợp.",
+   "variants": {
+    "easy": {
+     "goal": "Mở xem căn cước, giấy tờ đã tích hợp trong VNeID khi cần.",
+     "prepare": null,
+     "safety_note": "Chỉ cho người có thẩm quyền xem mã QR hoặc giấy tờ khi cần thiết. Không chụp màn hình gửi người lạ.",
+     "practice": "Mở Ví giấy tờ và đóng lại đúng cách.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng VNeID và đăng nhập bằng mật khẩu hoặc sinh trắc học.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn mục Ví giấy tờ hoặc Giấy tờ đã tích hợp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn loại giấy tờ cần xem. Tắt màn hình khi xem xong.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Mở xem căn cước, giấy tờ đã tích hợp trong VNeID khi cần.",
+     "prepare": null,
+     "safety_note": "Chỉ cho người có thẩm quyền xem mã QR hoặc giấy tờ khi cần thiết. Không chụp màn hình gửi người lạ.",
+     "practice": "Mở Ví giấy tờ và đóng lại đúng cách.",
+     "steps": [
+      {
+       "text": "Mở VNeID, đăng nhập bằng mật khẩu hoặc vân tay, khuôn mặt (nếu đã cài).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn mục Ví giấy tờ (tên mục có thể thay đổi theo phiên bản).",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn giấy tờ cần xem, ví dụ căn cước hoặc bảo hiểm y tế nếu đã tích hợp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi cơ quan chức năng yêu cầu, bác mở mã QR trong ứng dụng để họ quét. Bác chủ động mở, không đưa mật khẩu.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xem xong thoát ứng dụng và khóa màn hình.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 23,
+   "title": "Dùng VNeID khi làm thủ tục",
+   "group_no": 2,
+   "area_code": "M3",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Biết khi nào dùng VNeID để đăng nhập hoặc xác nhận khi làm thủ tục trực tuyến.\n\n1. Vào trang dịch vụ công chính thức (bác nhờ tình nguyện viên chỉ đúng địa chỉ) hoặc ứng dụng cần dùng.\n2. Chọn đăng nhập bằng VNeID nếu trang có hỗ trợ.\n3. Mở VNeID trên điện thoại để xác nhận theo hướng dẫn trên màn hình.\n4. Làm theo từng bước của trang, đọc kỹ trước khi bấm đồng ý chia sẻ thông tin.\n5. Xong việc, đăng xuất khỏi trang. Có thắc mắc thì gọi Tổng đài 1022 hoặc nhờ tình nguyện viên.",
+   "quiz": {
+    "question": "Bác thấy trang web lạ yêu cầu nhập mật khẩu VNeID. Bác nên:",
+    "options": [
+     "Nhập vì trang trông giống thật",
+     "Dừng lại, kiểm tra địa chỉ trang chính thức và hỏi tình nguyện viên",
+     "Nhập mật khẩu cũ",
+     "Gửi mật khẩu qua tin nhắn"
+    ],
+    "correctChoice": 1,
+    "explanation": "Trang giả mạo thường bắt chước giao diện thật. Kiểm tra địa chỉ chính thức trước khi nhập bất kỳ thông tin nào."
+   },
+   "next_step": "Bác nhờ tình nguyện viên chỉ địa chỉ trang dịch vụ công chính thức và lưu vào ghi chú.",
+   "variants": {
+    "easy": {
+     "goal": "Biết khi nào dùng VNeID để đăng nhập hoặc xác nhận khi làm thủ tục trực tuyến.",
+     "prepare": null,
+     "safety_note": "Kiểm tra địa chỉ trang web thật của cơ quan trước khi đăng nhập. Không nhập mật khẩu VNeID vào trang lạ.",
+     "practice": "Tập đăng nhập thử cùng tình nguyện viên.",
+     "steps": [
+      {
+       "text": "Mở trang dịch vụ công chính thức hoặc ứng dụng mà bác cần.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Khi trang hỏi đăng nhập bằng VNeID, bác mở VNeID để xác nhận.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không làm theo nếu trang yêu cầu gửi mã hoặc ảnh giấy tờ cho người khác.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết khi nào dùng VNeID để đăng nhập hoặc xác nhận khi làm thủ tục trực tuyến.",
+     "prepare": null,
+     "safety_note": "Kiểm tra địa chỉ trang web thật của cơ quan trước khi đăng nhập. Không nhập mật khẩu VNeID vào trang lạ.",
+     "practice": "Tập đăng nhập thử cùng tình nguyện viên.",
+     "steps": [
+      {
+       "text": "Vào trang dịch vụ công chính thức (bác nhờ tình nguyện viên chỉ đúng địa chỉ) hoặc ứng dụng cần dùng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn đăng nhập bằng VNeID nếu trang có hỗ trợ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Mở VNeID trên điện thoại để xác nhận theo hướng dẫn trên màn hình.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Làm theo từng bước của trang, đọc kỹ trước khi bấm đồng ý chia sẻ thông tin.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xong việc, đăng xuất khỏi trang. Có thắc mắc thì gọi Tổng đài 1022 hoặc nhờ tình nguyện viên.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 24,
+   "title": "Chuyển khoản bằng ứng dụng ngân hàng: kiểm tra kỹ trước khi bấm",
+   "group_no": 4,
+   "area_code": "M4",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Chuyển tiền đúng người, đúng số và biết chỗ kiểm tra trước khi xác nhận.\n\n1. Mở ứng dụng ngân hàng chính thức của bác và đăng nhập bằng mật khẩu hoặc vân tay.\n2. Chọn Chuyển tiền, nhập số tài khoản và chọn đúng ngân hàng của người nhận.\n3. Nhập số tiền. Đếm lại số 0, ví dụ 500.000 khác 5.000.000.\n4. Xem tên người nhận do ngân hàng hiện ra. Nếu khác người bác định chuyển, dừng lại.\n5. Xác nhận bằng mã hoặc sinh trắc học nếu ngân hàng yêu cầu. Lưu biên lai khi xong.",
+   "quiz": {
+    "question": "Trước khi bấm xác nhận chuyển tiền, bác cần kiểm tra điều gì?",
+    "options": [
+     "Chỉ cần số tiền",
+     "Số tài khoản, số tiền và tên người nhận hiện ra",
+     "Không cần kiểm tra gì",
+     "Màu của ứng dụng"
+    ],
+    "correctChoice": 1,
+    "explanation": "Chuyển nhầm rất khó lấy lại. Kiểm tra số tài khoản, số tiền, tên người nhận trước khi xác nhận."
+   },
+   "next_step": "Bác nhờ tình nguyện viên cùng tập chuyển 1.000 đồng cho người thân.",
+   "variants": {
+    "easy": {
+     "goal": "Chuyển tiền đúng người, đúng số và biết chỗ kiểm tra trước khi xác nhận.",
+     "prepare": null,
+     "safety_note": "Không chuyển tiền cho người lạ chỉ qua lời hứa. Không đưa mã xác thực cho ai.",
+     "practice": "Chuyển số tiền rất nhỏ cho người thân đã thống nhất trước.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng ngân hàng của bác và đăng nhập.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn Chuyển tiền, nhập số tài khoản người nhận và số tiền.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Đọc kỹ tên người nhận ngân hàng hiện ra có đúng người cần chuyển không, rồi mới xác nhận.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Chuyển tiền đúng người, đúng số và biết chỗ kiểm tra trước khi xác nhận.",
+     "prepare": null,
+     "safety_note": "Không chuyển tiền cho người lạ chỉ qua lời hứa. Không đưa mã xác thực cho ai.",
+     "practice": "Chuyển số tiền rất nhỏ cho người thân đã thống nhất trước.",
+     "steps": [
+      {
+       "text": "Mở ứng dụng ngân hàng chính thức của bác và đăng nhập bằng mật khẩu hoặc vân tay.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Chọn Chuyển tiền, nhập số tài khoản và chọn đúng ngân hàng của người nhận.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nhập số tiền. Đếm lại số 0, ví dụ 500.000 khác 5.000.000.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xem tên người nhận do ngân hàng hiện ra. Nếu khác người bác định chuyển, dừng lại.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Xác nhận bằng mã hoặc sinh trắc học nếu ngân hàng yêu cầu. Lưu biên lai khi xong.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 25,
+   "title": "Kiểm tra tiền đã về chưa, tránh bị lừa 'chuyển nhầm'",
+   "group_no": 4,
+   "area_code": "M4",
+   "review_tag": null,
+   "audience": "learner",
+   "body": "Mục tiêu: Biết cách kiểm tra tiền thật sự đã vào tài khoản và nhận ra chiêu 'chuyển nhầm xin trả lại'.\n\n1. Khi bán hàng hoặc nhận tiền, mở ứng dụng ngân hàng của chính bác để xem số dư và lịch sử giao dịch.\n2. Không tin ảnh chụp màn hình 'đã chuyển thành công' do khách gửi, vì ảnh có thể làm giả.\n3. Tin nhắn báo tiền về qua tin nhắn lạ có thể giả. Chỉ tin thông báo trong ứng dụng ngân hàng.\n4. Nếu ai đó nói chuyển nhầm và xin bác chuyển lại, đừng chuyển ngay. Gọi tổng đài ngân hàng hỏi cách xử lý đúng.\n5. Nhờ ngân hàng hoặc Công an phường hướng dẫn nếu có tranh chấp.",
+   "quiz": {
+    "question": "Khách gửi ảnh 'đã chuyển tiền', nhưng số dư của bác chưa thay đổi. Bác nên:",
+    "options": [
+     "Giao hàng ngay vì có ảnh",
+     "Chờ số dư trong ứng dụng ngân hàng của bác tăng rồi mới giao hàng",
+     "Gửi mã xác thực cho khách",
+     "Chuyển trả khách một phần"
+    ],
+    "correctChoice": 1,
+    "explanation": "Ảnh chụp có thể làm giả. Số dư và lịch sử trong ứng dụng ngân hàng của bác mới là căn cứ."
+   },
+   "next_step": "Bác mở ứng dụng ngân hàng, tìm mục Lịch sử giao dịch.",
+   "variants": {
+    "easy": {
+     "goal": "Biết cách kiểm tra tiền thật sự đã vào tài khoản và nhận ra chiêu 'chuyển nhầm xin trả lại'.",
+     "prepare": null,
+     "safety_note": "Chỉ tin số dư trong ứng dụng ngân hàng của chính bác, không tin ảnh chụp màn hình người khác gửi.",
+     "practice": "Tìm giao dịch gần nhất trong lịch sử.",
+     "steps": [
+      {
+       "text": "Muốn biết tiền đã về, mở ứng dụng ngân hàng xem số dư và lịch sử giao dịch.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không tin ảnh chụp 'đã chuyển' do người khác gửi cho bác.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nếu có người nói chuyển nhầm xin trả lại, hãy gọi ngân hàng trước khi làm gì.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Biết cách kiểm tra tiền thật sự đã vào tài khoản và nhận ra chiêu 'chuyển nhầm xin trả lại'.",
+     "prepare": null,
+     "safety_note": "Chỉ tin số dư trong ứng dụng ngân hàng của chính bác, không tin ảnh chụp màn hình người khác gửi.",
+     "practice": "Tìm giao dịch gần nhất trong lịch sử.",
+     "steps": [
+      {
+       "text": "Khi bán hàng hoặc nhận tiền, mở ứng dụng ngân hàng của chính bác để xem số dư và lịch sử giao dịch.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không tin ảnh chụp màn hình 'đã chuyển thành công' do khách gửi, vì ảnh có thể làm giả.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Tin nhắn báo tiền về qua tin nhắn lạ có thể giả. Chỉ tin thông báo trong ứng dụng ngân hàng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nếu ai đó nói chuyển nhầm và xin bác chuyển lại, đừng chuyển ngay. Gọi tổng đài ngân hàng hỏi cách xử lý đúng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nhờ ngân hàng hoặc Công an phường hướng dẫn nếu có tranh chấp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 26,
+   "title": "Hướng dẫn người cao tuổi: nói chậm, làm từng bước",
+   "group_no": 3,
+   "area_code": "M2",
+   "review_tag": null,
+   "audience": "volunteer",
+   "body": "Mục tiêu: Hướng dẫn người cao tuổi dùng điện thoại mà họ tự làm được, không làm thay.\n\n1. Bắt đầu bằng việc người học đang cần (ví dụ gọi video cho con). Việc họ thấy cần sẽ dễ nhớ hơn.\n2. Nói chậm, mỗi lần một thao tác. Chờ người học làm xong rồi mới nói bước tiếp.\n3. Để họ tự cầm máy, tự chạm. Chỉ chỉ tay, không giật máy làm thay.\n4. Dùng từ đời thường: 'chạm', 'vuốt', 'hình ống nghe'. Tránh từ chuyên môn.\n5. Cuối buổi cho họ làm lại một lần không có người chỉ. Ghi chú lại chỗ họ còn vướng để buổi sau tập tiếp.",
+   "quiz": {
+    "question": "Khi người cao tuổi chạm chậm, tình nguyện viên nên:",
+    "options": [
+     "Giật máy làm thay cho nhanh",
+     "Kiên nhẫn chờ, chỉ gợi ý nhẹ để họ tự làm",
+     "Nói to và nhanh hơn",
+     "Bảo họ đưa mật khẩu để làm giúp"
+    ],
+    "correctChoice": 1,
+    "explanation": "Mục tiêu là để họ tự làm được lần sau. Kiên nhẫn và gợi ý nhẹ giúp họ tự tin hơn."
+   },
+   "next_step": "Tập hướng dẫn một người nhà dùng một tính năng, chỉ nói, không cầm máy.",
+   "variants": {
+    "easy": {
+     "goal": "Hướng dẫn người cao tuổi dùng điện thoại mà họ tự làm được, không làm thay.",
+     "prepare": null,
+     "safety_note": "Không cầm máy làm thay, không hỏi mật khẩu để 'làm giúp'.",
+     "practice": "Hướng dẫn một người thân gọi video mà không đụng vào máy của họ.",
+     "steps": [
+      {
+       "text": "Hỏi người học muốn làm việc gì và dạy đúng việc đó.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nói chậm, mỗi lần một thao tác. Để người học tự chạm vào màn hình.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Làm xong cho người học làm lại một lần nữa, rồi khen và hẹn buổi sau.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Hướng dẫn người cao tuổi dùng điện thoại mà họ tự làm được, không làm thay.",
+     "prepare": null,
+     "safety_note": "Không cầm máy làm thay, không hỏi mật khẩu để 'làm giúp'.",
+     "practice": "Hướng dẫn một người thân gọi video mà không đụng vào máy của họ.",
+     "steps": [
+      {
+       "text": "Bắt đầu bằng việc người học đang cần (ví dụ gọi video cho con). Việc họ thấy cần sẽ dễ nhớ hơn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nói chậm, mỗi lần một thao tác. Chờ người học làm xong rồi mới nói bước tiếp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Để họ tự cầm máy, tự chạm. Chỉ chỉ tay, không giật máy làm thay.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Dùng từ đời thường: 'chạm', 'vuốt', 'hình ống nghe'. Tránh từ chuyên môn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Cuối buổi cho họ làm lại một lần không có người chỉ. Ghi chú lại chỗ họ còn vướng để buổi sau tập tiếp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 27,
+   "title": "Nhận biết dấu hiệu một người đang bị lừa",
+   "group_no": 3,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "volunteer",
+   "body": "Mục tiêu: Nhận ra dấu hiệu người được hỗ trợ đang bị lừa để can thiệp kịp thời.\n\n1. Dấu hiệu thường gặp: hoảng hốt, vội vàng đi rút tiền, giấu việc, nghe điện thoại liên tục.\n2. Có người đang gọi bảo họ không được nói với ai, bắt chuyển tiền hoặc đọc mã.\n3. Nhẹ nhàng xin họ tạm dừng cuộc gọi. Không quát, không trách để họ không giấu thêm.\n4. Cho họ gọi lại bằng số chính thức hoặc tổng đài in trên thẻ. Nếu đã chuyển tiền, hướng dẫn khóa thẻ và báo Công an phường.\n5. Ghi lại ca để báo điều phối viên và bổ sung vào câu hỏi thường gặp.",
+   "quiz": {
+    "question": "Gặp một bác đang vội rút tiền theo hướng dẫn của người gọi điện lạ, tình nguyện viên nên:",
+    "options": [
+     "Để bác tự làm",
+     "Nhẹ nhàng xin bác tạm dừng, cùng gọi lại số chính thức để kiểm tra",
+     "Quát mắng bác",
+     "Cầm máy và làm thay"
+    ],
+    "correctChoice": 1,
+    "explanation": "Tạm dừng và kiểm tra lại bằng kênh chính thức là cách an toàn nhất, nói nhẹ nhàng để bác không giấu thêm."
+   },
+   "next_step": "Tập đóng vai: một người đóng kẻ gọi điện lừa đảo, một người đóng người cần giúp.",
+   "variants": {
+    "easy": {
+     "goal": "Nhận ra dấu hiệu người được hỗ trợ đang bị lừa để can thiệp kịp thời.",
+     "prepare": null,
+     "safety_note": "Giữ bình tĩnh và tôn trọng. Không trách móc người bị lừa.",
+     "practice": "Đóng vai với đồng đội, thử cả cách nói nhẹ nhàng.",
+     "steps": [
+      {
+       "text": "Dấu hiệu: họ có vẻ hoảng, giấu việc, hoặc đang nghe điện thoại và làm theo chỉ dẫn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nhẹ nhàng hỏi: 'Bác đang nói chuyện với ai vậy?', xin họ tạm dừng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Hướng dẫn gọi lại số chính thức, báo Công an phường nếu đã mất tiền.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Nhận ra dấu hiệu người được hỗ trợ đang bị lừa để can thiệp kịp thời.",
+     "prepare": null,
+     "safety_note": "Giữ bình tĩnh và tôn trọng. Không trách móc người bị lừa.",
+     "practice": "Đóng vai với đồng đội, thử cả cách nói nhẹ nhàng.",
+     "steps": [
+      {
+       "text": "Dấu hiệu thường gặp: hoảng hốt, vội vàng đi rút tiền, giấu việc, nghe điện thoại liên tục.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Có người đang gọi bảo họ không được nói với ai, bắt chuyển tiền hoặc đọc mã.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Nhẹ nhàng xin họ tạm dừng cuộc gọi. Không quát, không trách để họ không giấu thêm.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Cho họ gọi lại bằng số chính thức hoặc tổng đài in trên thẻ. Nếu đã chuyển tiền, hướng dẫn khóa thẻ và báo Công an phường.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Ghi lại ca để báo điều phối viên và bổ sung vào câu hỏi thường gặp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 28,
+   "title": "Xử lý một ca nhờ gọi lại qua điện thoại",
+   "group_no": 3,
+   "area_code": "M2",
+   "review_tag": null,
+   "audience": "volunteer",
+   "body": "Mục tiêu: Gọi lại người dân, giải quyết vấn đề và ghi nhận kết quả đúng cách.\n\n1. Mở Nhờ gọi lại, chọn ca mới nhất của tổ mình rồi bấm 'Tôi nhận'.\n2. Đọc kỹ điều người dân cần. Chuẩn bị sẵn bài học liên quan nếu có.\n3. Gọi lại, giới thiệu: 'Cháu là tình nguyện viên của tổ dân phố, bác có nhờ gọi lại ạ'.\n4. Hỏi bác đang thấy gì trên màn hình, hướng dẫn từng bước. Không xin mật khẩu hay mã OTP.\n5. Ghi kết quả vào hệ thống. Nếu không nghe máy, thử lại sau và ghi 'không liên lạc được'. Việc cần gặp trực tiếp thì hẹn tại lớp học của tổ.",
+   "quiz": {
+    "question": "Khi hướng dẫn qua điện thoại, tình nguyện viên có được xin mã OTP của người dân không?",
+    "options": [
+     "Có, để làm giúp",
+     "Không, tuyệt đối không xin mã OTP và mật khẩu",
+     "Có, nếu người dân đồng ý",
+     "Chỉ khi gọi video"
+    ],
+    "correctChoice": 1,
+    "explanation": "Mã OTP và mật khẩu chỉ người dùng được biết. Xin các mã này làm người dân quen với việc đọc mã cho người lạ."
+   },
+   "next_step": "Tập một cuộc gọi mẫu cùng điều phối viên.",
+   "variants": {
+    "easy": {
+     "goal": "Gọi lại người dân, giải quyết vấn đề và ghi nhận kết quả đúng cách.",
+     "prepare": null,
+     "safety_note": "Không hỏi và không giữ mật khẩu, mã OTP, số thẻ của người dân.",
+     "practice": "Gọi mẫu cho đồng đội và ghi lại kết quả vào hệ thống.",
+     "steps": [
+      {
+       "text": "Mở hàng đợi, nhận ca, đọc kỹ họ cần giúp gì.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Gọi lại, giới thiệu mình là tình nguyện viên của tổ, hỏi từng bước họ đang gặp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Ghi kết quả: đã giải quyết, không nghe máy, hay cần hẹn gặp trực tiếp.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Gọi lại người dân, giải quyết vấn đề và ghi nhận kết quả đúng cách.",
+     "prepare": null,
+     "safety_note": "Không hỏi và không giữ mật khẩu, mã OTP, số thẻ của người dân.",
+     "practice": "Gọi mẫu cho đồng đội và ghi lại kết quả vào hệ thống.",
+     "steps": [
+      {
+       "text": "Mở Nhờ gọi lại, chọn ca mới nhất của tổ mình rồi bấm 'Tôi nhận'.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Đọc kỹ điều người dân cần. Chuẩn bị sẵn bài học liên quan nếu có.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Gọi lại, giới thiệu: 'Cháu là tình nguyện viên của tổ dân phố, bác có nhờ gọi lại ạ'.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Hỏi bác đang thấy gì trên màn hình, hướng dẫn từng bước. Không xin mật khẩu hay mã OTP.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Ghi kết quả vào hệ thống. Nếu không nghe máy, thử lại sau và ghi 'không liên lạc được'. Việc cần gặp trực tiếp thì hẹn tại lớp học của tổ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  },
+  {
+   "lesson": 29,
+   "title": "Bảo vệ thông tin của người được hỗ trợ",
+   "group_no": 3,
+   "area_code": "M5",
+   "review_tag": null,
+   "audience": "volunteer",
+   "body": "Mục tiêu: Giữ kín thông tin cá nhân của người dân và dùng phiếu giấy đúng cách.\n\n1. Chỉ thu thập thông tin cần thiết: tên, số điện thoại nếu người dân đồng ý, khoảng năm sinh.\n2. Không ghi số căn cước, không chụp ảnh giấy tờ hay ảnh giao dịch.\n3. Đọc cho người dân nghe chính sách quyền riêng tư bằng lời dễ hiểu, hỏi đồng ý rồi mới tạo hồ sơ.\n4. In thẻ QR và PIN xong đưa trực tiếp, không gửi PIN qua Zalo hay tin nhắn.\n5. Phiếu giấy chứa tên và số điện thoại phải cất kín; nhập vào hệ thống xong, hủy theo hướng dẫn của điều phối viên.",
+   "quiz": {
+    "question": "PIN của thẻ học viên nên giao cho người dân bằng cách nào?",
+    "options": [
+     "Gửi vào nhóm Zalo của tổ",
+     "Đưa trực tiếp, đọc cho người dân nghe tại chỗ",
+     "Nhắn qua tin nhắn",
+     "Dán công khai ở nhà văn hóa"
+    ],
+    "correctChoice": 1,
+    "explanation": "PIN là bí mật của người dân. Giao trực tiếp, không gửi qua kênh có thể bị người khác thấy."
+   },
+   "next_step": "Đọc thử phần chính sách quyền riêng tư và tự diễn đạt lại bằng lời của mình.",
+   "variants": {
+    "easy": {
+     "goal": "Giữ kín thông tin cá nhân của người dân và dùng phiếu giấy đúng cách.",
+     "prepare": null,
+     "safety_note": "Phiếu giấy chứa tên, số điện thoại: cất kín, nhập xong thì hủy theo hướng dẫn của điều phối viên.",
+     "practice": "Tập giải thích quyền riêng tư cho một người thân trong 1 phút.",
+     "steps": [
+      {
+       "text": "Chỉ ghi thông tin cần thiết: tên, số điện thoại (nếu bác đồng ý), năm sinh theo khoảng.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Cho người dân nghe chính sách quyền riêng tư và hỏi đồng ý trước khi tạo hồ sơ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không chụp ảnh giấy tờ. Cất phiếu giấy cẩn thận, nhập xong hủy theo hướng dẫn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    },
+    "full": {
+     "goal": "Giữ kín thông tin cá nhân của người dân và dùng phiếu giấy đúng cách.",
+     "prepare": null,
+     "safety_note": "Phiếu giấy chứa tên, số điện thoại: cất kín, nhập xong thì hủy theo hướng dẫn của điều phối viên.",
+     "practice": "Tập giải thích quyền riêng tư cho một người thân trong 1 phút.",
+     "steps": [
+      {
+       "text": "Chỉ thu thập thông tin cần thiết: tên, số điện thoại nếu người dân đồng ý, khoảng năm sinh.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Không ghi số căn cước, không chụp ảnh giấy tờ hay ảnh giao dịch.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Đọc cho người dân nghe chính sách quyền riêng tư bằng lời dễ hiểu, hỏi đồng ý rồi mới tạo hồ sơ.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "In thẻ QR và PIN xong đưa trực tiếp, không gửi PIN qua Zalo hay tin nhắn.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      },
+      {
+       "text": "Phiếu giấy chứa tên và số điện thoại phải cất kín; nhập vào hệ thống xong, hủy theo hướng dẫn của điều phối viên.",
+       "image_url": null,
+       "image_alt": null,
+       "ios_note": null
+      }
+     ]
+    }
+   }
+  }
+ ],
+ "existingAreas": {
+  "0": "M0",
+  "1": "M0",
+  "2": "M1",
+  "3": "M3",
+  "4": "M2",
+  "5": "M4",
+  "6": "M4",
+  "7": "M5",
+  "8": "M5"
+ },
+ "bundles": {
+  "AN_TOAN_TOI_THIEU": [
+   15,
+   16,
+   8,
+   7,
+   17,
+   18,
+   20,
+   19
+  ]
+ }
+}

@@ -14,14 +14,14 @@ final class GroupRepository
     /** @return list<array<string, mixed>> */
     public function all(): array
     {
-        return Database::connection()->query('SELECT id, name FROM residential_groups ORDER BY name')->fetchAll();
+        return Database::connection()->query('SELECT id, name, is_pilot FROM residential_groups ORDER BY name')->fetchAll();
     }
 
     /** @return list<array<string, mixed>> */
     public function forVolunteer(string $accountId): array
     {
         $stmt = Database::connection()->prepare(
-            'SELECT g.id, g.name FROM residential_groups g JOIN volunteer_groups v ON v.group_id = g.id
+            'SELECT g.id, g.name, g.is_pilot FROM residential_groups g JOIN volunteer_groups v ON v.group_id = g.id
              WHERE v.account_id = ? ORDER BY g.name'
         );
         $stmt->execute([$accountId]);

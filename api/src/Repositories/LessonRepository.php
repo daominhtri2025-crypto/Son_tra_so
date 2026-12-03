@@ -12,13 +12,13 @@ final class LessonRepository
     private const COLUMNS = [
         'lesson_no', 'title', 'group_no', 'body', 'quiz_json', 'next_step',
         'video_url', 'video_type', 'video_filename', 'audio_url', 'audio_type', 'audio_filename',
-        'hidden', 'status', 'deleted_at', 'created_at', 'updated_at',
+        'hidden', 'status', 'deleted_at', 'created_at', 'updated_at', 'area_code', 'review_tag', 'audience',
     ];
 
     private const UPDATABLE = [
         'title', 'group_no', 'body', 'quiz_json', 'next_step', 'video_url', 'video_type',
         'video_filename', 'audio_url', 'audio_type', 'audio_filename', 'hidden', 'deleted_at', 'updated_at',
-        'status', 'review_version_id', 'last_reviewed_at', 'review_due_at',
+        'status', 'review_version_id', 'last_reviewed_at', 'review_due_at', 'area_code', 'review_tag', 'audience',
     ];
 
     private function pdo(): PDO

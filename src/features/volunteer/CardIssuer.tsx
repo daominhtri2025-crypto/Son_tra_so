@@ -44,7 +44,7 @@ export const CardIssuer: React.FC = () => {
   const [found, setFound] = useState<CardLearner | null>(null);
   const [busy, setBusy] = useState(false);
 
-  const [form, setForm] = useState({ fullName: '', phone: '', groupId: '', consent: false });
+  const [form, setForm] = useState({ fullName: '', phone: '', groupId: '', persona: '', birthYearBand: '', priority: false, consent: false });
   const [lookupPhone, setLookupPhone] = useState('');
 
   useEffect(() => {
@@ -72,12 +72,20 @@ export const CardIssuer: React.FC = () => {
         apiClient.request<Issued>({
           method: 'POST',
           path: '/volunteer/learners',
-          body: { fullName: form.fullName, phone: form.phone || null, groupId: form.groupId ? Number(form.groupId) : null, consent: form.consent },
+          body: {
+            fullName: form.fullName,
+            phone: form.phone || null,
+            groupId: form.groupId ? Number(form.groupId) : null,
+            persona: form.persona || null,
+            birthYearBand: form.birthYearBand || null,
+            priority: form.priority,
+            consent: form.consent,
+          },
         }),
       (body) => {
         setIssued(body);
         setFound(body.learner);
-        setForm((f) => ({ ...f, fullName: '', phone: '', consent: false }));
+        setForm((f) => ({ ...f, fullName: '', phone: '', persona: '', birthYearBand: '', priority: false, consent: false }));
       }
     );
   };
@@ -143,6 +151,33 @@ export const CardIssuer: React.FC = () => {
                 </option>
               ))}
             </select>
+          </label>
+          <label className="block">
+            <span className="block text-sm font-bold text-gray-800 mb-1">Nhóm đối tượng</span>
+            <select className={inputClass} value={form.persona} onChange={(e) => setForm({ ...form, persona: e.target.value })}>
+              <option value="">Chưa xếp nhóm</option>
+              <option value="elder">Người cao tuổi</option>
+              <option value="low_digital">Kém kỹ năng số (thu nhập thấp, khuyết tật nhẹ…)</option>
+              <option value="trader">Tiểu thương, hộ kinh doanh</option>
+              <option value="parent">Phụ huynh</option>
+              <option value="worker">Người lao động</option>
+              <option value="student">Học sinh</option>
+            </select>
+          </label>
+          <label className="block">
+            <span className="block text-sm font-bold text-gray-800 mb-1">Khoảng năm sinh (không ghi ngày sinh)</span>
+            <select className={inputClass} value={form.birthYearBand} onChange={(e) => setForm({ ...form, birthYearBand: e.target.value })}>
+              <option value="">Không ghi</option>
+              {['1930-1939', '1940-1949', '1950-1959', '1960-1969', '1970-1979', '1980-1989', '1990-1999', '2000-2009', '2010-2019'].map((band) => (
+                <option key={band} value={band}>
+                  {band}
+                </option>
+              ))}
+            </select>
+          </label>
+          <label className="flex items-start gap-3 text-base text-gray-900">
+            <input type="checkbox" className="w-6 h-6 mt-0.5 shrink-0" checked={form.priority} onChange={(e) => setForm({ ...form, priority: e.target.checked })} />
+            <span>Thuộc nhóm ưu tiên (người học tự chọn, hoặc ghi nhận trên phiếu giấy).</span>
           </label>
           <label className="flex items-start gap-3 text-base text-gray-900">
             <input

@@ -44,6 +44,10 @@ export interface Lesson {
   /** Chỉ có ở dạng quản trị: trạng thái quy trình biên tập, thẩm định. */
   status?: LessonStatus;
   review_version_id?: number | null;
+  /** Miền năng lực M0–M7, thẻ thẩm định đặc thù (health) và đối tượng bài học. */
+  area_code?: string | null;
+  review_tag?: string | null;
+  audience?: 'learner' | 'volunteer';
   published_version_id?: number | null;
   published_at?: string | null;
   last_reviewed_at?: string | null;

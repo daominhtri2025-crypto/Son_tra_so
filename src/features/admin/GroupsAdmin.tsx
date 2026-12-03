@@ -14,6 +14,7 @@ import { MapPinned, Plus, Save } from 'lucide-react';
 interface Group {
   id: number;
   name: string;
+  isPilot?: boolean;
   volunteerIds: string[];
 }
 
@@ -49,6 +50,12 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
       body: { volunteerIds: group.volunteerIds },
     });
     setMessage(res.status === 200 ? { ok: true, text: `Đã lưu phân công cho ${group.name}.` } : { ok: false, text: res.body.error || 'Không lưu được.' });
+  };
+
+  const setPilot = async (group: Group, isPilot: boolean) => {
+    const res = await apiClient.request({ method: 'PUT', path: `/admin/groups/${group.id}/pilot`, body: { isPilot } });
+    if (res.status === 200) setGroups((prev) => prev.map((g) => (g.id === group.id ? { ...g, isPilot } : g)));
+    else setMessage({ ok: false, text: res.body.error || 'Không đổi được trạng thái thí điểm.' });
   };
 
   const toggle = (groupId: number, volunteerId: string) =>
@@ -92,6 +99,9 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
               <li key={g.id} className="py-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-gray-900">{g.name}</span>
+                  <label className="inline-flex items-center gap-2 text-sm font-bold text-gray-900">
+                    <input type="checkbox" className="w-5 h-5" checked={g.isPilot === true} onChange={(e) => setPilot(g, e.target.checked)} /> Tổ thí điểm Giai đoạn 1
+                  </label>
                   <button
                     type="button"
                     onClick={() => save(g)}
