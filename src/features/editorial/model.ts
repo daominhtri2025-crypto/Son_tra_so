@@ -26,8 +26,8 @@ export const STATUS_STYLE: Record<LessonStatus, string> = {
   draft: 'bg-gray-100 text-gray-900 border-gray-500',
   tested: 'bg-sky-50 text-sky-900 border-sky-700',
   in_review: 'bg-amber-50 text-amber-900 border-amber-700',
-  approved: 'bg-emerald-50 text-emerald-900 border-emerald-700',
-  published: 'bg-emerald-800 text-white border-emerald-800',
+  approved: 'bg-ocean-50 text-ocean-900 border-ocean-700',
+  published: 'bg-ocean-800 text-white border-ocean-800',
   needs_update: 'bg-rose-50 text-rose-900 border-rose-700',
 };
 

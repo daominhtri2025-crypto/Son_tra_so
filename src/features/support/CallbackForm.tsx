@@ -9,8 +9,9 @@ import React, { useMemo, useState } from 'react';
 import { UserContext } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { navigate, PATHS } from '../../shared/navigation';
-import { telHref, useSupportInfo } from '../../shared/support';
-import { CheckCircle2, PhoneCall, PhoneIncoming } from 'lucide-react';
+import { useSupportInfo } from '../../shared/support';
+import { PhoneCard } from '../../shared/phone/PhoneNumber';
+import { CheckCircle2, PhoneIncoming } from 'lucide-react';
 
 function newClientId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `cb-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -52,12 +53,12 @@ export const CallbackForm: React.FC<{ currentUser: UserContext | null }> = ({ cu
 
   if (sent) {
     return (
-      <div className="max-w-xl mx-auto bg-white rounded-3xl border-4 border-emerald-800 p-6 space-y-4 text-lg">
-        <p className="text-2xl font-black text-emerald-900 flex items-center gap-3">
+      <div className="max-w-xl mx-auto bg-white rounded-3xl border-4 border-ocean-800 p-6 space-y-4 text-lg">
+        <p className="text-2xl font-black text-ocean-900 flex items-center gap-3">
           <CheckCircle2 className="w-9 h-9" aria-hidden="true" /> Đã nhận yêu cầu
         </p>
         <p className="text-gray-900">Tình nguyện viên sẽ gọi lại cho bác theo số {form.phone}. Bác để ý điện thoại nhé.</p>
-        <button type="button" onClick={() => navigate(PATHS.home)} className="min-h-[56px] px-6 rounded-2xl bg-emerald-800 text-white font-black">
+        <button type="button" onClick={() => navigate(PATHS.home)} className="min-h-[56px] px-6 rounded-2xl bg-ocean-800 text-white font-black">
           Về trang chủ
         </button>
       </div>
@@ -66,15 +67,10 @@ export const CallbackForm: React.FC<{ currentUser: UserContext | null }> = ({ cu
 
   return (
     <div className="max-w-xl mx-auto space-y-5 text-lg">
-      <a
-        href={telHref(helpPhone)}
-        className="min-h-[72px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white text-2xl font-black flex items-center justify-center gap-3"
-      >
-        <PhoneCall className="w-8 h-8" aria-hidden="true" /> Gọi ngay: {helpPhone}
-      </a>
+      <PhoneCard label="Bấm số này trên điện thoại để gọi" phone={helpPhone} />
       <form onSubmit={submit} className="bg-white rounded-3xl border-4 border-gray-300 p-6 space-y-4">
         <h2 className="text-2xl font-black text-gray-900 flex items-center gap-3">
-          <PhoneIncoming className="w-8 h-8 text-emerald-800" aria-hidden="true" /> Nhờ người gọi lại
+          <PhoneIncoming className="w-8 h-8 text-ocean-800" aria-hidden="true" /> Nhờ người gọi lại
         </h2>
         <label className="block">
           <span className="block font-bold text-gray-900 mb-1">Họ tên</span>

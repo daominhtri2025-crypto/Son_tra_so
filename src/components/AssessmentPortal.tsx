@@ -143,9 +143,10 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               Tài khoản TNV đang trực ban:
             </label>
             <select
+              aria-label="Tài khoản tình nguyện viên đang trực"
               value={currentVolunteerEmail}
               onChange={(e) => setCurrentVolunteerEmail(e.target.value)}
-              className="w-full text-sm font-semibold p-2 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-emerald-500"
+              className="w-full text-sm font-semibold p-2 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-ocean-500"
             >
               {accounts
                 .filter((a) => a.role === 'volunteer' || a.role === 'admin')
@@ -161,7 +162,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
         {/* Cảnh báo vi phạm Quy tắc 4.12 nếu có */}
         {!isEligibleToAssess && (
           <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200 text-rose-800 flex items-start gap-3">
-            <ShieldAlert className="w-5 h-5 text-rose-600 shrink-0 mt-0.5" />
+            <ShieldAlert className="w-5 h-5 text-rose-700 shrink-0 mt-0.5" />
             <div className="text-sm space-y-1">
               <p className="font-bold">
                 Quy tắc 4.12: Tình nguyện viên chưa đủ điều kiện ghi phiếu quan sát!
@@ -199,9 +200,10 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               1. Chọn Học viên quan sát:
             </label>
             <select
+              aria-label="Học viên quan sát"
               value={selectedLearner}
               onChange={(e) => setSelectedLearner(e.target.value)}
-              className="w-full min-h-[44px] p-2.5 border border-gray-300 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500"
+              className="w-full min-h-[44px] p-2.5 border border-gray-300 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-ocean-500"
             >
               {learners.map((lrn) => (
                 <option key={lrn.id} value={lrn.id}>
@@ -237,7 +239,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               <label
                 className={`min-h-[44px] p-2.5 rounded-xl border flex items-center justify-center gap-2 cursor-pointer font-bold text-sm transition ${
                   phase === 'post'
-                    ? 'bg-emerald-100 border-emerald-600 text-emerald-900 shadow-xs'
+                    ? 'bg-ocean-100 border-ocean-600 text-ocean-900 shadow-xs'
                     : 'bg-gray-50 border-gray-200 text-gray-600'
                 }`}
               >
@@ -256,13 +258,14 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
 
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1 flex items-center gap-1">
-              <MapPin className="w-3.5 h-3.5 text-emerald-700" />
+              <MapPin className="w-3.5 h-3.5 text-ocean-700" />
               3. Cơ sở đánh giá trực tiếp:
             </label>
             <select
+              aria-label="Cơ sở đánh giá trực tiếp"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="w-full min-h-[44px] p-2.5 border border-gray-300 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-emerald-500"
+              className="w-full min-h-[44px] p-2.5 border border-gray-300 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-ocean-500"
             >
               {COMMUNITY_LOCATIONS.map((loc, idx) => (
                 <option key={idx} value={loc}>
@@ -277,7 +280,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
         <div className="space-y-4">
           <div className="flex items-center justify-between">
             <h3 className="font-bold text-lg text-gray-900 flex items-center gap-2">
-              <ClipboardList className="w-5 h-5 text-emerald-700" />
+              <ClipboardList className="w-5 h-5 text-ocean-700" />
               Đánh giá thực nghiệm 5 nhiệm vụ năng lực số chuẩn
             </h3>
             <span className="text-sm text-gray-500 font-mono">Thang điểm 1 - 5</span>
@@ -311,7 +314,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
                       {currentVal === null ? (
                         <span className="text-gray-500 italic">Chưa đánh giá (null)</span>
                       ) : (
-                        <span className="text-emerald-700 font-bold">Điểm: {currentVal} / 5</span>
+                        <span className="text-ocean-700 font-bold">Điểm: {currentVal} / 5</span>
                       )}
                     </div>
                   </div>
@@ -337,8 +340,8 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
                         onClick={() => handleScoreChange(task.id, scoreNum)}
                         className={`min-h-[44px] min-w-[44px] px-3 rounded-xl text-sm font-bold border transition ${
                           currentVal === scoreNum
-                            ? 'bg-emerald-700 text-white border-emerald-700 shadow-sm'
-                            : 'bg-white text-gray-800 border-gray-300 hover:bg-emerald-50'
+                            ? 'bg-ocean-700 text-white border-ocean-700 shadow-sm'
+                            : 'bg-white text-gray-800 border-gray-300 hover:bg-ocean-50'
                         }`}
                       >
                         {scoreNum}
@@ -363,7 +366,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ví dụ: Bác đã nắm chắc cách quét mã QR, thao tác nhanh nhẹn..."
-              className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500"
+              className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
             />
           </div>
         </div>
@@ -373,14 +376,14 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
           <button
             type="submit"
             disabled={!isEligibleToAssess}
-            className="min-h-[44px] px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-sm flex items-center gap-2 shadow-md transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+            className="min-h-[44px] px-6 py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-sm flex items-center gap-2 shadow-md transition focus:outline-none focus:ring-2 focus:ring-ocean-500"
           >
             <Send className="w-4 h-4" />
             Lưu phiếu quan sát (Idempotent theo Quy tắc 4.3)
           </button>
 
           {submitStatus && (
-            <div className="text-sm font-bold text-emerald-700 flex items-center gap-1.5 bg-emerald-50 px-3 py-1.5 rounded-lg border border-emerald-200">
+            <div className="text-sm font-bold text-ocean-700 flex items-center gap-1.5 bg-ocean-50 px-3 py-1.5 rounded-lg border border-ocean-200">
               <CheckCircle2 className="w-4 h-4" />
               {submitStatus}
             </div>
@@ -392,7 +395,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
       <section className="bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-lg text-gray-900 flex items-center gap-2">
-            <History className="w-5 h-5 text-emerald-700" />
+            <History className="w-5 h-5 text-ocean-700" />
             Nhật ký phiếu quan sát đã lưu ({assessments.length} phiếu)
           </h3>
           <span className="text-sm text-gray-500 font-mono">Chuẩn UTC+7</span>
@@ -421,7 +424,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
                       className={`px-2 py-0.5 rounded text-sm font-bold ${
                         asm.phase === 'pre'
                           ? 'bg-amber-100 text-amber-900'
-                          : 'bg-emerald-100 text-emerald-900'
+                          : 'bg-ocean-100 text-ocean-900'
                       }`}
                     >
                       {asm.phase === 'pre' ? 'Trước khóa (Pre)' : 'Sau khóa (Post)'}

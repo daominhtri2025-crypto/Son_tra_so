@@ -69,7 +69,3 @@ export const HOTLINES: Hotline[] = [
 export function supportHotline(phone: string): Hotline | null {
   return phone === FALLBACK ? null : { label: 'Tổ hỗ trợ số phường Sơn Trà', phone, note: 'Tình nguyện viên hướng dẫn qua điện thoại' };
 }
-
-export function telHref(phone: string): string {
-  return 'tel:' + phone.replace(/[^\d+]/g, '');
-}

@@ -3,7 +3,7 @@
 declare(strict_types=1);
 
 /**
- * Nạp 21 bài Đợt 1 ở trạng thái NHÁP (chưa thẩm định) và gói "An toàn số tối thiểu". Chạy lại an toàn.
+ * Nạp 24 bài Đợt 1 ở trạng thái NHÁP (chưa thẩm định) và gói "An toàn số tối thiểu". Chạy lại an toàn.
  * Dùng: php api/bin/seed.php && php api/bin/seed_phase1.php
  */
 

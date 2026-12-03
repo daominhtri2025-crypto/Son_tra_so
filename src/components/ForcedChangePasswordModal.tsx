@@ -100,7 +100,7 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Tối thiểu 10 ký tự an toàn"
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500"
+                className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
                 required
                 minLength={10}
                 maxLength={200}
@@ -119,7 +119,7 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại chính xác mật khẩu trên"
-                className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500"
+                className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
                 required
                 minLength={10}
                 maxLength={200}
@@ -138,7 +138,7 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
             <button
               type="submit"
               disabled={isLoading}
-              className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 focus:ring-2 focus:ring-emerald-500 disabled:opacity-60"
+              className="w-full min-h-[44px] py-3 px-4 rounded-xl bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm shadow-md transition flex items-center justify-center gap-2 focus:ring-2 focus:ring-ocean-500 disabled:opacity-60"
             >
               <CheckCircle2 className="w-4 h-4" />
               {isLoading ? 'Đang băm PBKDF2 và cập nhật...' : 'Xác nhận Đổi mật khẩu & Kích hoạt'}

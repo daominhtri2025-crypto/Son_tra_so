@@ -1,6 +1,6 @@
 # Hướng dẫn chạy và kiểm tra Sơn Trà Số trên máy Windows
 
-Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
+Áp dụng cho mã nguồn **tính đến hết PR #6** (Giai đoạn 0 và Giai đoạn 1) cùng PR #7 (hướng dẫn này, công cụ dữ liệu thử) và **bản vá hoàn thiện Đợt 1** (nhánh `claude/va-loi-dot-1`: màu và phông chữ mới, số điện thoại để tự bấm, 8 miền M0–M7, tự cập nhật sau khi duyệt). Thư mục làm việc: `D:\CLAUDE COWORD\Son_tra_so`.
 
 Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột phải vào thư mục → *Open in Terminal*, hoặc gõ `powershell` vào thanh địa chỉ của File Explorer). Các lệnh và kết quả mong đợi đã được chạy thử thật trên bản mã này (xem mục 9 để biết cái gì đã và chưa kiểm chứng).
 
@@ -9,7 +9,7 @@ Mọi lệnh dưới đây viết cho **PowerShell** (mở bằng: bấm chuột
 ```powershell
 cd "D:\CLAUDE COWORD\Son_tra_so"
 git fetch origin
-git checkout claude/huong-dan-chay-local     # hoặc nhánh chính nếu đã merge, xem mục 1
+git checkout claude/va-loi-dot-1             # hoặc nhánh chính nếu đã merge, xem mục 1
 git pull
 npm install
 copy api\.env.example api\.env               # rồi sửa theo mục 2
@@ -58,8 +58,8 @@ git pull origin claude/son-tra-so-code-analysis-xzgo0g
 **Trường hợp B: chưa merge hết, muốn thử trước.** Nhánh `claude/huong-dan-chay-local` (PR #7) chứa **toàn bộ** thay đổi của PR #2 đến PR #6 cộng hướng dẫn này và công cụ dữ liệu thử:
 
 ```powershell
-git checkout claude/huong-dan-chay-local
-git pull origin claude/huong-dan-chay-local
+git checkout claude/va-loi-dot-1
+git pull origin claude/va-loi-dot-1
 ```
 
 (Chỉ muốn thử đúng PR #6, không có hướng dẫn và dữ liệu thử: `git checkout claude/giai-doan-1-hoan-thien`.)
@@ -110,7 +110,7 @@ Các dòng cần xem trong `api\.env` (giá trị mặc định của tệp mẫ
 
 Các biến `SMTP_*`, `GOOGLE_CLIENT_ID`, `NEWS_*` để trống: đăng nhập Google, gửi thư khôi phục mật khẩu và đồng bộ tin sẽ không hoạt động, **không ảnh hưởng** các luồng kiểm tra bên dưới.
 
-**Cấu hình giao diện (không bắt buộc):** muốn nút "Gọi hỗ trợ" mặc định là số của tổ hỗ trợ thay vì 1022, tạo tệp `.env` ở **thư mục gốc** (không phải `api\.env`):
+**Cấu hình giao diện (không bắt buộc):** muốn "Số hỗ trợ" mặc định là số của tổ hỗ trợ thay vì tổng đài (0236) 1022, tạo tệp `.env` ở **thư mục gốc** (không phải `api\.env`):
 
 ```powershell
 Set-Content .env "VITE_SUPPORT_PHONE=0905123456"
@@ -182,7 +182,7 @@ Kết quả: `Đã tạo tài khoản Quản trị viên admin@sontra.local.` (c
 php api\bin\seed_demo.php --yes
 ```
 
-Lệnh in ra **một lần** (hãy chép lại ngay) bảng tài khoản và 3 học viên thử, dạng:
+Lệnh này cũng nạp 24 bài Đợt 1 ở trạng thái nháp nếu chưa có, và in dòng `BÀI HỌC: 9 bài đang hiện cho người học, 24 bài nháp / chờ thẩm định.` Lệnh in ra **một lần** (hãy chép lại ngay) bảng tài khoản và 3 học viên thử, dạng:
 
 ```
 TÀI KHOẢN:
@@ -265,12 +265,12 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 
 ### A. Người dân, không cần đăng nhập
 
-- [ ] **A1. Trang chủ.** Đầu trang có các nút: **Học từng bước**, **Tôi vừa bị lừa**, **Gọi hỗ trợ 1022**, **Nhờ gọi lại**, **Quyền riêng tư**; ba nút **A A A** chọn cỡ chữ.
-- [ ] **A2. "Tôi là ai".** Khung "Bác/anh/chị là ai?" → bấm **Tôi là người cao tuổi**: chữ tự to lên (125%), hiện "Gợi ý cho: người cao tuổi" cùng tối đa 3 bài gợi ý và nút **Học theo từng bước (Chế độ dễ dùng)**. Nút **Chọn lại** đổi nhóm. Sau khi tải lại trang (F5) lựa chọn vẫn còn.
-- [ ] **A3. Cỡ chữ to.** Bấm nút **A** thứ ba (150%): **toàn bộ** chữ trên trang to lên, không có chữ nhỏ li ti; trang **không cuộn ngang** ở 360 px. Bấm A đầu tiên về 100%. Lựa chọn được nhớ sau F5.
+- [ ] **A1. Trang chủ.** Nền sáng, màu xanh biển, nút kêu gọi màu cam. Đầu trang có: **Học từng bước**, **Tôi vừa bị lừa**, **Nhờ gọi lại**, **Quyền riêng tư**, khung **Số hỗ trợ: (0236) 1022 hoặc *1022** kèm nút **Sao chép số** (không còn liên kết gọi, không bật hộp thoại chọn ứng dụng); ba nút **A A A**. Cuối trang không còn dòng chủ website.
+- [ ] **A2. "Tôi là ai".** Khung "Bác/anh/chị là ai?" → bấm **Tôi là người cao tuổi**: chữ tự to lên (115%), hiện "Gợi ý cho: người cao tuổi" cùng tối đa 3 bài gợi ý và nút **Học theo từng bước (Chế độ dễ dùng)**. Nút **Chọn lại** đổi nhóm. Sau khi tải lại trang (F5) lựa chọn vẫn còn.
+- [ ] **A3. Cỡ chữ to.** Bấm nút **A** thứ ba (132%): **toàn bộ** chữ trên trang to lên, không có chữ nhỏ li ti; trang **không cuộn ngang** ở 360 px. Bấm A đầu tiên về 100%. Lựa chọn được nhớ sau F5.
 - [ ] **A4. Học không đăng nhập.** Chọn một bài (chỉ thấy 9 bài cũ lúc đầu), đọc, trả lời câu trắc nghiệm: có chấm đúng/sai, dòng "Đang học không cần tài khoản…". **F5**: tiến độ còn nguyên. Khung "An toàn số tối thiểu" cho biết phần còn lại **đang chờ thẩm định** (chưa mở).
-- [ ] **A5. Chế độ dễ dùng.** Bấm **Học từng bước** (hoặc vào `http://localhost:8080/de`) → chọn bài: "Bước 1/…", nút lớn **Nghe lại** và **Xong bước này**, cuối bài có câu hỏi, thanh đỏ cố định cuối màn hình **Nhờ người giúp: gọi 1022**. Giọng đọc dùng giọng tiếng Việt của **máy anh**; nếu Windows chưa có giọng Việt, trang hiện dòng "Máy này chưa có giọng đọc tiếng Việt" và nút Nghe lại không phát tiếng (xem mục 9).
-- [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có nút gọi 113, 1022 và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
+- [ ] **A5. Chế độ dễ dùng.** Bấm **Học từng bước** (hoặc vào `http://localhost:8080/de`): bài xếp dạng thẻ theo **miền năng lực** (M0, M1…), mỗi thẻ có mô tả ngắn và nhãn **Chưa học / Đang học / Đã học** → chọn bài: "Bước 1/…", nút lớn **Nghe lại** và **Xong bước này**, cuối bài có câu hỏi, khung cố định cuối màn hình **Nhờ giúp: bấm (0236) 1022** kèm **Sao chép số** và **Nhờ gọi lại**. Giọng đọc dùng giọng tiếng Việt của **máy anh**; nếu Windows chưa có giọng Việt, trang hiện dòng "Máy này chưa có giọng đọc tiếng Việt" và nút Nghe lại không phát tiếng (xem mục 9).
+- [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có thẻ số **113**, **(0236) 1022 / *1022** (tự bấm trên điện thoại), nút **Nhờ tình nguyện viên gọi lại** và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
 - [ ] **A7. Nhờ gọi lại.** Bấm **Nhờ gọi lại** (`/nho-goi-lai`) → điền họ tên, số điện thoại (ví dụ `0905 111 222`), nội dung, tick đồng ý → **Gửi yêu cầu** → "Đã nhận yêu cầu". (Xem yêu cầu này ở mục 6.C, bước C7.)
 - [ ] **A8. Quyền riêng tư.** `/quyen-rieng-tu`: chính sách bằng lời dễ hiểu; khách chỉ thấy nút Đăng nhập.
 
@@ -295,8 +295,9 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 
 ### D. Biên tập và thẩm định (đăng nhập Quản trị `admin@sontra.local`)
 
+- [ ] **D0. Quản lý bài học.** Tab **Quản lý Bài học & Xóa mềm**: bộ lọc trạng thái **Đang hiện (9)**, **Nháp / chờ thẩm định (24)**; bộ lọc **M0–M7** thay cho Nhóm 1–5; mỗi thẻ ghi miền; form thêm/sửa có ô **Miền năng lực** (ô *Nhóm thẩm định* vẫn quyết định cơ quan duyệt).
 - [ ] **D1. Xem 24 bài Đợt 1.** Tab **Biên tập & Thẩm định**: danh sách bên trái có bài #0–#32; bài #9–#32 nhãn **Nháp**. Chọn bài #9: thanh trạng thái *Nháp → Đã kiểm tra → Đang thẩm định → Đã duyệt → Đã đăng*; ở dưới có khối soạn **Bản dễ** / **Bản đầy đủ** (số bước), mục tiêu, lưu ý an toàn, ghi chú iPhone, khung **"Cần chụp: …"** dưới bước chưa có ảnh. Bài #30, #31, #32 là 3 bài y tế (ô "Phân loại bài" ghi "Bài y tế → Trạm y tế phường").
-- [ ] **D2. Cách 1: người thẩm định tự duyệt trên web.** Với bài #9: bấm **Đã thử với người dân** → **Gửi thẩm định** (báo "Đã chụp phiên bản…"). Mở một **cửa sổ ẩn danh**, đăng nhập `tham-dinh-ward@sontra.local` → màn "Thẩm định chuyên môn" → **Xem** (thấy đúng bản chụp kèm đáp án) → **Duyệt phiên bản này**. Quay lại cửa sổ quản trị, **bấm F5** (trang quản trị chưa tự làm mới sau khi người khác duyệt), mở lại tab Biên tập, chọn bài #9: trạng thái *Đã duyệt* → **Đăng bài**. Cửa sổ khách mở `http://localhost:8080/bai/9`: thấy bài. Người thẩm định **Công an** đăng nhập thì **không** thấy yêu cầu này.
+- [ ] **D2. Cách 1: người thẩm định tự duyệt trên web.** Với bài #9: bấm **Đã thử với người dân** → **Gửi thẩm định** (báo "Đã chụp phiên bản…"). Mở một **cửa sổ ẩn danh**, đăng nhập `tham-dinh-ward@sontra.local` → màn "Thẩm định chuyên môn" → **Xem** (thấy đúng bản chụp kèm đáp án) → **Duyệt phiên bản này**. Quay lại cửa sổ quản trị, **không cần F5**: trong khoảng 10 giây trạng thái chuyển *Đã duyệt* và nút **Đăng bài** sáng lên (hoặc bấm **Cập nhật trạng thái**) → **Đăng bài**. Cửa sổ khách mở `http://localhost:8080/bai/9`: thấy bài. Người thẩm định **Công an** đăng nhập thì **không** thấy yêu cầu này.
 - [ ] **D3. Cách 2: điều phối viên xác nhận thay, kèm minh chứng.** Với bài #15 (nhóm 5, cần Công an): *Đã thử* → *Gửi thẩm định* → ở khung "Thẩm định phiên bản …" bấm **Xác nhận thay** → nhập **Tên cơ quan**, **Người duyệt**, **Ngày duyệt** (không được ở tương lai), **tải một tệp PDF hoặc ảnh** làm minh chứng → **Ghi nhận đã duyệt** → **Đăng bài**. Thiếu minh chứng thì nút Ghi nhận đã duyệt bị khóa.
 - [ ] **D4. Theo cơ quan.** Bài #24 (chuyển khoản, nhóm 4) khi gửi chỉ có yêu cầu cho **Ngân hàng** (đăng nhập `tham-dinh-bank@…` để thấy); bài #30 (y tế) chỉ có yêu cầu cho **Trạm y tế phường** (`tham-dinh-health@…`); bài #22 (VNeID, nhóm 2) cho Ban chỉ đạo phường. Chưa đủ duyệt thì **Đăng bài** bị từ chối.
 - [ ] **D5. Khóa phiên bản.** Sau khi đăng #9, sửa tiêu đề hoặc nội dung ở tab *Quản lý Bài học*: khách mở `/bai/9` **vẫn thấy bản cũ**; bài quay về *Nháp* và phải duyệt lại mới đổi.
@@ -310,7 +311,7 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 
 ### F. Hỗ trợ và lớp học (Quản trị)
 
-- [ ] **F1.** Tab **Hỗ trợ & Lớp học**: đặt "Số hỗ trợ chung" (ví dụ `0905123456`) → nút **Gọi hỗ trợ** trên đầu trang (F5) đổi sang số đó. Thêm một **ca trực** bao gồm giờ hiện tại → nút Gọi hỗ trợ đổi sang số trong ca; xóa ca thì trở về số chung.
+- [ ] **F1.** Tab **Hỗ trợ & Lớp học**: đặt "Số hỗ trợ chung" (ví dụ `0905123456`) → khung **Số hỗ trợ** trên đầu trang (F5) đổi sang số đó. Thêm một **ca trực** bao gồm giờ hiện tại → khung đổi sang số trong ca; xóa ca thì trở về số chung.
 - [ ] **F2.** Cùng tab: hàng đợi nhờ gọi lại (quản trị thấy mọi tổ) và lịch lớp mọi tổ.
 
 ### G. Tác vụ nền
@@ -355,14 +356,16 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 * Toàn bộ lệnh ở mục 3 và 5 (CSDL trống → 5 migration → nạp 33 bài → quản trị → dữ liệu thử), kết quả khớp phần mô tả; `npm run build`, `npm run typecheck`, **349 kiểm thử API đạt, 0 lỗi**.
 * Trên Edge: đăng nhập quản trị, tình nguyện viên, người thẩm định bằng giao diện; bảng chỉ số ra đúng **93,3% / 86,7% / 46,7%** với dữ liệu thử; người thẩm định tự duyệt bài #9 → đăng → khách mở `/bai/9` thấy bài; Công an không thấy yêu cầu của Ban chỉ đạo; học viên đăng nhập bằng số điện thoại + PIN; tải ảnh PNG lên thành WebP 720 px và gắn vào bước; xác nhận thay có PDF; in lịch lớp, phiếu, bộ thẻ QR, báo cáo chỉ số (xuất PDF kiểm tra bố cục); trang `/khan-cap` mở được khi ngắt mạng; kiểm tra khả năng tiếp cận tự động (axe-core) **0 vi phạm** trên 8 trang ở 100% và 150%, không cuộn ngang ở 360 px.
 
+**Bản vá hoàn thiện Đợt 1** (CSDL mới, Chrome tự động hóa): **354 kiểm thử API đạt**; menu quản trị và tình nguyện viên thấy đủ tab ở 1024 px; nút **Đăng bài** tự bật sau khi người thẩm định duyệt ở cửa sổ khác; axe-core **0 vi phạm** qua 50 lượt quét (khách ở 100/115/132%, các tab quản trị, tình nguyện viên, người thẩm định).
+
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 
 1. **XAMPP trên máy anh:** em dùng chương trình MariaDB trong thư mục XAMPP nhưng chạy riêng, chưa qua *XAMPP Control Panel* của anh. Cổng 3306 và mật khẩu `root` trên máy anh có thể khác.
-2. **Chrome, Firefox, Safari chưa thử** (chỉ Edge). Cookie đăng nhập đặt cờ `Secure`: trên `http://localhost` các trình duyệt chính coi là an toàn nên thường vẫn hoạt động, nhưng em chưa thử ngoài Edge. Nếu đăng nhập không giữ phiên, báo em.
+2. **Firefox, Safari chưa thử** (đã thử Edge và Chrome). Cookie đăng nhập đặt cờ `Secure`: trên `http://localhost` các trình duyệt chính coi là an toàn nên thường vẫn hoạt động, nhưng em chưa thử ngoài Edge và Chrome. Nếu đăng nhập không giữ phiên, báo em.
 3. **Điện thoại thật chưa thử.** Quét mã QR bằng điện thoại **không vào được `localhost` của máy tính**; để thử bằng điện thoại cần chạy `php -S 0.0.0.0:8080 …`, mở bằng địa chỉ mạng LAN của máy, và cookie `Secure` trên `http` thường **không hoạt động** ngoài localhost. Muốn thử đúng nghĩa cần bản có HTTPS (hosting). Ở máy tính, dùng liên kết `…/dang-nhap#t=…` hoặc số điện thoại + PIN.
 4. **Giọng đọc tiếng Việt:** trên máy em Windows chưa có giọng Việt, nên chưa nghe được âm thanh; chỉ xác nhận trang hiện đúng thông báo thay thế. Máy anh cài giọng "Vietnamese" trong *Settings → Time & language → Speech* thì mới nghe.
 5. **Máy in thật chưa thử:** em chỉ xuất PDF khổ A4 để kiểm tra bố cục. Cỡ thẻ 90 mm × 50 mm, lề và nét cắt nên in thử một trang rồi đo.
 6. **Camera điện thoại cho "Chụp hoặc chọn ảnh":** trên máy tính nút mở hộp chọn tệp; việc mở camera sau trên điện thoại em chưa thử.
 7. **Đăng nhập Google, thư khôi phục mật khẩu (SMTP), đồng bộ tin** cần cấu hình bên ngoài, em không thử.
-8. **Hạn chế đã biết:** trang Quản trị **không tự làm mới** khi người thẩm định vừa duyệt ở cửa sổ khác (cần F5); phiếu quan sát **chưa có hàng đợi khi mất mạng**; 24 bài Đợt 1 **chưa có ảnh Android** và **chưa được cơ quan nào duyệt**; chưa có bài y tế nào đã được Trạm y tế xác nhận.
+8. **Hạn chế đã biết:** phiếu quan sát **chưa có hàng đợi khi mất mạng**; 24 bài Đợt 1 **chưa có ảnh Android** và **chưa được cơ quan nào duyệt**; chưa có bài y tế nào đã được Trạm y tế xác nhận.
 9. **Nội dung chuyên môn** (VNeID, tên mục trong Cài đặt, quy trình báo công an, kênh đặt lịch khám) chỉ là bản nháp để các cơ quan xác minh.

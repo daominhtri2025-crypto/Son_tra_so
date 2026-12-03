@@ -62,7 +62,7 @@ export const VariantEditor: React.FC<{ initial: Variants; onSave: (variants: Var
             type="button"
             aria-pressed={level === l}
             onClick={() => setLevel(l)}
-            className={`min-h-[44px] px-4 rounded-xl font-bold border-2 ${level === l ? 'bg-purple-800 text-white border-purple-800' : 'bg-white text-purple-900 border-purple-800'}`}
+            className={`min-h-[44px] px-4 rounded-xl font-bold border-2 ${level === l ? 'bg-marine-800 text-white border-marine-800' : 'bg-white text-marine-900 border-marine-800'}`}
           >
             {LEVEL_LABEL[l]} ({variants[l]?.steps.length ?? 0} bước)
           </button>
@@ -128,7 +128,7 @@ export const VariantEditor: React.FC<{ initial: Variants; onSave: (variants: Var
                 <div className="w-32 h-20 rounded-xl border-2 border-dashed border-gray-400 flex items-center justify-center text-sm text-gray-700">Chưa có ảnh</div>
               )}
               <div className="flex-1 space-y-2 w-full">
-                <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-purple-800 text-purple-900 font-bold cursor-pointer">
+                <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold cursor-pointer">
                   <ImagePlus className="w-4 h-4" aria-hidden="true" /> {step.image_url ? 'Đổi ảnh (Android)' : 'Thêm ảnh (Android)'}
                   <input
                     type="file"
@@ -168,11 +168,11 @@ export const VariantEditor: React.FC<{ initial: Variants; onSave: (variants: Var
         <button
           type="button"
           onClick={() => update({ steps: [...v.steps, { text: '', image_url: null, image_alt: '', ios_note: '' }] })}
-          className="min-h-[44px] px-4 rounded-xl border-2 border-purple-800 text-purple-900 font-bold flex items-center gap-2"
+          className="min-h-[44px] px-4 rounded-xl border-2 border-marine-800 text-marine-900 font-bold flex items-center gap-2"
         >
           <Plus className="w-4 h-4" aria-hidden="true" /> Thêm bước
         </button>
-        <button type="button" disabled={busy} onClick={save} className="min-h-[44px] px-5 rounded-xl bg-purple-800 hover:bg-purple-900 text-white font-bold flex items-center gap-2">
+        <button type="button" disabled={busy} onClick={save} className="min-h-[44px] px-5 rounded-xl bg-marine-800 hover:bg-marine-900 text-white font-bold flex items-center gap-2">
           <Save className="w-4 h-4" aria-hidden="true" /> {busy ? 'Đang lưu…' : 'Lưu bản nháp'}
         </button>
       </div>

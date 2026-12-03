@@ -4,6 +4,7 @@ declare(strict_types=1);
 
 namespace SonTra\Services;
 
+use SonTra\Domain\Rules;
 use SonTra\Domain\ReviewOrgs;
 use SonTra\Repositories\AuditRepository;
 use SonTra\Repositories\LessonContentRepository;
@@ -72,11 +73,7 @@ final class EditorialService
         $this->assertAdmin($admin);
         $fields = [];
         if (array_key_exists('area_code', $input)) {
-            $area = $input['area_code'];
-            if ($area !== null && (!is_string($area) || preg_match('/^M[0-7]$/', $area) !== 1)) {
-                throw new HttpException(400, 'Miền năng lực phải là M0 đến M7.');
-            }
-            $fields['area_code'] = $area;
+            $fields['area_code'] = Rules::areaCode($input['area_code']);
         }
         if (array_key_exists('review_tag', $input)) {
             $tag = $input['review_tag'];

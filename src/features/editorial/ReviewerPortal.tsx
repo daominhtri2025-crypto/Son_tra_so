@@ -55,22 +55,22 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
     <div className="space-y-6">
       <section className="bg-white rounded-3xl border border-gray-300 p-5 space-y-2">
         <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
-          <ClipboardCheck className="w-7 h-7 text-emerald-800" aria-hidden="true" /> Thẩm định chuyên môn
+          <ClipboardCheck className="w-7 h-7 text-ocean-800" aria-hidden="true" /> Thẩm định chuyên môn
         </h2>
         <p className="text-gray-800">
           {currentUser.fullName} · {ORG_LABEL[currentUser.reviewerOrg ?? ''] ?? currentUser.organization}. Mỗi yêu cầu gắn với một phiên bản cố
           định; bài sửa sau khi gửi sẽ thành yêu cầu mới.
         </p>
         {message && (
-          <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+          <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
             {message.text}
           </p>
         )}
       </section>
 
       {open ? (
-        <section className="bg-white rounded-3xl border-2 border-emerald-800 p-5 space-y-4">
-          <button type="button" onClick={() => setOpen(null)} className="min-h-[44px] font-bold text-emerald-900 underline">
+        <section className="bg-white rounded-3xl border-2 border-ocean-800 p-5 space-y-4">
+          <button type="button" onClick={() => setOpen(null)} className="min-h-[44px] font-bold text-ocean-900 underline">
             ← Quay lại danh sách
           </button>
           <p className="text-sm text-gray-800">
@@ -87,7 +87,7 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
                 <button
                   type="button"
                   onClick={() => decide('approved')}
-                  className="min-h-[48px] px-5 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-black flex items-center gap-2"
+                  className="min-h-[48px] px-5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-black flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Duyệt phiên bản này
                 </button>
@@ -125,7 +125,7 @@ const RequestList: React.FC<{ title: string; items: ReviewRequest[]; onOpen: (id
               <strong>{r.lessonTitle}</strong> · phiên bản {r.versionId} · {REVIEW_STATUS_LABEL[r.status]}
               {r.method === 'proxy' && ' (điều phối viên xác nhận thay)'}
             </span>
-            <button type="button" onClick={() => onOpen(r.id)} className="min-h-[44px] px-4 rounded-xl border-2 border-emerald-800 text-emerald-900 font-bold">
+            <button type="button" onClick={() => onOpen(r.id)} className="min-h-[44px] px-4 rounded-xl border-2 border-ocean-800 text-ocean-900 font-bold">
               Xem
             </button>
           </li>

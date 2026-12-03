@@ -70,6 +70,25 @@ $badQuiz = array_filter($exams, static function (string $json): bool {
 });
 check($badQuiz === [], 'Câu hỏi của 24 bài đều có đáp án đúng nằm trong phương án');
 
+echo "[Tích hợp] Miền năng lực khi tạo và sửa bài\n";
+$areaLesson = ['title' => 'Bài thử gán miền', 'group_no' => 3, 'area_code' => 'M2', 'body' => 'Nội dung bài học đủ dài để kiểm tra miền.', 'quiz' => ['question' => 'Câu hỏi miền?', 'options' => ['A', 'B'], 'correctChoice' => 0]];
+$r = call($router, 'POST', '/admin/lessons', $areaLesson, $adminCookie, [], '10.8.2.1');
+$areaNo = $r->body['lesson']['lesson'] ?? 0;
+check($r->status === 201 && $r->body['lesson']['area_code'] === 'M2' && $r->body['lesson']['status'] === 'draft', 'Tạo bài kèm miền M2, trạng thái nháp');
+$public = call($router, 'GET', '/lessons', [], null, [], '10.8.2.2')->body['lessons'];
+check(!in_array($areaNo, array_column($public, 'lesson'), true), 'Bài nháp mới không hiện cho người học');
+$r = call($router, 'PUT', "/admin/lessons/{$areaNo}", ['area_code' => 'M6'], $adminCookie, [], '10.8.2.3');
+check($r->status === 200 && $r->body['lesson']['area_code'] === 'M6', 'Sửa bài đổi được miền');
+$r = call($router, 'PUT', "/admin/lessons/{$areaNo}", ['area_code' => 'M8'], $adminCookie, [], '10.8.2.4');
+check($r->status === 400, 'Miền ngoài M0–M7 bị từ chối khi sửa bài');
+$r = call($router, 'PUT', "/admin/lessons/{$areaNo}", ['area_code' => null], $adminCookie, [], '10.8.2.5');
+check($r->status === 200 && $r->body['lesson']['area_code'] === null, 'Bỏ gán miền được');
+$pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
+foreach (['lesson_steps', 'lesson_variants', 'lesson_versions', 'lessons'] as $t) {
+    $pdo->exec("DELETE FROM {$t} WHERE lesson_no = " . (int) $areaNo);
+}
+$pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
+
 echo "[Tích hợp] Thẩm định bài y tế: Trạm y tế phường\n";
 $health = $pdo->query("SELECT lesson_no, status, area_code FROM lessons WHERE review_tag = 'health' ORDER BY lesson_no")->fetchAll();
 check(count($health) === 3 && array_column($health, 'lesson_no') === [30, 31, 32] && array_unique(array_column($health, 'status')) === ['draft'] && array_unique(array_column($health, 'area_code')) === ['M5'],

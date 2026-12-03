@@ -83,9 +83,9 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ currentUser, onOpenLog
 
   return (
     <div className="max-w-3xl mx-auto space-y-6 text-lg">
-      <div className="bg-white rounded-3xl border-4 border-emerald-800 p-6 space-y-2">
+      <div className="bg-white rounded-3xl border-4 border-ocean-800 p-6 space-y-2">
         <h2 className="text-3xl font-black text-gray-900 flex items-center gap-3">
-          <ShieldCheck className="w-9 h-9 text-emerald-800 shrink-0" aria-hidden="true" /> Quyền riêng tư
+          <ShieldCheck className="w-9 h-9 text-ocean-800 shrink-0" aria-hidden="true" /> Quyền riêng tư
         </h2>
         <p className="text-gray-800">Nói ngắn gọn: dữ liệu của bác chỉ dùng để giúp bác học, và bác có thể xóa bất cứ lúc nào.</p>
       </div>
@@ -106,7 +106,7 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ currentUser, onOpenLog
         {!currentUser ? (
           <>
             <p className="text-gray-800">Đăng nhập để xem, tải về hoặc xóa dữ liệu của bác.</p>
-            <button type="button" onClick={onOpenLogin} className="min-h-[56px] px-6 rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-black">
+            <button type="button" onClick={onOpenLogin} className="min-h-[56px] px-6 rounded-2xl bg-ocean-800 hover:bg-ocean-900 text-white font-black">
               Đăng nhập
             </button>
           </>
@@ -116,14 +116,14 @@ export const PrivacyPage: React.FC<PrivacyPageProps> = ({ currentUser, onOpenLog
               <button
                 type="button"
                 onClick={loadData}
-                className="min-h-[64px] rounded-2xl border-4 border-emerald-800 text-emerald-900 bg-white hover:bg-emerald-50 font-black flex items-center justify-center gap-2"
+                className="min-h-[64px] rounded-2xl border-4 border-ocean-800 text-ocean-900 bg-white hover:bg-ocean-50 font-black flex items-center justify-center gap-2"
               >
                 <Eye className="w-6 h-6" aria-hidden="true" /> Xem dữ liệu
               </button>
               <button
                 type="button"
                 onClick={download}
-                className="min-h-[64px] rounded-2xl bg-emerald-800 hover:bg-emerald-900 text-white font-black flex items-center justify-center gap-2"
+                className="min-h-[64px] rounded-2xl bg-ocean-800 hover:bg-ocean-900 text-white font-black flex items-center justify-center gap-2"
               >
                 <Download className="w-6 h-6" aria-hidden="true" /> Tải về máy
               </button>

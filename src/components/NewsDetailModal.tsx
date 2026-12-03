@@ -73,7 +73,7 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
             href={item.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-emerald-700 hover:underline min-h-[44px]"
+            className="inline-flex items-center gap-1.5 text-sm font-bold text-ocean-700 hover:underline min-h-[44px]"
           >
             Xem trên trang nguồn <ExternalLink className="w-3.5 h-3.5" />
           </a>

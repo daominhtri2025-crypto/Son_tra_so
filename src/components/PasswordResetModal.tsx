@@ -28,10 +28,10 @@ export const ForgotPasswordForm: React.FC<{ onBack: () => void }> = ({ onBack })
   return (
     <div className="space-y-3">
       <h3 className="font-bold text-gray-900 text-sm flex items-center gap-2">
-        <KeyRound className="w-4 h-4 text-emerald-700" /> Quên mật khẩu
+        <KeyRound className="w-4 h-4 text-ocean-700" /> Quên mật khẩu
       </h3>
       {message ? (
-        <p className="text-sm text-emerald-800 bg-emerald-50 border border-emerald-200 rounded-xl p-3 flex gap-2">
+        <p className="text-sm text-ocean-800 bg-ocean-50 border border-ocean-200 rounded-xl p-3 flex gap-2">
           <CheckCircle2 className="w-4 h-4 mt-0.5 shrink-0" />
           {message}
         </p>
@@ -46,7 +46,7 @@ export const ForgotPasswordForm: React.FC<{ onBack: () => void }> = ({ onBack })
               autoComplete="username"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500"
+              className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
               required
             />
           </div>
@@ -59,13 +59,13 @@ export const ForgotPasswordForm: React.FC<{ onBack: () => void }> = ({ onBack })
           <button
             type="submit"
             disabled={isLoading}
-            className="w-full min-h-[44px] py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl"
+            className="w-full min-h-[44px] py-2.5 bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl"
           >
             {isLoading ? 'Đang gửi…' : 'Gửi liên kết đặt lại'}
           </button>
         </form>
       )}
-      <button type="button" onClick={onBack} className="text-sm font-semibold text-emerald-800 underline">
+      <button type="button" onClick={onBack} className="text-sm font-semibold text-ocean-800 underline">
         Quay lại đăng nhập
       </button>
     </div>
@@ -107,11 +107,11 @@ export const PasswordResetModal: React.FC<{
         <form onSubmit={submit} className="space-y-3">
           <div>
             <label htmlFor="reset-new" className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu mới (10–200 ký tự)</label>
-            <input id="reset-new" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500" required minLength={10} maxLength={200} />
+            <input id="reset-new" type="password" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500" required minLength={10} maxLength={200} />
           </div>
           <div>
             <label htmlFor="reset-confirm" className="block text-sm font-bold text-gray-700 mb-1">Nhập lại mật khẩu mới</label>
-            <input id="reset-confirm" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500" required minLength={10} maxLength={200} />
+            <input id="reset-confirm" type="password" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500" required minLength={10} maxLength={200} />
           </div>
           {error && (
             <p className="text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3 flex gap-2">
@@ -119,7 +119,7 @@ export const PasswordResetModal: React.FC<{
               {error}
             </p>
           )}
-          <button type="submit" disabled={isLoading} className="w-full min-h-[44px] py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl">
+          <button type="submit" disabled={isLoading} className="w-full min-h-[44px] py-2.5 bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl">
             {isLoading ? 'Đang lưu…' : 'Đặt mật khẩu mới'}
           </button>
         </form>

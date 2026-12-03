@@ -29,6 +29,8 @@ import {
   calculateQuizPassStatus,
 } from '../utils/rules';
 import { GROUPS_META } from '../data/groups';
+import { lessonState, LessonState } from '../shared/lessonState';
+import { AreaBadge, AreaFilter, AreaSelect, LessonStateBadge } from '../features/editorial/LessonLabels';
 import { GroupsAdmin } from '../features/admin/GroupsAdmin';
 import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
 import { PilotDashboard } from '../features/pilot/PilotDashboard';
@@ -151,13 +153,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [showVersionHistory, setShowVersionHistory] = useState<number | null>(null);
 
   // Bộ lọc danh sách bài học dành cho Admin (Khắc phục cuộn dài)
-  const [lessonFilterGroup, setLessonFilterGroup] = useState<number | null>(null);
+  const [lessonFilterArea, setLessonFilterArea] = useState<string | null>(null);
   const [lessonFilterSearch, setLessonFilterSearch] = useState<string>('');
-  const [lessonFilterStatus, setLessonFilterStatus] = useState<'all' | 'active' | 'hidden' | 'deleted'>('all');
+  const [lessonFilterStatus, setLessonFilterStatus] = useState<'all' | LessonState>('all');
 
   // Form tạo bài học mới
   const [newLessonTitle, setNewLessonTitle] = useState<string>('');
   const [newLessonGroup, setNewLessonGroup] = useState<number>(1);
+  const [newLessonArea, setNewLessonArea] = useState<string>('M0');
   const [newLessonBody, setNewLessonBody] = useState<string>('');
   const [newLessonNextStep, setNewLessonNextStep] = useState<string>('');
   const [newLessonVideoMode, setNewLessonVideoMode] = useState<'url' | 'none'>('url');
@@ -195,11 +198,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [newsPage, setNewsPage] = useState<number>(1);
 
   const lessonMatches = (l: Lesson): boolean => {
-    const isSoftDeleted = Boolean(l.deleted_at);
-    if (lessonFilterStatus === 'active' && (isSoftDeleted || l.hidden === 1)) return false;
-    if (lessonFilterStatus === 'hidden' && (isSoftDeleted || l.hidden === 0)) return false;
-    if (lessonFilterStatus === 'deleted' && !isSoftDeleted) return false;
-    if (lessonFilterGroup !== null && l.group_no !== lessonFilterGroup) return false;
+    if (lessonFilterStatus !== 'all' && lessonState(l) !== lessonFilterStatus) return false;
+    if (lessonFilterArea !== null && (l.area_code ?? '') !== lessonFilterArea) return false;
     if (lessonFilterSearch.trim()) {
       const q = lessonFilterSearch.toLowerCase();
       const matchTitle = l.title.toLowerCase().includes(q);
@@ -235,7 +235,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const newsPageItems = newsFiltered.slice((newsCurrentPage - 1) * PAGE_SIZE, newsCurrentPage * PAGE_SIZE);
 
   // Quay về trang 1 khi đổi bộ lọc
-  useEffect(() => setLessonPage(1), [lessonFilterStatus, lessonFilterGroup, lessonFilterSearch]);
+  useEffect(() => setLessonPage(1), [lessonFilterStatus, lessonFilterArea, lessonFilterSearch]);
   useEffect(() => setNewsPage(1), [newsFilterStatus, newsFilterSource, newsFilterSearch]);
 
   // Nhấn Esc để đóng các hộp thoại sửa/thêm
@@ -484,6 +484,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       lesson: nextLessonNo,
       title: newLessonTitle.trim(),
       group_no: Number(newLessonGroup),
+      area_code: newLessonArea,
+      status: 'draft',
       body: newLessonBody.trim(),
       quiz: {
         question: newLessonQuestion.trim(),
@@ -599,13 +601,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   return (
     <div className={`space-y-6 text-base`}>
       {/* Tab Switcher */}
-      <div className="bg-white rounded-3xl border border-gray-200 p-2 shadow-sm flex items-center gap-2 overflow-x-auto">
+      <div className="bg-white rounded-3xl border border-gray-200 p-2 shadow-sm flex flex-wrap items-center gap-2">
         <button
           type="button"
           onClick={() => setActiveTab('reports')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'reports'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -618,7 +620,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('volunteers')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'volunteers'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -631,7 +633,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('groups')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'groups'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -644,7 +646,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('lessons')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'lessons'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -657,7 +659,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('news')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'news'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -669,7 +671,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('hero')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'hero'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -681,7 +683,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('editorial')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'editorial'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -693,7 +695,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('support')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'support'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -705,7 +707,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           onClick={() => setActiveTab('pilot')}
           className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 shrink-0 whitespace-nowrap transition ${
             activeTab === 'pilot'
-              ? 'bg-purple-700 text-white shadow-sm'
+              ? 'bg-marine-700 text-white shadow-sm'
               : 'text-gray-700 hover:bg-gray-100'
           }`}
         >
@@ -736,11 +738,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               onClick={() => setReportSubTab('prepost')}
               className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5 ${
                 reportSubTab === 'prepost'
-                  ? 'bg-white text-purple-900 shadow-sm'
+                  ? 'bg-white text-marine-900 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
-              <TrendingUp className="w-4 h-4 text-emerald-700" />
+              <TrendingUp className="w-4 h-4 text-ocean-700" />
               <span>Năng lực số Trước &amp; Sau Khóa học</span>
             </button>
 
@@ -749,7 +751,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               onClick={() => setReportSubTab('groups')}
               className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5 ${
                 reportSubTab === 'groups'
-                  ? 'bg-white text-purple-900 shadow-sm'
+                  ? 'bg-white text-marine-900 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -762,7 +764,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               onClick={() => setReportSubTab('learners')}
               className={`flex-1 min-h-[40px] py-2 px-3 rounded-xl text-sm font-bold transition flex items-center justify-center gap-1.5 ${
                 reportSubTab === 'learners'
-                  ? 'bg-white text-purple-900 shadow-sm'
+                  ? 'bg-white text-marine-900 shadow-sm'
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
@@ -777,7 +779,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
                 <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                   <div>
-                    <span className="bg-emerald-100 text-emerald-800 text-sm font-bold px-2.5 py-1 rounded-md uppercase font-mono">
+                    <span className="bg-ocean-100 text-ocean-800 text-sm font-bold px-2.5 py-1 rounded-md uppercase font-mono">
                       Khảo sát Thực nghiệm Khoa học
                     </span>
                     <h3 className="text-xl sm:text-2xl font-black text-gray-900 mt-1">
@@ -788,7 +790,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <button
                     type="button"
                     onClick={handleExportPrePostCsv}
-                    className="min-h-[44px] px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto"
+                    className="min-h-[44px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto"
                   >
                     <Download className="w-4 h-4" />
                     Xuất CSV (UTF-8 BOM, UTC+7)
@@ -812,16 +814,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <div className="text-2xl font-black text-gray-900 mt-1">{learners.length} học viên</div>
                   </div>
 
-                  <div className="p-4 rounded-2xl bg-emerald-50 border border-emerald-200">
-                    <div className="text-sm font-semibold text-emerald-800 uppercase">Học viên đủ 5 nhiệm vụ 2 lần</div>
-                    <div className="text-2xl font-black text-emerald-800 mt-1">{comparisonResult.eligibleLearners.length} học viên</div>
-                    <span className="text-sm text-emerald-700 font-semibold">Được đưa vào phân tích đối chiếu</span>
+                  <div className="p-4 rounded-2xl bg-ocean-50 border border-ocean-200">
+                    <div className="text-sm font-semibold text-ocean-800 uppercase">Học viên đủ 5 nhiệm vụ 2 lần</div>
+                    <div className="text-2xl font-black text-ocean-800 mt-1">{comparisonResult.eligibleLearners.length} học viên</div>
+                    <span className="text-sm text-ocean-700 font-semibold">Được đưa vào phân tích đối chiếu</span>
                   </div>
 
                   <div className="p-4 rounded-2xl bg-rose-50 border border-rose-200">
                     <div className="text-sm font-semibold text-rose-800 uppercase">Học viên chưa đủ điều kiện</div>
                     <div className="text-2xl font-black text-rose-800 mt-1">{learners.length - comparisonResult.eligibleLearners.length} học viên</div>
-                    <span className="text-sm text-rose-600">Bị loại trừ (thiếu task hoặc chỉ có 1 lần đo)</span>
+                    <span className="text-sm text-rose-700">Bị loại trừ (thiếu task hoặc chỉ có 1 lần đo)</span>
                   </div>
                 </div>
 
@@ -841,7 +843,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         </div>
                         <div>
                           <div className="text-sm text-gray-500">Sau (Post)</div>
-                          <div className="text-base font-bold text-emerald-700">{st.postAvg}</div>
+                          <div className="text-base font-bold text-ocean-700">{st.postAvg}</div>
                         </div>
                         <div>
                           <div className="text-sm text-gray-500">Tăng trưởng</div>
@@ -888,7 +890,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       </div>
                       <div className="flex justify-between text-gray-600">
                         <span>Lượt vượt qua Quiz:</span>
-                        <strong className="text-emerald-700 font-bold">{grp.passedQuizCount} lượt</strong>
+                        <strong className="text-ocean-700 font-bold">{grp.passedQuizCount} lượt</strong>
                       </div>
                     </div>
                   </div>
@@ -913,7 +915,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <button
                   type="button"
                   onClick={handleExportLearnersCsv}
-                  className="min-h-[44px] px-4 py-2 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm"
+                  className="min-h-[44px] px-4 py-2 bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm"
                 >
                   <Download className="w-4 h-4" />
                   Xuất danh sách CSV (UTF-8 BOM)
@@ -953,7 +955,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           </span>
                         </td>
                         <td className="py-3 px-3">{l.completedCount} bài</td>
-                        <td className="py-3 px-3 font-mono font-bold text-emerald-800">
+                        <td className="py-3 px-3 font-mono font-bold text-ocean-800">
                           {l.passedQuizCount} / {l.visibleCount} bài
                         </td>
                         <td className="py-3 px-3 font-bold">{l.percentage}%</td>
@@ -961,7 +963,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           {!l.hasAttempts ? (
                             <span className="text-gray-600 italic">Chưa làm bài</span>
                           ) : l.isPassed ? (
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-sm font-bold">
+                            <span className="px-2.5 py-0.5 rounded-full bg-ocean-100 text-ocean-800 text-sm font-bold">
                               ĐẠT CHUẨN (≥70%)
                             </span>
                           ) : (
@@ -986,7 +988,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
               <div>
-                <span className="text-sm font-bold px-2 py-0.5 rounded bg-purple-100 text-purple-800 uppercase font-mono">
+                <span className="text-sm font-bold px-2 py-0.5 rounded bg-marine-100 text-marine-800 uppercase font-mono">
                   Phân cấp Quản trị
                 </span>
                 <h3 className="text-xl font-black text-gray-900 mt-1">
@@ -1000,7 +1002,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsAddVolunteerOpen(true)}
-                className="min-h-[44px] px-4 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto"
+                className="min-h-[44px] px-4 py-2 bg-marine-700 hover:bg-marine-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto"
               >
                 <UserPlus className="w-4 h-4" />
                 Khởi tạo Tình nguyện viên mới
@@ -1029,10 +1031,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <td className="py-3 px-3 font-bold text-gray-900">{vol.full_name}</td>
                         <td className="py-3 px-3 font-mono text-gray-600">{vol.email}</td>
                         <td className="py-3 px-3 text-gray-600">{vol.organization || 'Tổ TNV Sơn Trà'}</td>
-                        <td className="py-3 px-3 font-bold text-emerald-800">{countAsm} phiếu</td>
+                        <td className="py-3 px-3 font-bold text-ocean-800">{countAsm} phiếu</td>
                         <td className="py-3 px-3">
                           {vol.active === 1 ? (
-                            <span className="px-2.5 py-0.5 rounded-full bg-emerald-100 text-emerald-800 text-sm font-bold flex items-center gap-1 w-max">
+                            <span className="px-2.5 py-0.5 rounded-full bg-ocean-100 text-ocean-800 text-sm font-bold flex items-center gap-1 w-max">
                               <CheckCircle className="w-3.5 h-3.5" /> Hoạt động
                             </span>
                           ) : (
@@ -1058,7 +1060,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               className={`min-h-[36px] px-3 py-1 text-sm font-bold rounded-lg border transition ${
                                 vol.active === 1
                                   ? 'border-rose-200 text-rose-700 hover:bg-rose-50'
-                                  : 'border-emerald-200 text-emerald-700 hover:bg-emerald-50'
+                                  : 'border-ocean-200 text-ocean-700 hover:bg-ocean-50'
                               }`}
                             >
                               {vol.active === 1 ? 'Vô hiệu hóa' : 'Kích hoạt lại'}
@@ -1088,7 +1090,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <div className="bg-white rounded-3xl max-w-md w-full p-6 shadow-2xl space-y-4">
                 <div className="flex items-center justify-between">
                   <h4 className="font-bold text-lg text-gray-900 flex items-center gap-2">
-                    <UserPlus className="w-5 h-5 text-purple-700" />
+                    <UserPlus className="w-5 h-5 text-marine-700" />
                     Khởi tạo Tài khoản Tình nguyện viên
                   </h4>
                   <button
@@ -1108,7 +1110,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       value={volFullName}
                       onChange={(e) => setVolFullName(e.target.value)}
                       placeholder="Ví dụ: Hoàng Minh Đức"
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                       required
                     />
                   </div>
@@ -1120,7 +1122,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       value={volEmail}
                       onChange={(e) => setVolEmail(e.target.value)}
                       placeholder="tnv.duc@sontra.edu.vn"
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                       required
                     />
                   </div>
@@ -1135,7 +1137,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       onChange={(e) => setVolPassword(e.target.value)}
                       minLength={10}
                       maxLength={200}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                       required
                     />
                   </div>
@@ -1146,14 +1148,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       type="text"
                       value={volOrg}
                       onChange={(e) => setVolOrg(e.target.value)}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                     />
                   </div>
 
                   {volMsg && (
                     <div
                       className={`p-3 rounded-xl text-sm ${
-                        volMsg.type === 'success' ? 'bg-emerald-50 text-emerald-800' : 'bg-rose-50 text-rose-800'
+                        volMsg.type === 'success' ? 'bg-ocean-50 text-ocean-800' : 'bg-rose-50 text-rose-800'
                       }`}
                     >
                       {volMsg.text}
@@ -1170,7 +1172,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     </button>
                     <button
                       type="submit"
-                      className="min-h-[44px] px-5 py-2 bg-purple-700 hover:bg-purple-800 text-white font-bold text-sm rounded-xl shadow-sm"
+                      className="min-h-[44px] px-5 py-2 bg-marine-700 hover:bg-marine-800 text-white font-bold text-sm rounded-xl shadow-sm"
                     >
                       Cấp tài khoản & Bật cờ must_change
                     </button>
@@ -1190,7 +1192,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
               <div>
                 <div className="flex items-center gap-2">
-                  <span className="text-sm font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 uppercase font-mono">
+                  <span className="text-sm font-bold px-2 py-0.5 rounded bg-ocean-100 text-ocean-800 uppercase font-mono">
                     Quản lý Vòng đời & Bản lưu
                   </span>
                   <span className="text-sm text-gray-500 font-mono">Quy tắc 4.4, 4.15 & Soft Delete</span>
@@ -1206,7 +1208,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <button
                 type="button"
                 onClick={() => setIsCreateLessonOpen(true)}
-                className="min-h-[46px] px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto cursor-pointer"
+                className="min-h-[46px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
                 Thêm bài học mới
@@ -1215,16 +1217,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
             {/* Thanh công cụ định vị nhanh & Lọc bài học (Khắc phục cuộn chuột dài) */}
             <div className="bg-gray-50/80 p-4 rounded-2xl border border-gray-200 space-y-3">
-              <div className="flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
+              <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
                 {/* Ô tìm kiếm */}
-                <div className="relative flex-1 max-w-md">
+                <div className="relative flex-1 xl:max-w-md">
                   <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-gray-600" />
                   <input
                     type="text"
                     placeholder="Tìm theo tiêu đề, nội dung hoặc mã bài #..."
                     value={lessonFilterSearch}
                     onChange={(e) => setLessonFilterSearch(e.target.value)}
-                    className="w-full min-h-[44px] pl-10 pr-3 py-2 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-600"
+                    className="w-full min-h-[44px] pl-10 pr-3 py-2 border border-gray-300 rounded-xl text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-600"
                   />
                   {lessonFilterSearch && (
                     <button
@@ -1238,13 +1240,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </div>
 
                 {/* Bộ lọc trạng thái bài */}
-                <div className="flex items-center gap-1 bg-white p-1 rounded-xl border border-gray-200 text-sm font-semibold overflow-x-auto">
+                <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-gray-200 text-sm font-semibold">
                   <button
                     type="button"
                     onClick={() => setLessonFilterStatus('all')}
                     className={`min-h-[36px] px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
                       lessonFilterStatus === 'all'
-                        ? 'bg-emerald-700 text-white shadow-2xs'
+                        ? 'bg-ocean-700 text-white shadow-2xs'
                         : 'text-gray-600 hover:text-gray-900'
                     }`}
                   >
@@ -1252,25 +1254,33 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </button>
                   <button
                     type="button"
-                    onClick={() => setLessonFilterStatus('active')}
+                    onClick={() => setLessonFilterStatus('live')}
+                    aria-pressed={lessonFilterStatus === 'live'}
                     className={`min-h-[36px] px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
-                      lessonFilterStatus === 'active'
-                        ? 'bg-emerald-700 text-white shadow-2xs'
-                        : 'text-gray-600 hover:text-gray-900'
+                      lessonFilterStatus === 'live' ? 'bg-ocean-700 text-white shadow-2xs' : 'text-gray-700 hover:text-gray-900'
                     }`}
                   >
-                    Đang hiện ({lessons.filter((l) => !l.deleted_at && l.hidden === 0).length})
+                    Đang hiện ({lessons.filter((l) => lessonState(l) === 'live').length})
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setLessonFilterStatus('pending')}
+                    aria-pressed={lessonFilterStatus === 'pending'}
+                    className={`min-h-[36px] px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
+                      lessonFilterStatus === 'pending' ? 'bg-gray-800 text-white shadow-2xs' : 'text-gray-700 hover:text-gray-900'
+                    }`}
+                  >
+                    Nháp / chờ thẩm định ({lessons.filter((l) => lessonState(l) === 'pending').length})
                   </button>
                   <button
                     type="button"
                     onClick={() => setLessonFilterStatus('hidden')}
+                    aria-pressed={lessonFilterStatus === 'hidden'}
                     className={`min-h-[36px] px-3 py-1.5 rounded-lg transition whitespace-nowrap ${
-                      lessonFilterStatus === 'hidden'
-                        ? 'bg-amber-600 text-white shadow-2xs'
-                        : 'text-amber-700 hover:text-amber-800'
+                      lessonFilterStatus === 'hidden' ? 'bg-amber-800 text-white shadow-2xs' : 'text-amber-800 hover:text-amber-900'
                     }`}
                   >
-                    Đã ẩn ({lessons.filter((l) => !l.deleted_at && l.hidden === 1).length})
+                    Đã ẩn ({lessons.filter((l) => lessonState(l) === 'hidden').length})
                   </button>
                   <button
                     type="button"
@@ -1286,34 +1296,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </div>
               </div>
 
-              {/* Lọc theo 5 Nhóm nhiệm vụ */}
-              <div className="flex items-center gap-1.5 overflow-x-auto pt-1">
-                <button
-                  type="button"
-                  onClick={() => setLessonFilterGroup(null)}
-                  className={`min-h-[34px] px-3 py-1 rounded-lg text-sm font-bold transition whitespace-nowrap ${
-                    lessonFilterGroup === null
-                      ? 'bg-gray-800 text-white'
-                      : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
-                  }`}
-                >
-                  Tất cả các nhóm
-                </button>
-                {GROUPS_META.map((g) => (
-                  <button
-                    key={g.id}
-                    type="button"
-                    onClick={() => setLessonFilterGroup(g.id)}
-                    className={`min-h-[34px] px-3 py-1 rounded-lg text-sm font-bold transition whitespace-nowrap ${
-                      lessonFilterGroup === g.id
-                        ? 'bg-emerald-700 text-white'
-                        : 'bg-white text-gray-700 border border-gray-200 hover:bg-gray-100'
-                    }`}
-                  >
-                    Nhóm {g.id}
-                  </button>
-                ))}
-              </div>
+              {/* Lọc theo 8 miền năng lực */}
+              <AreaFilter lessons={lessons} value={lessonFilterArea} onChange={setLessonFilterArea} />
             </div>
 
             {/* Danh sách bài học */}
@@ -1326,12 +1310,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   return (
                     <div
                       key={l.lesson}
-                      className={`p-4 sm:p-5 rounded-2xl border-2 transition flex flex-col md:flex-row md:items-center justify-between gap-4 ${
+                      className={`p-4 sm:p-5 rounded-2xl border-2 transition flex flex-col xl:flex-row xl:items-center justify-between gap-4 ${
                         isSoftDeleted
                           ? 'bg-rose-50/60 border-rose-300'
                           : l.hidden === 1
                           ? 'bg-amber-50/50 border-amber-200'
-                          : 'bg-white border-gray-200 hover:border-emerald-300 shadow-2xs'
+                          : lessonState(l) === 'pending'
+                          ? 'bg-gray-50 border-dashed border-gray-400'
+                          : 'bg-white border-gray-200 hover:border-ocean-300 shadow-2xs'
                       }`}
                     >
                       {/* Cột thông tin bài */}
@@ -1340,9 +1326,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           <span className="font-mono font-bold text-sm bg-gray-100 text-gray-800 px-2 py-0.5 rounded">
                             #{l.lesson}
                           </span>
-                          <span className="text-sm font-bold px-2 py-0.5 rounded bg-emerald-100 text-emerald-800">
-                            Nhóm {l.group_no}
-                          </span>
+                          <AreaBadge code={l.area_code} />
 
                           {/* Huy hiệu Video */}
                           {l.video_url && (
@@ -1354,26 +1338,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                           {/* Huy hiệu Âm thanh đọc bài (Audio Narration) */}
                           {l.audio_url && (
-                            <span className="text-sm font-semibold px-2 py-0.5 rounded bg-purple-100 text-purple-900 border border-purple-200 flex items-center gap-1">
-                              <Headphones className="w-3 h-3 text-purple-700" />
+                            <span className="text-sm font-semibold px-2 py-0.5 rounded bg-marine-100 text-marine-900 border border-marine-200 flex items-center gap-1">
+                              <Headphones className="w-3 h-3 text-marine-700" />
                               <span>{l.audio_type === 'file' ? (l.audio_filename || 'Tệp Audio') : 'Audio URL'}</span>
                             </span>
                           )}
 
                           {/* Trạng thái vòng đời */}
-                          {isSoftDeleted ? (
-                            <span className="text-sm font-black px-2.5 py-0.5 rounded bg-rose-200 text-rose-900 flex items-center gap-1">
-                              <Trash2 className="w-3 h-3" /> Đã xóa mềm ({formatUtcPlus7(l.deleted_at!)})
-                            </span>
-                          ) : l.hidden === 1 ? (
-                            <span className="text-sm font-bold px-2 py-0.5 rounded bg-amber-200 text-amber-900">
-                              Đã ẩn (Quy tắc 4.15)
-                            </span>
-                          ) : (
-                            <span className="text-sm font-bold px-2 py-0.5 rounded bg-emerald-50 text-emerald-700 border border-emerald-200">
-                              Đang hiện
-                            </span>
-                          )}
+                          <LessonStateBadge lesson={l} />
                         </div>
 
                         <h4 className="font-bold text-base sm:text-lg text-gray-900 leading-snug">
@@ -1389,7 +1361,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       </div>
 
                       {/* Cột thao tác */}
-                      <div className="flex items-center gap-2 flex-wrap self-start md:self-center shrink-0">
+                      <div className="flex items-center gap-2 flex-wrap self-start xl:self-center shrink-0">
                         {!isSoftDeleted ? (
                           <>
                             <button
@@ -1397,7 +1369,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                               onClick={() => setEditingLesson(l)}
                               className="min-h-[42px] px-3.5 py-1.5 rounded-xl border border-gray-300 text-gray-700 hover:bg-gray-100 text-sm font-bold flex items-center gap-1.5 transition cursor-pointer"
                             >
-                              <Edit className="w-3.5 h-3.5 text-emerald-700" /> Sửa bài
+                              <Edit className="w-3.5 h-3.5 text-ocean-700" /> Sửa bài
                             </button>
 
                             <button
@@ -1407,7 +1379,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             >
                               {l.hidden === 1 ? (
                                 <>
-                                  <Eye className="w-3.5 h-3.5 text-emerald-700" /> Hiện bài
+                                  <Eye className="w-3.5 h-3.5 text-ocean-700" /> Hiện bài
                                 </>
                               ) : (
                                 <>
@@ -1429,7 +1401,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           <button
                             type="button"
                             onClick={() => onRestoreLesson(l.lesson)}
-                            className="min-h-[42px] px-4 py-1.5 rounded-xl bg-emerald-600 text-white hover:bg-emerald-700 text-sm font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
+                            className="min-h-[42px] px-4 py-1.5 rounded-xl bg-ocean-600 text-white hover:bg-ocean-700 text-sm font-bold flex items-center gap-1.5 transition cursor-pointer shadow-2xs"
                           >
                             <RotateCcw className="w-3.5 h-3.5" /> Khôi phục bài
                           </button>
@@ -1440,7 +1412,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           onClick={() => setShowVersionHistory(showVersionHistory === l.lesson ? null : l.lesson)}
                           className={`min-h-[42px] px-3.5 py-1.5 rounded-xl border text-sm font-bold flex items-center gap-1.5 transition cursor-pointer ${
                             showVersionHistory === l.lesson
-                              ? 'bg-purple-100 text-purple-900 border-purple-300'
+                              ? 'bg-marine-100 text-marine-900 border-marine-300'
                               : 'border-gray-300 text-gray-600 hover:bg-gray-50'
                           }`}
                         >
@@ -1460,10 +1432,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     {editingLesson && (
             <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto p-3 sm:p-8" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingLesson(null); }}>
               <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-3xl border-2 border-emerald-600 p-6 shadow-xl space-y-4">
+            <div className="bg-white rounded-3xl border-2 border-ocean-600 p-6 shadow-xl space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h4 className="font-black text-xl text-gray-900 flex items-center gap-2">
-                  <Edit className="w-5 h-5 text-emerald-700" />
+                  <Edit className="w-5 h-5 text-ocean-700" />
                   Chỉnh sửa Bài học #{editingLesson.lesson} (Tự động ghi bản lưu vào lesson_versions)
                 </h4>
                 <button
@@ -1476,23 +1448,25 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               <form onSubmit={handleSaveLessonEdit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-bold text-gray-700 mb-1">Tiêu đề bài học</label>
                     <input
                       type="text"
+                      aria-label="Tiêu đề bài học"
                       value={editingLesson.title}
                       onChange={(e) => setEditingLesson({ ...editingLesson, title: e.target.value })}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 font-bold"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500 font-bold"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm nhiệm vụ:</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm thẩm định (cơ quan duyệt):</label>
                     <select
+                      aria-label="Nhóm thẩm định"
                       value={editingLesson.group_no}
                       onChange={(e) => setEditingLesson({ ...editingLesson, group_no: Number(e.target.value) })}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500 font-semibold"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500 font-semibold"
                     >
                       {GROUPS_META.map((g) => (
                         <option key={g.id} value={g.id}>
@@ -1501,15 +1475,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       ))}
                     </select>
                   </div>
+                  <AreaSelect value={editingLesson.area_code ?? ''} onChange={(code) => setEditingLesson({ ...editingLesson, area_code: code || null })} />
                 </div>
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-1">Nội dung bài học (từng bước rõ ràng)</label>
                   <textarea
                     rows={5}
+                    aria-label="Nội dung bài học"
                     value={editingLesson.body}
                     onChange={(e) => setEditingLesson({ ...editingLesson, body: e.target.value })}
-                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500"
+                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
                     required
                   />
                 </div>
@@ -1532,7 +1508,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             video_filename: undefined,
                           })
                         }
-                        className="text-sm text-rose-600 hover:underline font-bold"
+                        className="text-sm text-rose-700 hover:underline font-bold"
                       >
                         Gỡ bỏ video
                       </button>
@@ -1560,8 +1536,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </div>
 
                   {editingLesson.video_url && (
-                    <div className="text-sm text-emerald-800 font-semibold bg-emerald-50 p-2 rounded-lg flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-emerald-700" />
+                    <div className="text-sm text-ocean-800 font-semibold bg-ocean-50 p-2 rounded-lg flex items-center gap-2">
+                      <CheckCircle className="w-4 h-4 text-ocean-700" />
                       <span>
                         Nguồn hiện tại: {editingLesson.video_url}
                       </span>
@@ -1570,10 +1546,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </div>
 
                 {/* Quản lý Âm thanh thuyết minh (Audio Narration) */}
-                <div className="bg-purple-50/70 p-4 rounded-2xl border border-purple-200 space-y-3">
+                <div className="bg-marine-50/70 p-4 rounded-2xl border border-marine-200 space-y-3">
                   <div className="flex items-center justify-between">
-                    <label className="text-sm font-bold text-purple-950 flex items-center gap-1.5 uppercase tracking-wide">
-                      <Headphones className="w-4 h-4 text-purple-700" />
+                    <label className="text-sm font-bold text-marine-950 flex items-center gap-1.5 uppercase tracking-wide">
+                      <Headphones className="w-4 h-4 text-marine-700" />
                       Âm thanh Đọc bài học (Audio Narration cho người cao tuổi)
                     </label>
                     {editingLesson.audio_url && (
@@ -1587,7 +1563,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             audio_filename: undefined,
                           })
                         }
-                        className="text-sm text-rose-600 hover:underline font-bold"
+                        className="text-sm text-rose-700 hover:underline font-bold"
                       >
                         Gỡ bỏ âm thanh
                       </button>
@@ -1596,16 +1572,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                      <span className="block text-sm font-semibold text-purple-900 mb-1">Tải tệp âm thanh (.mp3, .wav, .m4a, .ogg &le; 10 MB):</span>
+                      <span className="block text-sm font-semibold text-marine-900 mb-1">Tải tệp âm thanh (.mp3, .wav, .m4a, .ogg &le; 10 MB):</span>
                       <input
                         type="file"
                         accept="audio/mp3,audio/mpeg,audio/wav"
+                        aria-label="Tệp âm thanh của bài"
                         onChange={(e) => handleAudioUpload(e, true)}
-                        className="w-full text-sm p-2 border border-purple-300 rounded-xl bg-white"
+                        className="w-full text-sm p-2 border border-marine-300 rounded-xl bg-white"
                       />
                     </div>
                     <div>
-                      <span className="block text-sm font-semibold text-purple-900 mb-1">Hoặc đường dẫn URL âm thanh trực tuyến:</span>
+                      <span className="block text-sm font-semibold text-marine-900 mb-1">Hoặc đường dẫn URL âm thanh trực tuyến:</span>
                       <input
                         type="url"
                         placeholder="https://example.com/audio.mp3"
@@ -1618,14 +1595,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             audio_filename: undefined,
                           })
                         }
-                        className="w-full text-sm p-2.5 border border-purple-300 rounded-xl bg-white focus:ring-2 focus:ring-purple-500"
+                        className="w-full text-sm p-2.5 border border-marine-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500"
                       />
                     </div>
                   </div>
 
                   {editingLesson.audio_url && (
-                    <div className="bg-white p-3 rounded-xl border border-purple-200 space-y-1">
-                      <span className="text-sm text-purple-800 font-bold block">
+                    <div className="bg-white p-3 rounded-xl border border-marine-200 space-y-1">
+                      <span className="text-sm text-marine-800 font-bold block">
                         Nghe thử tệp âm thanh hiện tại ({editingLesson.audio_filename || 'Bản thu âm'}):
                       </span>
                       <audio controls src={editingLesson.audio_url} className="w-full h-9" />
@@ -1639,7 +1616,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     type="text"
                     value={editingLesson.next_step || ''}
                     onChange={(e) => setEditingLesson({ ...editingLesson, next_step: e.target.value })}
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-emerald-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
                     placeholder="Gợi ý hành động thực tế..."
                   />
                 </div>
@@ -1654,7 +1631,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[44px] px-6 py-2 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm cursor-pointer"
+                    className="min-h-[44px] px-6 py-2 bg-ocean-700 hover:bg-ocean-800 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     Lưu & Ghi nhận phiên bản mới (lesson_versions)
@@ -1670,10 +1647,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     {isCreateLessonOpen && (
             <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto p-3 sm:p-8" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsCreateLessonOpen(false); }}>
               <div className="max-w-4xl mx-auto">
-            <div className="bg-white rounded-3xl border-2 border-purple-600 p-6 shadow-xl space-y-4">
+            <div className="bg-white rounded-3xl border-2 border-marine-600 p-6 shadow-xl space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h4 className="font-black text-xl text-gray-900 flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-purple-700" />
+                  <Plus className="w-5 h-5 text-marine-700" />
                   Khởi tạo Bài học Mới
                 </h4>
                 <button
@@ -1686,24 +1663,26 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               <form onSubmit={handleCreateLesson} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div className="sm:col-span-2">
                     <label className="block text-sm font-bold text-gray-700 mb-1">Tiêu đề bài:</label>
                     <input
                       type="text"
+                      aria-label="Tiêu đề bài mới"
                       value={newLessonTitle}
                       onChange={(e) => setNewLessonTitle(e.target.value)}
                       placeholder="Ví dụ: Cách cài đặt mã PIN bảo vệ SIM..."
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-marine-500"
                       required
                     />
                   </div>
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm nhiệm vụ:</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm thẩm định (cơ quan duyệt):</label>
                     <select
+                      aria-label="Nhóm thẩm định"
                       value={newLessonGroup}
                       onChange={(e) => setNewLessonGroup(Number(e.target.value))}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-marine-500"
                     >
                       {GROUPS_META.map((g) => (
                         <option key={g.id} value={g.id}>
@@ -1712,16 +1691,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       ))}
                     </select>
                   </div>
+                  <AreaSelect value={newLessonArea} onChange={setNewLessonArea} />
                 </div>
 
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-1">Nội dung bài học:</label>
                   <textarea
                     rows={4}
+                    aria-label="Nội dung bài mới"
                     value={newLessonBody}
                     onChange={(e) => setNewLessonBody(e.target.value)}
                     placeholder="Hướng dẫn từng bước dễ hiểu, phù hợp cho người cao tuổi..."
-                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                     required
                   />
                 </div>
@@ -1740,7 +1721,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         name="newVideoMode"
                         checked={newLessonVideoMode === 'url'}
                         onChange={() => setNewLessonVideoMode('url')}
-                        className="text-purple-700"
+                        className="text-marine-700"
                       />
                       <span>Đường dẫn URL (YouTube, Drive...)</span>
                     </label>
@@ -1750,7 +1731,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         name="newVideoMode"
                         checked={newLessonVideoMode === 'none'}
                         onChange={() => setNewLessonVideoMode('none')}
-                        className="text-purple-700"
+                        className="text-marine-700"
                       />
                       <span>Không dùng video</span>
                     </label>
@@ -1762,16 +1743,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       placeholder="https://www.youtube.com/watch?v=..."
                       value={newLessonVideoUrl}
                       onChange={(e) => setNewLessonVideoUrl(e.target.value)}
-                      className="w-full text-sm p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-purple-500 font-mono"
+                      className="w-full text-sm p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500 font-mono"
                     />
                   )}
 
                 </div>
 
                 {/* Phần Quản lý Âm thanh đọc bài (Audio Narration) */}
-                <div className="bg-purple-50/70 p-4 rounded-2xl border border-purple-200 space-y-3">
-                  <label className="text-sm font-bold text-purple-950 flex items-center gap-1.5 uppercase tracking-wide">
-                    <Headphones className="w-4 h-4 text-purple-700" />
+                <div className="bg-marine-50/70 p-4 rounded-2xl border border-marine-200 space-y-3">
+                  <label className="text-sm font-bold text-marine-950 flex items-center gap-1.5 uppercase tracking-wide">
+                    <Headphones className="w-4 h-4 text-marine-700" />
                     Âm thanh Đọc bài học (Audio Narration cho người lớn tuổi)
                   </label>
 
@@ -1782,7 +1763,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         name="newAudioMode"
                         checked={newLessonAudioMode === 'none'}
                         onChange={() => setNewLessonAudioMode('none')}
-                        className="text-purple-700"
+                        className="text-marine-700"
                       />
                       <span>Chưa có âm thanh</span>
                     </label>
@@ -1792,7 +1773,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         name="newAudioMode"
                         checked={newLessonAudioMode === 'file'}
                         onChange={() => setNewLessonAudioMode('file')}
-                        className="text-purple-700"
+                        className="text-marine-700"
                       />
                       <span>Tải tệp âm thanh (.mp3, .wav)</span>
                     </label>
@@ -1802,7 +1783,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         name="newAudioMode"
                         checked={newLessonAudioMode === 'url'}
                         onChange={() => setNewLessonAudioMode('url')}
-                        className="text-purple-700"
+                        className="text-marine-700"
                       />
                       <span>URL âm thanh trực tuyến</span>
                     </label>
@@ -1813,12 +1794,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       <input
                         type="file"
                         accept="audio/mp3,audio/mpeg,audio/wav"
+                        aria-label="Tệp âm thanh của bài mới"
                         onChange={(e) => handleAudioUpload(e, false)}
-                        className="w-full text-sm p-2 border border-purple-300 rounded-xl bg-white"
+                        className="w-full text-sm p-2 border border-marine-300 rounded-xl bg-white"
                       />
                       {newLessonAudioFile && (
-                        <div className="bg-white p-2.5 rounded-xl border border-purple-200 space-y-1">
-                          <span className="text-sm text-purple-800 font-semibold block">
+                        <div className="bg-white p-2.5 rounded-xl border border-marine-200 space-y-1">
+                          <span className="text-sm text-marine-800 font-semibold block">
                             Đã tải: {newLessonAudioFile.filename}
                           </span>
                           <audio controls src={newLessonAudioFile.dataUrl} className="w-full h-8" />
@@ -1833,7 +1815,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       placeholder="https://example.com/audio.mp3"
                       value={newLessonAudioUrl}
                       onChange={(e) => setNewLessonAudioUrl(e.target.value)}
-                      className="w-full text-sm p-2.5 border border-purple-300 rounded-xl bg-white focus:ring-2 focus:ring-purple-500 font-mono"
+                      className="w-full text-sm p-2.5 border border-marine-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500 font-mono"
                     />
                   )}
                 </div>
@@ -1843,10 +1825,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <label className="block text-sm font-bold text-gray-700 mb-1">Câu hỏi trắc nghiệm:</label>
                     <input
                       type="text"
+                      aria-label="Câu hỏi trắc nghiệm"
                       value={newLessonQuestion}
                       onChange={(e) => setNewLessonQuestion(e.target.value)}
                       placeholder="Nội dung câu hỏi trắc nghiệm..."
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                       required
                     />
                   </div>
@@ -1854,9 +1837,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <label className="block text-sm font-bold text-gray-700 mb-1">Các lựa chọn (ngăn cách bằng dấu phẩy):</label>
                     <input
                       type="text"
+                      aria-label="Các lựa chọn, ngăn cách bằng dấu phẩy"
                       value={newLessonOptions}
                       onChange={(e) => setNewLessonOptions(e.target.value)}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                       required
                     />
                   </div>
@@ -1866,10 +1850,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <label className="block text-sm font-bold text-gray-700 mb-1">Thực hành ngay sau bài học (next_step):</label>
                   <input
                     type="text"
+                    aria-label="Thực hành ngay sau bài học"
                     value={newLessonNextStep}
                     onChange={(e) => setNewLessonNextStep(e.target.value)}
                     placeholder="Ví dụ: Bác hãy thử mở phần Cài đặt và kéo cỡ chữ to hơn..."
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                   />
                 </div>
 
@@ -1883,7 +1868,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </button>
                   <button
                     type="submit"
-                    className="min-h-[44px] px-6 py-2 bg-purple-700 hover:bg-purple-800 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer"
+                    className="min-h-[44px] px-6 py-2 bg-marine-700 hover:bg-marine-800 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer"
                   >
                     Lưu bài học mới
                   </button>
@@ -1899,7 +1884,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h4 className="font-bold text-base text-gray-900 flex items-center gap-2">
-                  <History className="w-5 h-5 text-emerald-700" />
+                  <History className="w-5 h-5 text-ocean-700" />
                   Lịch sử phiên bản bài học #{showVersionHistory} (Bảng <code>lesson_versions</code>)
                 </h4>
                 <button
@@ -1922,7 +1907,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     .map((ver) => (
                       <div key={ver.id} className="pt-3 space-y-1.5">
                         <div className="flex items-center justify-between font-semibold text-gray-800 flex-wrap gap-2">
-                          <span className="font-mono bg-purple-100 text-purple-900 px-2 py-0.5 rounded">
+                          <span className="font-mono bg-marine-100 text-marine-900 px-2 py-0.5 rounded">
                             Bản lưu: {formatUtcPlus7(ver.saved_at)}
                           </span>
                           <span className="text-gray-500 font-mono">Người lưu: {ver.saved_by}</span>
@@ -1934,7 +1919,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         <div className="flex items-center gap-3 text-gray-500 font-mono text-sm">
                           {ver.video_url && <span>Video: {ver.video_filename || ver.video_url}</span>}
                           {ver.audio_url && <span>Audio: {ver.audio_filename || ver.audio_url}</span>}
-                          {ver.deleted_at && <span className="text-rose-600 font-bold">Xóa mềm lúc: {formatUtcPlus7(ver.deleted_at)}</span>}
+                          {ver.deleted_at && <span className="text-rose-700 font-bold">Xóa mềm lúc: {formatUtcPlus7(ver.deleted_at)}</span>}
                         </div>
                       </div>
                     ))}
@@ -1953,11 +1938,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
               <div>
                 <div className="flex items-center gap-2 flex-wrap">
-                  <span className="bg-emerald-100 text-emerald-800 text-sm font-black uppercase px-2.5 py-1 rounded font-mono flex items-center gap-1">
+                  <span className="bg-ocean-100 text-ocean-800 text-sm font-black uppercase px-2.5 py-1 rounded font-mono flex items-center gap-1">
                     <Globe className="w-3.5 h-3.5" />
                     sontra.danang.gov.vn
                   </span>
-                  <span className="bg-purple-100 text-purple-800 text-sm font-bold px-2.5 py-1 rounded font-mono">
+                  <span className="bg-marine-100 text-marine-800 text-sm font-bold px-2.5 py-1 rounded font-mono">
                     Đồng bộ RSS / Atom
                   </span>
                 </div>
@@ -1975,7 +1960,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   type="button"
                   onClick={() => handleTriggerSync()}
                   disabled={isSyncing}
-                  className="min-h-[44px] px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
+                  className="min-h-[44px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
                 >
                   <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
                   {isSyncing ? 'Đang cào dữ liệu...' : 'Đồng bộ từ nguồn RSS đã cấu hình'}
@@ -1995,7 +1980,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             {/* Cấu hình lịch tự động (Cron Schedule) */}
             <div className="p-4 bg-slate-50 rounded-2xl border border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-3 text-sm">
               <div className="flex items-center gap-2.5 text-gray-700">
-                <Clock className="w-4 h-4 text-purple-700 shrink-0" />
+                <Clock className="w-4 h-4 text-marine-700 shrink-0" />
                 <span>
                   <strong>Tiến trình Tự động (Cron / Scheduled Task):</strong> Tự động cào dữ liệu theo chu kỳ mà không cần quản trị viên bấm thủ công.
                 </span>
@@ -2003,9 +1988,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <div className="flex items-center gap-2 shrink-0">
                 <label className="font-semibold text-gray-600">Chu kỳ chạy:</label>
                 <select
+                  aria-label="Chu kỳ tự đồng bộ tin"
                   value={scheduledInterval}
                   onChange={(e) => handleScheduleChange(Number(e.target.value))}
-                  className="p-1.5 px-3 bg-white border border-gray-300 rounded-lg text-sm font-bold text-gray-800 focus:ring-2 focus:ring-purple-500"
+                  className="p-1.5 px-3 bg-white border border-gray-300 rounded-lg text-sm font-bold text-gray-800 focus:ring-2 focus:ring-marine-500"
                 >
                   <option value={0}>Thủ công (Tắt tự động)</option>
                   <option value={15}>Mỗi 15 phút</option>
@@ -2014,7 +2000,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <option value={1440}>Mỗi 24 giờ</option>
                 </select>
                 {scheduledInterval > 0 && (
-                  <span className="w-2.5 h-2.5 rounded-full bg-emerald-500 animate-pulse" title="Cron đang kích hoạt" />
+                  <span className="w-2.5 h-2.5 rounded-full bg-ocean-500 animate-pulse" title="Cron đang kích hoạt" />
                 )}
               </div>
             </div>
@@ -2024,23 +2010,23 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <div
                 className={`p-4 rounded-2xl border ${
                   syncStatusMsg.type === 'success'
-                    ? 'bg-emerald-50 border-emerald-200 text-emerald-900'
+                    ? 'bg-ocean-50 border-ocean-200 text-ocean-900'
                     : syncStatusMsg.type === 'error'
                     ? 'bg-rose-50 border-rose-200 text-rose-900'
-                    : 'bg-purple-50 border-purple-200 text-purple-900'
+                    : 'bg-marine-50 border-marine-200 text-marine-900'
                 }`}
               >
                 <div className="flex items-start justify-between gap-3">
                   <div className="space-y-1">
                     <div className="flex items-center gap-2 font-bold text-sm">
-                      {syncStatusMsg.type === 'success' && <CheckCircle className="w-5 h-5 text-emerald-700 shrink-0" />}
-                      {syncStatusMsg.type === 'error' && <AlertCircle className="w-5 h-5 text-rose-600 shrink-0" />}
-                      {syncStatusMsg.type === 'info' && <Clock className="w-5 h-5 text-purple-700 shrink-0" />}
+                      {syncStatusMsg.type === 'success' && <CheckCircle className="w-5 h-5 text-ocean-700 shrink-0" />}
+                      {syncStatusMsg.type === 'error' && <AlertCircle className="w-5 h-5 text-rose-700 shrink-0" />}
+                      {syncStatusMsg.type === 'info' && <Clock className="w-5 h-5 text-marine-700 shrink-0" />}
                       <span>{syncStatusMsg.text}</span>
                     </div>
 
                     {syncStatusMsg.details && (
-                      <div className="text-sm pt-1 flex flex-wrap items-center gap-4 text-emerald-800 font-mono">
+                      <div className="text-sm pt-1 flex flex-wrap items-center gap-4 text-ocean-800 font-mono">
                         <span>Mới thêm: <strong>+{syncStatusMsg.details.added}</strong></span>
                         <span>Cập nhật: <strong>{syncStatusMsg.details.updated}</strong></span>
                         <span>Bỏ qua/Không đổi: <strong>{syncStatusMsg.details.skipped}</strong></span>
@@ -2069,14 +2055,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               <div className="text-2xl font-black text-gray-900 mt-1">{news.length}</div>
             </div>
             <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-              <span className="text-sm text-emerald-700 font-semibold">Từ Cổng Sơn Trà</span>
-              <div className="text-2xl font-black text-emerald-700 mt-1">
+              <span className="text-sm text-ocean-700 font-semibold">Từ Cổng Sơn Trà</span>
+              <div className="text-2xl font-black text-ocean-700 mt-1">
                 {news.filter((n) => n.source === 'sontra_gov').length}
               </div>
             </div>
             <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-              <span className="text-sm text-purple-700 font-semibold">Tạo thủ công</span>
-              <div className="text-2xl font-black text-purple-700 mt-1">
+              <span className="text-sm text-marine-700 font-semibold">Tạo thủ công</span>
+              <div className="text-2xl font-black text-marine-700 mt-1">
                 {news.filter((n) => n.source === 'manual').length}
               </div>
             </div>
@@ -2097,7 +2083,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 value={newsFilterSearch}
                 onChange={(e) => setNewsFilterSearch(e.target.value)}
                 placeholder="Tìm bài viết theo tiêu đề hoặc tóm tắt..."
-                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500 focus:border-purple-500"
+                className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500 focus:border-marine-500"
               />
             </div>
 
@@ -2117,7 +2103,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   type="button"
                   onClick={() => setNewsFilterSource('sontra_gov')}
                   className={`px-3 py-1.5 rounded-lg font-bold transition ${
-                    newsFilterSource === 'sontra_gov' ? 'bg-white shadow-xs text-emerald-800' : 'text-gray-600 hover:text-gray-900'
+                    newsFilterSource === 'sontra_gov' ? 'bg-white shadow-xs text-ocean-800' : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   Cổng Sơn Trà
@@ -2126,7 +2112,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   type="button"
                   onClick={() => setNewsFilterSource('manual')}
                   className={`px-3 py-1.5 rounded-lg font-bold transition ${
-                    newsFilterSource === 'manual' ? 'bg-white shadow-xs text-purple-800' : 'text-gray-600 hover:text-gray-900'
+                    newsFilterSource === 'manual' ? 'bg-white shadow-xs text-marine-800' : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   Thủ công
@@ -2182,7 +2168,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
                 <h4 className="font-bold text-base text-gray-900 flex items-center gap-2">
-                  <Plus className="w-5 h-5 text-purple-700" />
+                  <Plus className="w-5 h-5 text-marine-700" />
                   Thêm bài viết tin tức mới
                 </h4>
                 <button
@@ -2202,7 +2188,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     value={newNewsTitle}
                     onChange={(e) => setNewNewsTitle(e.target.value)}
                     placeholder="Nhập tiêu đề thông tin nổi bật..."
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                     required
                   />
                 </div>
@@ -2210,11 +2196,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-1">Tóm tắt ngắn gọn:</label>
                   <textarea
+                    aria-label="Tóm tắt ngắn gọn"
                     value={newNewsSummary}
                     onChange={(e) => setNewNewsSummary(e.target.value)}
                     placeholder="Tóm tắt 2-3 câu ngắn gọn cho người dân dễ nắm bắt..."
                     rows={2}
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                     required
                   />
                 </div>
@@ -2223,10 +2210,11 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <label className="block text-sm font-bold text-gray-700 mb-1">Nội dung đầy đủ (hiển thị khi người dân bấm "Đọc bài viết"):</label>
                     <textarea
                       rows={6}
+                      aria-label="Nội dung đầy đủ"
                       value={newNewsContent}
                       onChange={(e) => setNewNewsContent(e.target.value)}
                       placeholder="Viết nội dung bài. Xuống dòng để tách đoạn. Có thể để trống (khi đó dùng tóm tắt)."
-                      className="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                      className="w-full px-4 py-3 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                     />
                   </div>
 
@@ -2237,7 +2225,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     value={newNewsSourceUrl}
                     onChange={(e) => setNewNewsSourceUrl(e.target.value)}
                     placeholder="https://sontra.danang.gov.vn/..."
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                   />
                 </div>
 
@@ -2248,7 +2236,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     value={newNewsImageUrl}
                     onChange={(e) => setNewNewsImageUrl(e.target.value)}
                     placeholder="https://... ảnh bài viết"
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-purple-500"
+                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
                   />
                 </div>
 
@@ -2269,7 +2257,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <button
                     type="submit"
                     disabled={newNewsSaving}
-                    className="min-h-[44px] px-6 py-2 bg-purple-700 hover:bg-purple-800 disabled:opacity-60 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer"
+                    className="min-h-[44px] px-6 py-2 bg-marine-700 hover:bg-marine-800 disabled:opacity-60 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer"
                   >
                     {newNewsSaving ? 'Đang lưu...' : 'Lưu bài viết'}
                   </button>
@@ -2292,7 +2280,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   setNewsFilterStatus('all');
                   setNewsFilterSource('all');
                 }}
-                className="text-sm text-purple-700 font-bold underline"
+                className="text-sm text-marine-700 font-bold underline"
               >
                 Đặt lại bộ lọc
               </button>
@@ -2322,12 +2310,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           />
                           <div className="absolute top-2.5 left-2.5">
                             {item.source === 'sontra_gov' ? (
-                              <span className="bg-emerald-800/90 backdrop-blur-xs text-white text-sm font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-xs">
+                              <span className="bg-ocean-800/90 backdrop-blur-xs text-white text-sm font-bold px-2.5 py-1 rounded-lg flex items-center gap-1 shadow-xs">
                                 <Globe className="w-3 h-3" />
                                 sontra.danang.gov.vn
                               </span>
                             ) : (
-                              <span className="bg-purple-800/90 backdrop-blur-xs text-white text-sm font-bold px-2.5 py-1 rounded-lg shadow-xs">
+                              <span className="bg-marine-800/90 backdrop-blur-xs text-white text-sm font-bold px-2.5 py-1 rounded-lg shadow-xs">
                                 Biên tập thủ công
                               </span>
                             )}
@@ -2336,12 +2324,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       ) : (
                         <div className="flex items-center justify-between">
                           {item.source === 'sontra_gov' ? (
-                            <span className="bg-emerald-100 text-emerald-800 text-sm font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
+                            <span className="bg-ocean-100 text-ocean-800 text-sm font-bold px-2.5 py-1 rounded-lg flex items-center gap-1">
                               <Globe className="w-3 h-3" />
                               sontra.danang.gov.vn
                             </span>
                           ) : (
-                            <span className="bg-purple-100 text-purple-800 text-sm font-bold px-2.5 py-1 rounded-lg">
+                            <span className="bg-marine-100 text-marine-800 text-sm font-bold px-2.5 py-1 rounded-lg">
                               Biên tập thủ công
                             </span>
                           )}
@@ -2383,7 +2371,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                             href={item.source_url}
                             target="_blank"
                             rel="noopener noreferrer"
-                            className="min-h-[44px] px-3.5 py-2 text-sm font-bold text-emerald-700 hover:text-emerald-800 hover:bg-emerald-50 rounded-xl flex items-center gap-1 transition"
+                            className="min-h-[44px] px-3.5 py-2 text-sm font-bold text-ocean-700 hover:text-ocean-800 hover:bg-ocean-50 rounded-xl flex items-center gap-1 transition"
                           >
                             Bài viết gốc
                             <ExternalLink className="w-3.5 h-3.5" />
@@ -2397,7 +2385,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           onClick={() => onToggleNewsVisibility(item.id)}
                           className={`min-h-[44px] px-4 py-2 rounded-xl text-sm font-bold shrink-0 transition cursor-pointer ${
                             item.hidden === 1
-                              ? 'bg-emerald-600 hover:bg-emerald-700 text-white shadow-xs'
+                              ? 'bg-ocean-600 hover:bg-ocean-700 text-white shadow-xs'
                               : 'bg-gray-100 hover:bg-gray-200 text-gray-700'
                           }`}
                         >

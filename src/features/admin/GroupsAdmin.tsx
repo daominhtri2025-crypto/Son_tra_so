@@ -71,7 +71,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
     <div className="space-y-6">
       <section className="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-4">
         <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-          <MapPinned className="w-5 h-5 text-purple-800" aria-hidden="true" /> Tổ dân phố và tình nguyện viên phụ trách
+          <MapPinned className="w-5 h-5 text-marine-800" aria-hidden="true" /> Tổ dân phố và tình nguyện viên phụ trách
         </h3>
         <form onSubmit={create} className="flex flex-col sm:flex-row gap-2">
           <input
@@ -82,12 +82,12 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
             minLength={2}
             className="flex-1 min-h-[44px] px-3 border-2 border-gray-400 rounded-xl"
           />
-          <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-purple-800 hover:bg-purple-900 text-white font-bold flex items-center gap-2">
+          <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-marine-800 hover:bg-marine-900 text-white font-bold flex items-center gap-2">
             <Plus className="w-4 h-4" aria-hidden="true" /> Thêm tổ
           </button>
         </form>
         {message && (
-          <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+          <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
             {message.text}
           </p>
         )}
@@ -105,7 +105,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
                   <button
                     type="button"
                     onClick={() => save(g)}
-                    className="min-h-[40px] px-3 rounded-xl border-2 border-purple-800 text-purple-900 font-bold flex items-center gap-1"
+                    className="min-h-[40px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold flex items-center gap-1"
                   >
                     <Save className="w-4 h-4" aria-hidden="true" /> Lưu
                   </button>

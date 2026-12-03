@@ -116,6 +116,18 @@ final class Rules
         ];
     }
 
+    /** Miền năng lực của bài: M0–M7, hoặc null khi chưa gán. */
+    public static function areaCode(mixed $value): ?string
+    {
+        if ($value === null || $value === '') {
+            return null;
+        }
+        if (!is_string($value) || preg_match('/^M[0-7]$/', $value) !== 1) {
+            throw new HttpException(400, 'Miền năng lực phải là M0 đến M7.');
+        }
+        return $value;
+    }
+
     /** Nguồn tệp đa phương tiện: chỉ chấp nhận URL http(s); tệp tải lên không được lưu trong CSDL. */
     public static function mediaType(?string $url, ?string $type): ?string
     {

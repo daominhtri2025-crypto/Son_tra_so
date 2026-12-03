@@ -34,7 +34,7 @@ export const StepView: React.FC<{ step: LessonVariant['steps'][number]; index: n
 }) => (
   <div className="space-y-3">
     <p className={`${large ? 'text-2xl' : 'text-base'} text-gray-900 leading-relaxed`}>
-      <span className="font-black text-emerald-900">Bước {index + 1}. </span>
+      <span className="font-black text-ocean-900">Bước {index + 1}. </span>
       {step.text}
     </p>
     {step.image_url && (
@@ -81,7 +81,7 @@ export const LessonSteps: React.FC<{ variants: Partial<Record<LessonLevel, Lesso
               type="button"
               aria-pressed={level === l}
               onClick={() => chooseLevel(l)}
-              className={`min-h-[44px] px-4 rounded-xl font-bold border-2 ${level === l ? 'bg-emerald-800 text-white border-emerald-800' : 'bg-white text-emerald-900 border-emerald-800'}`}
+              className={`min-h-[44px] px-4 rounded-xl font-bold border-2 ${level === l ? 'bg-ocean-800 text-white border-ocean-800' : 'bg-white text-ocean-900 border-ocean-800'}`}
             >
               {LEVEL_LABEL[l]}
             </button>

@@ -184,10 +184,10 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
         key: 'completed' as const,
         label: isScorePass ? 'Đã đạt quiz & Hoàn thành' : 'Đã bấm hoàn thành',
         shortLabel: 'Đã hoàn thành',
-        cardBorder: 'border-emerald-300 bg-emerald-50/70 hover:border-emerald-500',
-        badgeClass: 'bg-emerald-100 text-emerald-800 border border-emerald-300',
+        cardBorder: 'border-ocean-300 bg-ocean-50/70 hover:border-ocean-500',
+        badgeClass: 'bg-ocean-100 text-ocean-800 border border-ocean-300',
         icon: CheckCircle2,
-        iconColor: 'text-emerald-700',
+        iconColor: 'text-ocean-700',
       };
     }
     if (isRead) {
@@ -205,7 +205,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
       key: 'not_started' as const,
       label: 'Chưa học',
       shortLabel: 'Chưa học',
-      cardBorder: 'border-gray-200 bg-white hover:border-emerald-300',
+      cardBorder: 'border-gray-200 bg-white hover:border-ocean-300',
       badgeClass: 'bg-gray-100 text-gray-700 border border-gray-200',
       icon: BookOpen,
       iconColor: 'text-gray-600',
@@ -349,7 +349,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
         <aside className="lg:col-span-4 lg:sticky lg:top-4 space-y-3 min-w-0">
           {/* Tiến độ: rút gọn, luôn hiển thị ở đầu cột trái */}
-          <div className="bg-white rounded-2xl border border-emerald-300 p-4 shadow-sm space-y-2">
+          <div className="bg-white rounded-2xl border border-ocean-300 p-4 shadow-sm space-y-2">
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-gray-800 flex items-center gap-1.5 text-sm">
                 <Award className="w-4 h-4 text-amber-700" />
@@ -359,7 +359,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             </div>
 
             <div className="flex items-baseline gap-2 flex-wrap">
-              <span className="text-2xl font-black text-emerald-800 tabular-nums">
+              <span className="text-2xl font-black text-ocean-800 tabular-nums">
                 {quizPassStatus.passedLessonCount} / {quizPassStatus.visibleLessonCount}
               </span>
               <span className="text-sm font-semibold text-gray-600">bài đạt quiz ({quizPassStatus.percentage}%)</span>
@@ -368,7 +368,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
               <div
                 className={`h-2.5 rounded-full transition-all duration-500 ${
-                  quizPassStatus.isPassed ? 'bg-emerald-600' : 'bg-amber-500'
+                  quizPassStatus.isPassed ? 'bg-ocean-600' : 'bg-amber-500'
                 }`}
                 style={{ width: `${Math.min(100, quizPassStatus.percentage)}%` }}
               />
@@ -387,8 +387,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               {!quizPassStatus.hasAttempts ? (
                 <span className="text-gray-500">Chưa có kết quả quiz. Bác hãy bấm vào từng bài để đọc và làm trắc nghiệm.</span>
               ) : quizPassStatus.isPassed ? (
-                <span className="text-emerald-700 font-bold flex items-center gap-1">
-                  <CheckCircle2 className="w-4 h-4 text-emerald-700 shrink-0" />
+                <span className="text-ocean-700 font-bold flex items-center gap-1">
+                  <CheckCircle2 className="w-4 h-4 text-ocean-700 shrink-0" />
                   Đã đạt chuẩn kỹ năng số cộng đồng (≥70%)
                 </span>
               ) : (
@@ -409,7 +409,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             onClick={() => setDrawerOpen((v) => !v)}
             aria-expanded={drawerOpen}
             aria-controls="lesson-drawer"
-            className="lg:hidden w-full min-h-[52px] rounded-2xl bg-emerald-700 hover:bg-emerald-800 text-white font-bold flex items-center justify-between px-4 shadow-sm"
+            className="lg:hidden w-full min-h-[52px] rounded-2xl bg-ocean-700 hover:bg-ocean-800 text-white font-bold flex items-center justify-between px-4 shadow-sm"
           >
             <span>☰ Bài học</span>
             <span className="text-sm font-mono">{drawerOpen ? 'Đóng ▲' : `${filteredLessons.length} bài ▼`}</span>
@@ -428,7 +428,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 value={searchQuery}
                 onChange={(e) => setSearchQuery(e.target.value)}
                 placeholder="Tìm tên hoặc nội dung bài học…"
-                className="w-full min-h-[44px] px-3.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                className="w-full min-h-[44px] px-3.5 rounded-xl border border-gray-300 text-sm bg-white focus:outline-none focus:ring-2 focus:ring-ocean-500"
               />
             </div>
 
@@ -442,7 +442,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   id="lesson-status-filter"
                   value={statusFilter}
                   onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started')}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 >
                   <option value="all">Tất cả</option>
                   <option value="completed">Đã hoàn thành</option>
@@ -459,7 +459,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   id="lesson-group-filter"
                   value={selectedGroup === null ? 'all' : String(selectedGroup)}
                   onChange={(e) => setSelectedGroup(e.target.value === 'all' ? null : Number(e.target.value))}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-emerald-500 truncate"
+                  className="w-full min-h-[44px] px-3 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500 truncate"
                 >
                   <option value="all">Tất cả nhóm</option>
                   {GROUPS_META.map((grp) => (
@@ -478,7 +478,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 type="button"
                 onClick={toggleAllGroups}
                 disabled={visibleGroupIds.length === 0}
-                className="min-h-[32px] px-2.5 rounded-lg text-sm font-bold text-emerald-800 hover:bg-emerald-50 disabled:text-gray-600 disabled:hover:bg-transparent"
+                className="min-h-[32px] px-2.5 rounded-lg text-sm font-bold text-ocean-800 hover:bg-ocean-50 disabled:text-gray-600 disabled:hover:bg-transparent"
               >
                 {allVisibleGroupsOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
               </button>
@@ -505,17 +505,17 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                         onClick={() => toggleGroup(grp.id)}
                         aria-expanded={isOpen}
                         aria-controls={panelId}
-                        className="w-full flex items-center gap-2 bg-emerald-50 hover:bg-emerald-100 px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-emerald-500"
+                        className="w-full flex items-center gap-2 bg-ocean-50 hover:bg-ocean-100 px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ocean-500"
                       >
-                        {renderGroupIcon(grp.id, 'w-4 h-4 text-emerald-800 shrink-0')}
-                        <span className="font-bold text-sm text-emerald-950 truncate flex-1">
+                        {renderGroupIcon(grp.id, 'w-4 h-4 text-ocean-800 shrink-0')}
+                        <span className="font-bold text-sm text-ocean-950 truncate flex-1">
                           Nhóm {grp.id}: {grp.name}
                         </span>
-                        <span className="text-sm font-mono text-emerald-800 shrink-0">
+                        <span className="text-sm font-mono text-ocean-800 shrink-0">
                           {doneInGroup}/{items.length}
                         </span>
                         <ChevronDown
-                          className={`w-4 h-4 text-emerald-800 shrink-0 transition-transform duration-300 ${
+                          className={`w-4 h-4 text-ocean-800 shrink-0 transition-transform duration-300 ${
                             isOpen ? 'rotate-180' : ''
                           }`}
                         />
@@ -545,8 +545,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                                       setDrawerOpen(false);
                                       handleSelectLesson(l.lesson, isNarrowScreen());
                                     }}
-                                    className={`w-full text-left p-3 my-1 rounded-xl flex items-start gap-3 min-h-[56px] transition focus:outline-none focus:ring-2 focus:ring-emerald-500 ${
-                                      isCurrent ? 'bg-emerald-50 ring-2 ring-emerald-600' : 'hover:bg-gray-50'
+                                    className={`w-full text-left p-3 my-1 rounded-xl flex items-start gap-3 min-h-[56px] transition focus:outline-none focus:ring-2 focus:ring-ocean-500 ${
+                                      isCurrent ? 'bg-ocean-50 ring-2 ring-ocean-600' : 'hover:bg-gray-50'
                                     }`}
                                   >
                                     <StatusIcon className={`w-5 h-5 shrink-0 mt-0.5 ${st.iconColor}`} />
@@ -586,7 +586,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             {/* Header bài học */}
             <div className="border-b border-gray-100 pb-5 space-y-3">
               <div className="flex items-center justify-between gap-2 flex-wrap">
-                <span className="bg-emerald-100 text-emerald-900 text-sm font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
+                <span className="bg-ocean-100 text-ocean-900 text-sm font-bold px-3 py-1 rounded-full flex items-center gap-1.5">
                   {renderGroupIcon(activeLesson.group_no, 'w-4 h-4')}
                   Nhóm {activeLesson.group_no}: {GROUPS_META.find((g) => g.id === activeLesson.group_no)?.name}
                 </span>
@@ -603,13 +603,13 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               <div className="flex items-center gap-3 pt-1 text-sm text-gray-600 flex-wrap">
                 <span className="flex items-center gap-1 font-medium">
                   <CheckCircle2
-                    className={`w-4 h-4 ${activeProgress?.read ? 'text-emerald-700' : 'text-gray-500'}`}
+                    className={`w-4 h-4 ${activeProgress?.read ? 'text-ocean-700' : 'text-gray-500'}`}
                   />
                   {activeProgress?.read ? 'Đã xem nội dung' : 'Chưa đọc'}
                 </span>
                 <span className="flex items-center gap-1 font-medium">
                   <CheckCircle2
-                    className={`w-4 h-4 ${activeProgress?.done ? 'text-emerald-700' : 'text-gray-500'}`}
+                    className={`w-4 h-4 ${activeProgress?.done ? 'text-ocean-700' : 'text-gray-500'}`}
                   />
                   {activeProgress?.done ? 'Đã bấm hoàn thành' : 'Chưa bấm hoàn thành'}
                 </span>
@@ -623,22 +623,22 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             </div>
 
             {/* 1. Trình phát âm thanh Đọc bài học (Audio Narration) */}
-            <div className="bg-gradient-to-r from-purple-50 via-indigo-50 to-purple-50 border border-purple-200 rounded-3xl p-4 sm:p-6 shadow-xs space-y-3">
+            <div className="bg-gradient-to-r from-marine-50 via-indigo-50 to-marine-50 border border-marine-200 rounded-3xl p-4 sm:p-6 shadow-xs space-y-3">
               <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
                 <div className="flex items-center gap-3">
-                  <div className="w-11 h-11 rounded-2xl bg-purple-700 text-white flex items-center justify-center shrink-0 shadow-sm">
+                  <div className="w-11 h-11 rounded-2xl bg-marine-700 text-white flex items-center justify-center shrink-0 shadow-sm">
                     <Headphones className="w-6 h-6" />
                   </div>
                   <div>
-                    <h4 className="font-black text-base sm:text-lg text-purple-950 flex items-center gap-2 flex-wrap">
+                    <h4 className="font-black text-base sm:text-lg text-marine-950 flex items-center gap-2 flex-wrap">
                       <span>Âm thanh Đọc bài học</span>
                       {activeLesson.audio_url && (
-                        <span className="text-sm font-bold px-2.5 py-0.5 rounded-full bg-purple-100 text-purple-800 border border-purple-300">
+                        <span className="text-sm font-bold px-2.5 py-0.5 rounded-full bg-marine-100 text-marine-800 border border-marine-300">
                           {activeLesson.audio_filename ? `Tệp: ${activeLesson.audio_filename}` : 'Bản thu âm'}
                         </span>
                       )}
                     </h4>
-                    <p className="text-sm text-purple-800">
+                    <p className="text-sm text-marine-800">
                       Hỗ trợ người cao tuổi mắt kém hoặc muốn vừa nghe hướng dẫn vừa thao tác trên điện thoại.
                     </p>
                   </div>
@@ -648,23 +648,23 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleToggleTTS(activeLesson)}
-                  className={`min-h-[46px] px-4 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-purple-500 shadow-sm self-start sm:self-auto cursor-pointer ${
+                  className={`min-h-[46px] px-4 py-2 rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-marine-500 shadow-sm self-start sm:self-auto cursor-pointer ${
                     isSpeaking
                       ? 'bg-rose-600 text-white animate-pulse'
-                      : 'bg-white text-purple-900 border border-purple-300 hover:bg-purple-100'
+                      : 'bg-white text-marine-900 border border-marine-300 hover:bg-marine-100'
                   }`}
                 >
-                  {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-purple-700" />}
+                  {isSpeaking ? <VolumeX className="w-4 h-4" /> : <Volume2 className="w-4 h-4 text-marine-700" />}
                   <span>{isSpeaking ? 'Dừng đọc bài' : 'Đọc to bài học (Giọng Việt)'}</span>
                 </button>
               </div>
 
               {/* Trình phát file âm thanh thu âm chính thức (nếu có) */}
               {activeLesson.audio_url && (
-                <div className="bg-white p-4 rounded-2xl border border-purple-200 shadow-2xs space-y-2 mt-2">
+                <div className="bg-white p-4 rounded-2xl border border-marine-200 shadow-2xs space-y-2 mt-2">
                   <div className="flex items-center justify-between text-sm font-semibold text-gray-700 flex-wrap gap-2">
-                    <span className="flex items-center gap-1.5 text-purple-900 font-bold">
-                      <FileAudio className="w-4 h-4 text-purple-700" />
+                    <span className="flex items-center gap-1.5 text-marine-900 font-bold">
+                      <FileAudio className="w-4 h-4 text-marine-700" />
                       Trình phát âm thanh thu âm:
                     </span>
 
@@ -677,7 +677,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                           onClick={() => handleSetSpeed(spd)}
                           className={`min-h-[32px] px-2.5 py-1 rounded-lg text-sm font-mono font-bold transition cursor-pointer ${
                             audioSpeed === spd
-                              ? 'bg-purple-700 text-white shadow-2xs'
+                              ? 'bg-marine-700 text-white shadow-2xs'
                               : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                           }`}
                           title={`Tốc độ đọc ${spd}x`}
@@ -841,10 +841,10 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               <button
                 type="button"
                 onClick={handleCompleteLesson}
-                className={`min-h-[48px] px-6 py-3 rounded-xl font-bold text-base flex items-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-emerald-500 cursor-pointer ${
+                className={`min-h-[48px] px-6 py-3 rounded-xl font-bold text-base flex items-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-ocean-500 cursor-pointer ${
                   activeProgress?.done === 1
-                    ? 'bg-emerald-100 text-emerald-900 border border-emerald-300'
-                    : 'bg-emerald-700 hover:bg-emerald-800 text-white shadow-md'
+                    ? 'bg-ocean-100 text-ocean-900 border border-ocean-300'
+                    : 'bg-ocean-700 hover:bg-ocean-800 text-white shadow-md'
                 }`}
               >
                 <CheckCircle2 className="w-5 h-5" />
@@ -864,7 +864,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectLesson(prevLesson.lesson, true)}
-                  className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 bg-white hover:bg-gray-100 border border-gray-300 rounded-xl text-sm font-bold text-gray-800 flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-emerald-500"
+                  className="w-full sm:w-auto min-h-[48px] px-4 py-2.5 bg-white hover:bg-gray-100 border border-gray-300 rounded-xl text-sm font-bold text-gray-800 flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-ocean-500"
                 >
                   <ChevronLeft className="w-5 h-5 text-gray-600" />
                   <span>Bài trước (#{prevLesson.lesson})</span>
@@ -881,28 +881,28 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 <button
                   type="button"
                   onClick={() => handleSelectLesson(nextLesson.lesson, true)}
-                  className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 bg-emerald-700 hover:bg-emerald-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-xs"
+                  className="w-full sm:w-auto min-h-[48px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white rounded-xl text-sm font-bold flex items-center justify-center gap-2 transition focus:outline-none focus:ring-2 focus:ring-ocean-500 shadow-xs"
                 >
                   <span>Bài tiếp theo (#{nextLesson.lesson})</span>
                   <ChevronRight className="w-5 h-5" />
                 </button>
               ) : (
-                <div className="text-sm font-bold text-emerald-800 bg-emerald-100 px-3 py-2 rounded-xl">
+                <div className="text-sm font-bold text-ocean-800 bg-ocean-100 px-3 py-2 rounded-xl">
                   Bác đã đến bài học cuối cùng!
                 </div>
               )}
             </div>
 
             {/* 7. CÂU HỎI TRẮC NGHIỆM KIỂM TRA HIỂU BÀI (IDEMPOTENT THEO QUY TẮC 4.3 & 4.17) */}
-            <div className="mt-8 pt-6 border-t-2 border-emerald-100 space-y-4">
+            <div className="mt-8 pt-6 border-t-2 border-ocean-100 space-y-4">
               <div className="flex items-center justify-between flex-wrap gap-2">
-                <h4 className="font-black text-xl text-emerald-950 flex items-center gap-2">
-                  <HelpCircle className="w-6 h-6 text-emerald-700" />
+                <h4 className="font-black text-xl text-ocean-950 flex items-center gap-2">
+                  <HelpCircle className="w-6 h-6 text-ocean-700" />
                   Câu hỏi trắc nghiệm kiểm tra hiểu bài
                 </h4>
               </div>
 
-              <div className="bg-emerald-50/70 p-5 sm:p-6 rounded-2xl border border-emerald-200 space-y-4">
+              <div className="bg-ocean-50/70 p-5 sm:p-6 rounded-2xl border border-ocean-200 space-y-4">
                 <p className="font-bold text-gray-900 text-base sm:text-lg leading-snug">
                   {activeLesson.quiz.question}
                 </p>
@@ -913,7 +913,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                       key={optIdx}
                       className={`flex items-start gap-3.5 p-4 rounded-xl border-2 cursor-pointer transition min-h-[48px] ${
                         selectedChoice === optIdx
-                          ? 'bg-emerald-100 border-emerald-600 font-bold text-emerald-950 shadow-xs'
+                          ? 'bg-ocean-100 border-ocean-600 font-bold text-ocean-950 shadow-xs'
                           : 'bg-white border-gray-200 hover:bg-gray-50 text-gray-900'
                       }`}
                     >
@@ -922,7 +922,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                         name={`quiz-${activeLesson.lesson}`}
                         checked={selectedChoice === optIdx}
                         onChange={() => setSelectedChoice(optIdx)}
-                        className="mt-1 w-5 h-5 text-emerald-700 focus:ring-emerald-500 shrink-0"
+                        className="mt-1 w-5 h-5 text-ocean-700 focus:ring-ocean-500 shrink-0"
                       />
                       <span className="text-base sm:text-lg leading-snug">{opt}</span>
                     </label>
@@ -934,7 +934,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     type="button"
                     disabled={selectedChoice === null}
                     onClick={handleSubmitQuiz}
-                    className="min-h-[48px] px-6 py-2.5 rounded-xl bg-emerald-700 hover:bg-emerald-800 disabled:opacity-50 text-white font-bold text-base transition focus:outline-none focus:ring-2 focus:ring-emerald-500 shadow-sm cursor-pointer"
+                    className="min-h-[48px] px-6 py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-base transition focus:outline-none focus:ring-2 focus:ring-ocean-500 shadow-sm cursor-pointer"
                   >
                     Nộp câu trả lời
                   </button>
@@ -943,12 +943,12 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     <div
                       className={`p-4 rounded-xl text-sm sm:text-base flex items-start gap-2.5 max-w-lg ${
                         feedback.isCorrect
-                          ? 'bg-emerald-100 text-emerald-950 border border-emerald-300'
+                          ? 'bg-ocean-100 text-ocean-950 border border-ocean-300'
                           : 'bg-amber-100 text-amber-950 border border-amber-300'
                       }`}
                     >
                       {feedback.isCorrect ? (
-                        <CheckCircle2 className="w-6 h-6 text-emerald-700 shrink-0 mt-0.5" />
+                        <CheckCircle2 className="w-6 h-6 text-ocean-700 shrink-0 mt-0.5" />
                       ) : (
                         <AlertCircle className="w-6 h-6 text-amber-700 shrink-0 mt-0.5" />
                       )}
@@ -978,14 +978,14 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
       <section className="bg-white rounded-3xl border border-gray-200 p-5 sm:p-7 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-xl sm:text-2xl text-gray-900 flex items-center gap-2">
-            <Newspaper className="w-6 h-6 text-emerald-700" />
+            <Newspaper className="w-6 h-6 text-ocean-700" />
             Tin nổi bật
           </h3>
           <a
             href="https://sontra.danang.gov.vn/"
             target="_blank"
             rel="noopener noreferrer"
-            className="text-sm text-emerald-700 hover:underline flex items-center gap-1 font-semibold"
+            className="text-sm text-ocean-700 hover:underline flex items-center gap-1 font-semibold"
           >
             sontra.danang.gov.vn
             <ExternalLink className="w-3.5 h-3.5" />
@@ -998,7 +998,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             .map((item) => (
               <div
                 key={item.id}
-                className="rounded-3xl border border-gray-200 bg-white hover:border-emerald-300 transition shadow-sm flex flex-col justify-between overflow-hidden"
+                className="rounded-3xl border border-gray-200 bg-white hover:border-ocean-300 transition shadow-sm flex flex-col justify-between overflow-hidden"
               >
                 {item.image_url && (
                   <div className="h-44 w-full bg-gray-100 overflow-hidden relative">
@@ -1011,7 +1011,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                       }}
                     />
                     <div className="absolute top-2.5 left-2.5">
-                      <span className="bg-emerald-800/90 backdrop-blur-xs text-white text-sm font-bold px-2.5 py-1 rounded-lg">
+                      <span className="bg-ocean-800/90 backdrop-blur-xs text-white text-sm font-bold px-2.5 py-1 rounded-lg">
                         {item.source === 'sontra_gov' ? 'sontra.danang.gov.vn' : 'Bản tin chính thức'}
                       </span>
                     </div>
@@ -1020,7 +1020,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
                 <div className="p-5 space-y-2.5 flex-1">
                   {!item.image_url && (
-                    <span className="text-sm font-semibold text-emerald-800 bg-emerald-100 px-2.5 py-0.5 rounded-md inline-block">
+                    <span className="text-sm font-semibold text-ocean-800 bg-ocean-100 px-2.5 py-0.5 rounded-md inline-block">
                       {item.source === 'sontra_gov' ? 'Cổng TTĐT Sơn Trà' : 'Thông báo chính thức'}
                     </span>
                   )}
@@ -1038,7 +1038,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     <button
                       type="button"
                       onClick={() => setOpenNews(item)}
-                      className="min-h-[44px] px-3 py-2 text-emerald-700 font-bold hover:underline flex items-center gap-1"
+                      className="min-h-[44px] px-3 py-2 text-ocean-700 font-bold hover:underline flex items-center gap-1"
                     >
                       Đọc bài viết <ChevronRight className="w-3.5 h-3.5" />
                     </button>

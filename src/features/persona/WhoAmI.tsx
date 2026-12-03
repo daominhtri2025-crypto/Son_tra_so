@@ -29,9 +29,9 @@ function suggestedLessons(persona: Persona, lessons: Lesson[], progress: Learner
 export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, progress, onOpenLesson }) => {
   if (!persona) {
     return (
-      <section aria-labelledby="who-am-i-title" className="bg-white rounded-3xl border-2 border-emerald-700 p-5 sm:p-6 shadow-sm space-y-4">
+      <section aria-labelledby="who-am-i-title" className="bg-white rounded-3xl border-2 border-ocean-700 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-start gap-3">
-          <Compass className="w-8 h-8 text-emerald-800 shrink-0" aria-hidden="true" />
+          <Compass className="w-8 h-8 text-ocean-800 shrink-0" aria-hidden="true" />
           <div>
             <h2 id="who-am-i-title" className="text-xl sm:text-2xl font-black text-gray-900">Bác/anh/chị là ai?</h2>
             <p className="text-gray-700 text-base">Chọn một ô để được gợi ý bài nên học trước. Không cần đăng nhập.</p>
@@ -43,7 +43,7 @@ export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, prog
               key={p.id}
               type="button"
               onClick={() => onChoose(p)}
-              className="text-left min-h-[64px] p-4 rounded-2xl border-2 border-gray-300 hover:border-emerald-700 hover:bg-emerald-50 focus:outline-none focus:ring-4 focus:ring-amber-400"
+              className="text-left min-h-[64px] p-4 rounded-2xl border-2 border-gray-300 hover:border-ocean-700 hover:bg-ocean-50 focus:outline-none focus:ring-4 focus:ring-amber-400"
             >
               <span className="block text-lg font-bold text-gray-900">{p.label}</span>
               <span className="block text-sm text-gray-700">{p.hint}</span>
@@ -58,7 +58,7 @@ export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, prog
   const groupNames = persona.groups.slice(0, 3).map((g) => GROUPS_META.find((m) => m.id === g)?.name.replace(/^Nhóm \d+: /, '') ?? '');
 
   return (
-    <section aria-labelledby="who-am-i-title" className="bg-emerald-50 rounded-3xl border-2 border-emerald-700 p-5 sm:p-6 space-y-4">
+    <section aria-labelledby="who-am-i-title" className="bg-ocean-50 rounded-3xl border-2 border-ocean-700 p-5 sm:p-6 space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
         <div>
           <h2 id="who-am-i-title" className="text-xl font-black text-gray-900">Gợi ý cho: {persona.label.replace(/^Tôi /, 'người ')}</h2>
@@ -67,7 +67,7 @@ export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, prog
         <button
           type="button"
           onClick={() => onChoose(null)}
-          className="self-start inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border-2 border-emerald-800 text-emerald-900 font-bold bg-white hover:bg-emerald-100"
+          className="self-start inline-flex items-center gap-2 min-h-[44px] px-4 rounded-xl border-2 border-ocean-800 text-ocean-900 font-bold bg-white hover:bg-ocean-100"
         >
           <RefreshCw className="w-4 h-4" aria-hidden="true" /> Chọn lại
         </button>
@@ -77,7 +77,7 @@ export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, prog
         <button
           type="button"
           onClick={() => navigate(PATHS.easy)}
-          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[56px] px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-gray-950 text-lg font-black focus:outline-none focus:ring-4 focus:ring-emerald-700"
+          className="w-full sm:w-auto inline-flex items-center justify-center gap-2 min-h-[56px] px-6 rounded-2xl bg-amber-400 hover:bg-amber-300 text-gray-950 text-lg font-black focus:outline-none focus:ring-4 focus:ring-ocean-700"
         >
           <Footprints className="w-6 h-6" aria-hidden="true" /> Học theo từng bước (Chế độ dễ dùng)
         </button>
@@ -90,11 +90,11 @@ export const WhoAmI: React.FC<WhoAmIProps> = ({ persona, onChoose, lessons, prog
               <button
                 type="button"
                 onClick={() => onOpenLesson(lesson.lesson)}
-                className="w-full h-full text-left p-4 rounded-2xl bg-white border-2 border-gray-300 hover:border-emerald-700 focus:outline-none focus:ring-4 focus:ring-amber-400 flex gap-3"
+                className="w-full h-full text-left p-4 rounded-2xl bg-white border-2 border-gray-300 hover:border-ocean-700 focus:outline-none focus:ring-4 focus:ring-amber-400 flex gap-3"
               >
-                <PlayCircle className="w-7 h-7 text-emerald-800 shrink-0" aria-hidden="true" />
+                <PlayCircle className="w-7 h-7 text-ocean-800 shrink-0" aria-hidden="true" />
                 <span>
-                  <span className="block text-sm font-bold text-emerald-900">Bài gợi ý {i + 1}</span>
+                  <span className="block text-sm font-bold text-ocean-900">Bài gợi ý {i + 1}</span>
                   <span className="block text-base font-bold text-gray-900">{lesson.title}</span>
                 </span>
               </button>

@@ -96,7 +96,7 @@ export const PilotDashboard: React.FC = () => {
       <div className="flex flex-wrap items-center justify-between gap-3">
         <div>
           <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-            <BarChart3 className="w-5 h-5 text-purple-800" aria-hidden="true" /> Chỉ số Giai đoạn 1 tại tổ thí điểm
+            <BarChart3 className="w-5 h-5 text-marine-800" aria-hidden="true" /> Chỉ số Giai đoạn 1 tại tổ thí điểm
           </h3>
           <p className="text-sm text-gray-800">
             {report.groups.length === 0
@@ -104,7 +104,7 @@ export const PilotDashboard: React.FC = () => {
               : `${report.groups.length} tổ thí điểm: ${report.groups.map((g) => g.name).join(', ')}.`}
           </p>
         </div>
-        <button type="button" onClick={print} className="min-h-[44px] px-4 rounded-xl bg-purple-800 hover:bg-purple-900 text-white font-bold flex items-center gap-2">
+        <button type="button" onClick={print} className="min-h-[44px] px-4 rounded-xl bg-marine-800 hover:bg-marine-900 text-white font-bold flex items-center gap-2">
           <Printer className="w-4 h-4" aria-hidden="true" /> In báo cáo
         </button>
       </div>
@@ -120,7 +120,7 @@ export const PilotDashboard: React.FC = () => {
                 {counts(m.total)} · chỉ tiêu ≥ {m.target}%
               </p>
               {m.total.meetsTarget !== null && (
-                <p className={`inline-block px-3 py-1 rounded-full border-2 text-sm font-bold ${m.total.meetsTarget ? 'bg-emerald-50 text-emerald-900 border-emerald-700' : 'bg-rose-50 text-rose-900 border-rose-700'}`}>
+                <p className={`inline-block px-3 py-1 rounded-full border-2 text-sm font-bold ${m.total.meetsTarget ? 'bg-ocean-50 text-ocean-900 border-ocean-700' : 'bg-rose-50 text-rose-900 border-rose-700'}`}>
                   {m.total.meetsTarget ? 'Đạt chỉ tiêu' : 'Chưa đạt chỉ tiêu'}
                 </p>
               )}

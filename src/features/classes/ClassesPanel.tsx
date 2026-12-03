@@ -86,23 +86,23 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
     <div className="space-y-6">
       <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
         <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-          <Printer className="w-5 h-5 text-emerald-800" aria-hidden="true" /> In giấy khổ A4
+          <Printer className="w-5 h-5 text-ocean-800" aria-hidden="true" /> In giấy khổ A4
         </h3>
         <div className="flex flex-wrap gap-3">
           {groups.map((g) => (
-            <button key={g.id} type="button" onClick={() => printSchedule(g)} className={`${btn} bg-emerald-800 text-white`}>
+            <button key={g.id} type="button" onClick={() => printSchedule(g)} className={`${btn} bg-ocean-800 text-white`}>
               Lịch lớp {g.name}
             </button>
           ))}
-          <button type="button" onClick={() => print('Phiếu đăng ký', registrationHtml(null))} className={`${btn} border-2 border-emerald-800 text-emerald-900`}>
+          <button type="button" onClick={() => print('Phiếu đăng ký', registrationHtml(null))} className={`${btn} border-2 border-ocean-800 text-ocean-900`}>
             Phiếu đăng ký trống
           </button>
-          <button type="button" onClick={() => print('Phiếu quan sát', assessmentHtml(null))} className={`${btn} border-2 border-emerald-800 text-emerald-900`}>
+          <button type="button" onClick={() => print('Phiếu quan sát', assessmentHtml(null))} className={`${btn} border-2 border-ocean-800 text-ocean-900`}>
             Phiếu đánh giá trống
           </button>
         </div>
         {message && (
-          <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+          <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
             {message.text}
           </p>
         )}
@@ -110,7 +110,7 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
 
       <form onSubmit={create} className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
         <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-          <CalendarPlus className="w-5 h-5 text-emerald-800" aria-hidden="true" /> Thêm buổi học
+          <CalendarPlus className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Thêm buổi học
         </h3>
         <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
           <select className={field} required value={form.groupId} onChange={(e) => setForm({ ...form, groupId: e.target.value })} aria-label="Tổ dân phố">
@@ -143,7 +143,7 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
             ))}
           </div>
         </fieldset>
-        <button type="submit" className={`${btn} bg-emerald-800 text-white`}>
+        <button type="submit" className={`${btn} bg-ocean-800 text-white`}>
           Thêm buổi học
         </button>
       </form>
@@ -167,7 +167,7 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
                 <button type="button" onClick={() => print(`Phiếu đánh giá ${s.title}`, assessmentHtml(s, Math.max(1, s.registered)))} className={`${btn} border-2 border-gray-700`}>
                   <Printer className="w-4 h-4" aria-hidden="true" /> Phiếu đánh giá
                 </button>
-                <button type="button" onClick={() => setOpenId(openId === s.id ? null : s.id)} className={`${btn} border-2 border-emerald-800 text-emerald-900`}>
+                <button type="button" onClick={() => setOpenId(openId === s.id ? null : s.id)} className={`${btn} border-2 border-ocean-800 text-ocean-900`}>
                   <ClipboardList className="w-4 h-4" aria-hidden="true" /> Đăng ký & điểm danh
                 </button>
               </div>
@@ -223,7 +223,7 @@ const Registrations: React.FC<{ session: ClassSession; onChanged: () => void }> 
       <form onSubmit={add} className="flex flex-col sm:flex-row gap-2">
         <input className={field} required minLength={2} placeholder="Họ tên (theo phiếu giấy)" value={entry.fullName} onChange={(e) => setEntry({ ...entry, fullName: e.target.value })} />
         <input className={field} inputMode="tel" placeholder="Số điện thoại (nếu có)" value={entry.phone} onChange={(e) => setEntry({ ...entry, phone: e.target.value })} />
-        <button type="submit" className={`${btn} bg-emerald-800 text-white shrink-0`}>
+        <button type="submit" className={`${btn} bg-ocean-800 text-white shrink-0`}>
           <UserPlus className="w-4 h-4" aria-hidden="true" /> Nhập
         </button>
       </form>

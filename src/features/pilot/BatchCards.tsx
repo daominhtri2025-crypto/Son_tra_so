@@ -119,7 +119,7 @@ export const BatchCards: React.FC = () => {
   return (
     <section className="space-y-4">
       <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
-        <Printer className="w-5 h-5 text-emerald-800" aria-hidden="true" /> In bộ thẻ QR + PIN hàng loạt theo tổ
+        <Printer className="w-5 h-5 text-ocean-800" aria-hidden="true" /> In bộ thẻ QR + PIN hàng loạt theo tổ
       </h3>
       <label className="block max-w-md">
         <span className="block text-sm font-bold text-gray-900 mb-1">Tổ dân phố</span>
@@ -164,7 +164,7 @@ export const BatchCards: React.FC = () => {
             type="button"
             disabled={busy || selected.size === 0}
             onClick={issue}
-            className="min-h-[48px] px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 disabled:bg-gray-400 text-white font-black"
+            className="min-h-[48px] px-6 rounded-xl bg-ocean-800 hover:bg-ocean-900 disabled:bg-gray-400 text-white font-black"
           >
             {busy ? 'Đang cấp…' : `Cấp thẻ cho ${selected.size} người`}
           </button>
@@ -172,13 +172,13 @@ export const BatchCards: React.FC = () => {
       )}
 
       {issued && (
-        <div className="bg-emerald-50 border-4 border-emerald-800 rounded-3xl p-5 space-y-3">
+        <div className="bg-ocean-50 border-4 border-ocean-800 rounded-3xl p-5 space-y-3">
           <p className="font-bold text-gray-900">Đã cấp {issued.length} thẻ. Đóng khung này là không xem lại được PIN và mã QR.</p>
           <label className="flex items-center gap-2 text-gray-900">
             <input type="checkbox" className="w-5 h-5" checked={printPin} onChange={(e) => setPrintPin(e.target.checked)} /> In PIN lên thẻ
           </label>
           <div className="flex flex-wrap gap-3">
-            <button type="button" onClick={print} className="min-h-[48px] px-6 rounded-xl bg-emerald-800 hover:bg-emerald-900 text-white font-black flex items-center gap-2">
+            <button type="button" onClick={print} className="min-h-[48px] px-6 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-black flex items-center gap-2">
               <Printer className="w-5 h-5" aria-hidden="true" /> In bộ thẻ (A4)
             </button>
             <button type="button" onClick={() => setIssued(null)} className="min-h-[48px] px-6 rounded-xl border-2 border-gray-700 bg-white font-bold">
@@ -188,7 +188,7 @@ export const BatchCards: React.FC = () => {
         </div>
       )}
       {message && (
-        <p role="status" className={`font-bold ${message.ok ? 'text-emerald-800' : 'text-rose-800'}`}>
+        <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
           {message.text}
         </p>
       )}
