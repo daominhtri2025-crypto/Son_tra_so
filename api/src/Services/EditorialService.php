@@ -27,7 +27,8 @@ use SonTra\Support\Validator;
 final class EditorialService
 {
     private const REVIEW_CYCLE = '+6 months';
-    private const MAX_STEPS = 30;
+    /** Ghi trong biên bản và hiện trên giao diện khi Quản trị viên duyệt thay cơ quan. */
+    public const ADMIN_APPROVAL_NOTE = 'Admin duyệt, chưa có xác nhận của cơ quan chuyên môn';
 
     public function __construct(
         private readonly LessonRepository $lessons,
@@ -47,12 +48,7 @@ final class EditorialService
     public function saveVariants(array $admin, int $lessonNo, array $input): array
     {
         $this->assertAdmin($admin);
-        $variants = [];
-        foreach (LessonContentRepository::LEVELS as $level) {
-            if (isset($input[$level]) && is_array($input[$level])) {
-                $variants[$level] = $this->validateVariant($input[$level], $level);
-            }
-        }
+        $variants = VariantValidator::all($input);
         return Database::transaction(function () use ($admin, $lessonNo, $variants): array {
             $row = $this->requireLesson($lessonNo);
             $this->lessonService->markEdited($row, $admin['email']);
@@ -117,7 +113,7 @@ final class EditorialService
             $row = $this->requireLesson($lessonNo);
             $this->assertStatus($row, ['tested', 'needs_update'], 'Bài cần được kiểm tra với người dân (đã kiểm tra) trước khi gửi thẩm định.');
             $versionId = $this->snapshots->save($row, 'review', $admin['email']);
-            $orgs = $this->reviews->requiredOrgs((int) $row['group_no'], $row['review_tag']) ?: ['ward'];
+            $orgs = $this->requiredFor($row);
             $this->reviews->supersedePending($lessonNo);
             foreach ($orgs as $org) {
                 $this->reviews->create($lessonNo, $versionId, $org);
@@ -149,18 +145,80 @@ final class EditorialService
         ];
     }
 
-    /** Người thẩm định tự duyệt trên web (method = self). */
-    public function decideSelf(array $reviewer, int $requestId, mixed $decision, mixed $note): array
+    /**
+     * Người thẩm định tự duyệt trên web (method = self). $publish = true ("Phê duyệt & Đăng bài"): nếu đây là
+     * phê duyệt cuối cùng còn thiếu thì đăng luôn đúng phiên bản vừa duyệt.
+     */
+    public function decideSelf(array $reviewer, int $requestId, mixed $decision, mixed $note, bool $publish = false): array
     {
         if ($reviewer['role'] !== 'reviewer') {
             throw new HttpException(403, 'Chỉ tài khoản người thẩm định được tự duyệt. Điều phối viên dùng chức năng "Xác nhận thay".');
         }
         $request = $this->accessibleRequest($reviewer, $requestId);
-        return $this->decide($request, $decision, $note, [
+        $view = $this->decide($request, $decision, $note, [
             'method' => 'self',
             'reviewer_account_id' => $reviewer['id'],
             'recorded_by' => $reviewer['id'],
         ], $reviewer['id'], 'review.self');
+        $published = false;
+        if ($publish && $decision === 'approved') {
+            $published = Database::transaction(function () use ($reviewer, $request): bool {
+                $row = $this->requireLesson((int) $request['lesson_no']);
+                if ($row['status'] !== 'approved' || (int) $row['review_version_id'] !== (int) $request['version_id']) {
+                    return false;
+                }
+                $this->publishApproved($row, $reviewer['id']);
+                return true;
+            });
+        }
+        return $view + ['published' => $published];
+    }
+
+    /**
+     * Quản trị viên "Phê duyệt & Đăng bài" trực tiếp ở mọi nhóm và mọi trạng thái chưa đăng. Khóa một phiên bản
+     * đã chụp; cơ quan nào chưa tự duyệt / chưa có minh chứng thì ghi method = admin kèm ADMIN_APPROVAL_NOTE,
+     * không ghi như cơ quan đã duyệt.
+     */
+    public function approveAndPublish(array $admin, int $lessonNo): array
+    {
+        $this->assertAdmin($admin);
+        return Database::transaction(function () use ($admin, $lessonNo): array {
+            $row = $this->requireLesson($lessonNo);
+            $this->assertStatus($row, ['draft', 'tested', 'in_review', 'approved', 'needs_update'], 'Bài này đã đăng, không có thay đổi cần duyệt.');
+            $previousStatus = $row['status'];
+            $required = $this->requiredFor($row);
+            $keepVersion = in_array($previousStatus, ['in_review', 'approved'], true) && $row['review_version_id'] !== null;
+            $versionId = $keepVersion ? (int) $row['review_version_id'] : $this->snapshots->save($row, 'review', $admin['email']);
+            if (!$keepVersion) {
+                $this->reviews->supersedePending($lessonNo);
+            }
+            $existing = array_column($this->reviews->forVersion($versionId), null, 'org');
+            foreach (array_diff($required, array_keys($existing)) as $org) {
+                $this->reviews->create($lessonNo, $versionId, $org);
+            }
+            $byAdmin = [];
+            foreach ($this->reviews->forVersion($versionId) as $request) {
+                if ($request['status'] !== 'pending') {
+                    continue;
+                }
+                $this->reviews->decide((int) $request['id'], [
+                    'status' => 'approved',
+                    'method' => 'admin',
+                    'recorded_by' => $admin['id'],
+                    'note' => self::ADMIN_APPROVAL_NOTE,
+                    'decided_at' => Clock::nowUtc(),
+                ]);
+                $byAdmin[] = $request['org'];
+            }
+            $this->lessons->update($lessonNo, ['status' => 'approved', 'review_version_id' => $versionId]);
+            $this->audit->record($admin['id'], 'lesson.admin_approve', (string) $lessonNo, [
+                'versionId' => $versionId,
+                'fromStatus' => $previousStatus,
+                'withoutOrgConfirmation' => $byAdmin,
+            ]);
+            $this->publishApproved($this->requireLesson($lessonNo), $admin['id']);
+            return $this->lessonService->adminView($this->lessons->find($lessonNo));
+        });
     }
 
     /**
@@ -199,30 +257,42 @@ final class EditorialService
         return Database::transaction(function () use ($admin, $lessonNo): array {
             $row = $this->requireLesson($lessonNo);
             $this->assertStatus($row, ['approved'], 'Chỉ đăng được bài đã được thẩm định và duyệt.');
-            $versionId = (int) $row['review_version_id'];
-            $approved = array_column(
-                array_filter($this->reviews->forVersion($versionId), static fn(array $r): bool => $r['status'] === 'approved'),
-                'org'
-            );
-            $required = $this->reviews->requiredOrgs((int) $row['group_no'], $row['review_tag']) ?: ['ward'];
-            $missing = array_diff($required, $approved);
-            if ($missing !== []) {
-                throw new HttpException(409, 'Phiên bản này chưa được duyệt bởi: ' . implode(', ', array_map(
-                    static fn(string $o): string => ReviewOrgs::LABELS[$o] ?? $o,
-                    $missing
-                )) . '.');
-            }
-            $now = Clock::nowUtc();
-            $this->content->setPublished($lessonNo, $versionId, $admin['id']);
-            $this->lessons->update($lessonNo, [
-                'status' => 'published',
-                'last_reviewed_at' => $now,
-                'review_due_at' => Clock::inUtc(self::REVIEW_CYCLE),
-                'updated_at' => $now,
-            ]);
-            $this->audit->record($admin['id'], 'lesson.publish', (string) $lessonNo, ['versionId' => $versionId]);
+            $this->publishApproved($row, $admin['id']);
             return $this->lessonService->adminView($this->lessons->find($lessonNo));
         });
+    }
+
+    /** Đưa phiên bản đã duyệt cho người học; kiểm tra lại đủ phê duyệt. Gọi trong giao dịch. */
+    private function publishApproved(array $row, string $actorId): void
+    {
+        $lessonNo = (int) $row['lesson_no'];
+        $versionId = (int) $row['review_version_id'];
+        $approved = array_column(
+            array_filter($this->reviews->forVersion($versionId), static fn(array $r): bool => $r['status'] === 'approved'),
+            'org'
+        );
+        $missing = array_diff($this->requiredFor($row), $approved);
+        if ($missing !== []) {
+            throw new HttpException(409, 'Phiên bản này chưa được duyệt bởi: ' . implode(', ', array_map(
+                static fn(string $o): string => ReviewOrgs::LABELS[$o] ?? $o,
+                $missing
+            )) . '.');
+        }
+        $now = Clock::nowUtc();
+        $this->content->setPublished($lessonNo, $versionId, $actorId);
+        $this->lessons->update($lessonNo, [
+            'status' => 'published',
+            'last_reviewed_at' => $now,
+            'review_due_at' => Clock::inUtc(self::REVIEW_CYCLE),
+            'updated_at' => $now,
+        ]);
+        $this->audit->record($actorId, 'lesson.publish', (string) $lessonNo, ['versionId' => $versionId]);
+    }
+
+    /** @return list<string> */
+    private function requiredFor(array $row): array
+    {
+        return $this->reviews->requiredOrgs((int) $row['group_no'], $row['review_tag']) ?: ['ward'];
     }
 
     /** @param array<string, mixed> $fields */
@@ -285,54 +355,6 @@ final class EditorialService
     }
 
     /** @return array<string, mixed> */
-    private function validateVariant(array $v, string $level): array
-    {
-        $steps = $v['steps'] ?? [];
-        if (!is_array($steps) || !array_is_list($steps) || count($steps) > self::MAX_STEPS) {
-            throw new HttpException(400, sprintf('Danh sách bước (%s) không hợp lệ, tối đa %d bước.', $level, self::MAX_STEPS));
-        }
-        return [
-            'goal' => Validator::optionalText($v['goal'] ?? null, 500),
-            'prepare' => Validator::optionalText($v['prepare'] ?? null, 1000),
-            'safety_note' => Validator::optionalText($v['safety_note'] ?? null, 1000),
-            'practice' => Validator::optionalText($v['practice'] ?? null, 1000),
-            'steps' => array_map(fn(mixed $s): array => $this->validateStep($s), $steps),
-        ];
-    }
-
-    /** @return array<string, mixed> */
-    private function validateStep(mixed $step): array
-    {
-        if (!is_array($step)) {
-            throw new HttpException(400, 'Bước học không hợp lệ.');
-        }
-        $image = $this->stepFile($step['image_url'] ?? null, 'image', 'Ảnh của bước phải được tải lên hệ thống.');
-        $alt = Validator::optionalText($step['image_alt'] ?? null, 300);
-        if ($image !== null && $alt === null) {
-            throw new HttpException(400, 'Mỗi ảnh cần có mô tả ngắn cho người dùng trình đọc màn hình.');
-        }
-        return [
-            'text' => Validator::text($step['text'] ?? null, 'Nội dung bước', 2, 2000),
-            'image_url' => $image,
-            'image_alt' => $alt,
-            'audio_url' => $this->stepFile($step['audio_url'] ?? null, 'audio', 'Âm thanh của bước phải được tải lên hệ thống.'),
-            'photo_brief' => Validator::optionalText($step['photo_brief'] ?? null, 500),
-            'ios_note' => Validator::optionalText($step['ios_note'] ?? null, 1000),
-        ];
-    }
-
-    private function stepFile(mixed $url, string $kind, string $message): ?string
-    {
-        if ($url === null || $url === '') {
-            return null;
-        }
-        if (!MediaService::isStored($url, $kind)) {
-            throw new HttpException(400, $message);
-        }
-        return $url;
-    }
-
-    /** @return array<string, mixed> */
     private function requestView(array $r): array
     {
         return [
@@ -344,6 +366,7 @@ final class EditorialService
             'orgLabel' => ReviewOrgs::LABELS[$r['org']] ?? $r['org'],
             'status' => $r['status'],
             'method' => $r['method'],
+            'methodNote' => $r['method'] === 'admin' ? self::ADMIN_APPROVAL_NOTE : null,
             'evidence' => $r['method'] === 'proxy' ? [
                 'orgName' => $r['evidence_org_name'],
                 'reviewerName' => $r['evidence_reviewer_name'],

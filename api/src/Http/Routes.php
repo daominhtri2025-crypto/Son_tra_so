@@ -131,6 +131,7 @@ final class Routes
         $router->add('POST', '/admin/lessons/{no}/tested', [$editorial, 'markTested']);
         $router->add('POST', '/admin/lessons/{no}/submit-review', [$editorial, 'submit']);
         $router->add('POST', '/admin/lessons/{no}/publish', [$editorial, 'publish']);
+        $router->add('POST', '/admin/lessons/{no}/approve-publish', [$editorial, 'approveAndPublish']);
         $router->add('POST', '/admin/reviews/{id}/proxy', [$editorial, 'proxy']);
         $router->add('POST', '/admin/reviewers', [$editorial, 'createReviewer']);
         $router->add('PUT', '/admin/groups/{id}/pilot', [$pilot, 'setPilot']);

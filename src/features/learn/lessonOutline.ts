@@ -40,6 +40,42 @@ export function outlineFromBody(body: string): LessonOutline {
   };
 }
 
+/** Chiều ngược lại của outlineFromBody: dựng phần chữ của bài từ các bước đã soạn. */
+export function bodyFromVariant(v: LessonVariant): string {
+  const clean = (text: string) => text.trim().replace(/\n\s*\n/g, '\n');
+  return [
+    v.goal?.trim() && `Mục tiêu: ${clean(v.goal)}`,
+    v.prepare?.trim() && `Chuẩn bị: ${clean(v.prepare)}`,
+    v.steps.map((step, i) => `${i + 1}. ${clean(step.text)}`).join('\n\n'),
+    v.safety_note?.trim() && `Lưu ý an toàn: ${clean(v.safety_note)}`,
+  ]
+    .filter(Boolean)
+    .join('\n\n');
+}
+
+/** Dữ liệu cho trình soạn: các mức đã có bước; bài cũ chỉ có chữ thì tách chữ thành bản đầy đủ. */
+export function editableVariants(lesson: Lesson): Partial<Record<LessonLevel, LessonVariant>> {
+  if (levelsOf(lesson).length > 0) return lesson.variants!;
+  const { intro, ...outline } = outlineFromBody(lesson.body);
+  return { ...lesson.variants, full: { ...outline, prepare: intro } };
+}
+
+/** Mô tả ảnh mặc định không ghi số bước, vì bước có thể được sắp xếp lại. */
+export const DEFAULT_IMAGE_ALT = 'Ảnh minh họa thao tác';
+
+/** Bỏ bước trống và mức không có bước; ảnh chưa có mô tả thì dùng mô tả mặc định. Không còn bước nào: null. */
+export function completeVariants(variants: Partial<Record<LessonLevel, LessonVariant>>): Partial<Record<LessonLevel, LessonVariant>> | null {
+  const result: Partial<Record<LessonLevel, LessonVariant>> = {};
+  for (const level of ['easy', 'full'] as LessonLevel[]) {
+    const v = variants[level];
+    const steps = (v?.steps ?? [])
+      .filter((s) => s.text.trim() || s.image_url || s.audio_url)
+      .map((s) => (s.image_url && !s.image_alt?.trim() ? { ...s, image_alt: DEFAULT_IMAGE_ALT } : s));
+    if (v && steps.length > 0) result[level] = { ...v, steps };
+  }
+  return Object.keys(result).length > 0 ? result : null;
+}
+
 /** Các mức trình bày đã có bước. */
 export function levelsOf(lesson: Lesson): LessonLevel[] {
   return (['easy', 'full'] as LessonLevel[]).filter((l) => (lesson.variants?.[l]?.steps.length ?? 0) > 0);

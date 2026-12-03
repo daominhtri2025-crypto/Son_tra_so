@@ -49,6 +49,9 @@ export interface Lesson {
   review_tag?: string | null;
   audience?: 'learner' | 'volunteer';
   published_version_id?: number | null;
+  /** Cơ quan phải duyệt, và cơ quan của bản đang đăng mới chỉ được Quản trị viên duyệt. */
+  required_orgs?: string[];
+  unconfirmed_orgs?: string[];
   published_at?: string | null;
   last_reviewed_at?: string | null;
   review_due_at?: string | null;

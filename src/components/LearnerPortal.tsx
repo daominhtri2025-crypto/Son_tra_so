@@ -37,6 +37,7 @@ import {
 import { UserContext } from '../types';
 import { GUEST_LEARNER_ID } from '../shared/guestProgress';
 import { LessonContent } from '../features/learn/LessonSteps';
+import { useVideoState } from '../features/learn/videoAvailability';
 import { ShareLesson } from '../features/learn/ShareLesson';
 import { NewsDetailModal } from './NewsDetailModal';
 
@@ -189,6 +190,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
   const activeLesson = visibleLessons.find((l) => l.lesson === selectedLessonId) || visibleLessons[0];
   const activeProgress = progress.find((p) => p.lesson === activeLesson?.lesson && p.learner === currentLearnerId);
+  const video = useVideoState(activeLesson?.video_url, getYouTubeEmbedUrl(activeLesson?.video_url));
 
   // Tính trạng thái đạt theo Quy tắc 4.17 (ngưỡng 70% số bài đang hiện)
   const quizPassStatus = calculateQuizPassStatus(
@@ -595,7 +597,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             </div>
 
             {/* KHUNG VIDEO BÀI HỌC (ĐẶT Ở CUỐI NỘI DUNG BÀI HỌC, TRƯỚC PHẦN TRẮC NGHIỆM) */}
-            {activeLesson.video_url && activeLesson.video_url.trim() !== '' ? (
+            {video.state === 'broken' || video.state === 'checking' ? null : activeLesson.video_url && video.state === 'ok' ? (
               /* Trường hợp 1: Bài học CÓ đính kèm video */
               <div className="bg-gray-50 rounded-3xl p-4 sm:p-6 border border-gray-200 space-y-3 shadow-xs">
                 <div className="flex items-center justify-between flex-wrap gap-2">
@@ -631,6 +633,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     <div className="rounded-2xl overflow-hidden bg-black shadow-md border border-gray-300">
                       <video
                         controls
+                        onError={video.fail}
                         className="w-full aspect-video max-h-[480px] object-contain"
                         src={activeLesson.video_url}
                       >

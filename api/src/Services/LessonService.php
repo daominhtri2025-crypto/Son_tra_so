@@ -49,9 +49,16 @@ final class LessonService
     public function adminView(array $row): array
     {
         $published = $this->content->published((int) $row['lesson_no']);
+        // Cơ quan của phiên bản đang đăng mới chỉ được Quản trị viên duyệt, chưa tự xác nhận.
+        $unconfirmed = $published === null ? [] : array_values(array_column(
+            array_filter($this->reviews->forVersion((int) $published['version_id']), static fn(array $r): bool => $r['method'] === 'admin'),
+            'org'
+        ));
         return $this->view($row + ['variants' => $this->content->variants((int) $row['lesson_no'])]) + [
             'status' => $row['status'],
             'review_tag' => $row['review_tag'],
+            'required_orgs' => $this->reviews->requiredOrgs((int) $row['group_no'], $row['review_tag']) ?: ['ward'],
+            'unconfirmed_orgs' => $unconfirmed,
             'review_version_id' => $row['review_version_id'] !== null ? (int) $row['review_version_id'] : null,
             'published_version_id' => $published['version_id'] ?? null,
             'published_at' => Clock::toIso($published['published_at'] ?? null),
@@ -91,8 +98,9 @@ final class LessonService
         $this->assertAdmin($admin);
         $now = Clock::nowUtc();
         $fields = $this->validateFields($input, true);
+        $variants = $this->variantsFrom($input);
 
-        return Database::transaction(function () use ($fields, $now): array {
+        return Database::transaction(function () use ($fields, $variants, $now): array {
             $number = $this->lessons->nextNumber();
             $this->lessons->insert($fields + [
                 'lesson_no' => $number,
@@ -102,6 +110,9 @@ final class LessonService
                 'created_at' => $now,
                 'updated_at' => $now,
             ]);
+            if ($variants !== null) {
+                $this->content->replaceVariants($number, $variants);
+            }
             return $this->adminView($this->lessons->find($number));
         });
     }
@@ -115,7 +126,11 @@ final class LessonService
             $this->snapshot($existing, $admin['email']);
             $this->markEdited($existing, $admin['email']);
             $fields = $this->validateFields($input, false) + ['updated_at' => Clock::nowUtc()];
+            $variants = $this->variantsFrom($input);
             $this->lessons->update($lessonNo, $fields);
+            if ($variants !== null) {
+                $this->content->replaceVariants($lessonNo, $variants);
+            }
             return $this->adminView($this->lessons->find($lessonNo));
         });
     }
@@ -165,6 +180,12 @@ final class LessonService
         $this->snapshots->ensureBaseline($row, $by);
         $this->reviews->supersedePending((int) $row['lesson_no']);
         $this->lessons->update((int) $row['lesson_no'], ['status' => 'draft', 'review_version_id' => null]);
+    }
+
+    /** Form Thêm / Sửa bài gửi kèm các bước có cấu trúc; không gửi thì giữ nguyên các bước đang có. */
+    private function variantsFrom(array $input): ?array
+    {
+        return array_key_exists('variants', $input) ? VariantValidator::all($input['variants']) : null;
     }
 
     /** @return array<string, mixed> */

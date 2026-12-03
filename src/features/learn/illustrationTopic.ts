@@ -37,7 +37,7 @@ const RULES: Array<[RegExp, Topic]> = [
   [/ngân hàng|chuyển khoản|thanh toán|hóa đơn|số tiền|tiền điện|tiền nước|ví điện tử/i, MONEY],
   [/khám bệnh|đặt lịch khám|sức khỏe|thuốc|y tế|bác sĩ/i, topic('Y tế số', 'form', HeartPulse)],
   [/vào cài đặt|âm lượng|cỡ chữ|xoay màn hình/i, topic('Cài đặt điện thoại', 'list', Settings)],
-  [/video|giọng nói/i, topic('Gọi video', 'call', Video)],
+  [/gọi (có )?video|cuộc gọi video|video call|giọng nói/i, topic('Gọi video', 'call', Video)],
   [/tin nhắn|nhắn tin|zalo|nhóm|chia sẻ/i, CHAT],
   [/gọi|nghe máy|danh bạ|ống nghe|1022/i, topic('Gọi điện thoại', 'call', Phone)],
   [/chụp|camera|máy ảnh|xem lại ảnh/i, topic('Chụp và xem ảnh', 'scan', Camera)],

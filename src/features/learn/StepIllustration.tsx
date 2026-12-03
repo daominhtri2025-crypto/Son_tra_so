@@ -1,18 +1,19 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * Hình của một bước học: ảnh chụp màn hình thật nếu đã tải lên, nếu chưa thì sơ đồ minh họa theo chủ đề (SVG, ghi rõ
- * không phải ảnh thật). Bấm "Phóng to hình" để xem kỹ trên điện thoại.
+ * Hình của một bước học, căn giữa: ảnh biên tập viên tải lên, nếu chưa có thì ảnh chụp có sẵn trong kho
+ * (stepPhotoLibrary), cuối cùng là sơ đồ minh họa theo chủ đề (SVG).
  */
 
-import React, { useRef, useState } from 'react';
-import { X, ZoomIn } from 'lucide-react';
+import React from 'react';
 import { LessonStep } from '../../types';
 import { Scene, Topic, topicFor } from './illustrationTopic';
+import { libraryPhotoFor } from './stepPhotoLibrary';
 
 interface StepIllustrationProps {
   step: LessonStep;
   number: number;
+  lessonNo: number;
   lessonTitle: string;
   areaCode?: string | null;
 }
@@ -126,59 +127,30 @@ const Diagram: React.FC<{ topic: Topic; number: number }> = ({ topic, number }) 
   );
 };
 
-export const StepIllustration: React.FC<StepIllustrationProps> = ({ step, number, lessonTitle, areaCode }) => {
-  const dialog = useRef<HTMLDialogElement>(null);
-  const [zoomed, setZoomed] = useState(false);
+export const StepIllustration: React.FC<StepIllustrationProps> = ({ step, number, lessonNo, lessonTitle, areaCode }) => {
+  const stored = step.image_url ? null : libraryPhotoFor(lessonNo, step.text);
+  const src = step.image_url || stored?.src;
   const topic = topicFor(step.text, lessonTitle, areaCode);
-  const caption = step.image_url ? step.image_alt || `Ảnh minh họa bước ${number}` : `Hình minh họa: ${topic.label}. Chưa phải ảnh chụp màn hình thật.`;
-  const picture = step.image_url ? (
-    <img src={step.image_url} alt={step.image_alt ?? ''} loading="lazy" className="block w-full h-auto" />
-  ) : (
-    <Diagram topic={topic} number={number} />
-  );
-
-  const open = () => {
-    setZoomed(true);
-    dialog.current?.showModal();
-  };
+  const caption = step.image_url ? step.image_alt || `Ảnh minh họa bước ${number}` : (stored?.caption ?? `Sơ đồ minh họa: ${topic.label}.`);
 
   return (
-    <figure className="max-w-sm space-y-2">
-      <div className="rounded-2xl border-2 border-gray-300 overflow-hidden">{picture}</div>
-      <figcaption className="text-base text-gray-800">{caption}</figcaption>
-      <button
-        type="button"
-        onClick={open}
-        aria-label={`Phóng to hình bước ${number}`}
-        className="min-h-[44px] px-4 rounded-xl border-2 border-gray-700 bg-white text-gray-900 text-base font-bold inline-flex items-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-400"
-      >
-        <ZoomIn className="w-5 h-5" aria-hidden="true" /> Phóng to hình
-      </button>
-      <dialog
-        ref={dialog}
-        onClose={() => setZoomed(false)}
-        onClick={(e) => {
-          if (e.target === e.currentTarget) dialog.current?.close();
-        }}
-        aria-label={`Hình bước ${number}`}
-        className="m-auto w-[min(96vw,60rem)] max-w-none max-h-[94vh] rounded-2xl p-0 backdrop:bg-black/80"
-      >
-        {zoomed && (
-          <div className="p-3 space-y-3">
-            <div className="flex justify-end">
-              <button
-                type="button"
-                onClick={() => dialog.current?.close()}
-                className="min-h-[48px] px-4 rounded-xl bg-gray-900 text-white font-bold inline-flex items-center gap-2 focus:outline-none focus:ring-4 focus:ring-amber-400"
-              >
-                <X className="w-5 h-5" aria-hidden="true" /> Đóng
-              </button>
-            </div>
-            <div className="mx-auto max-w-3xl">{picture}</div>
-            <p className="text-lg text-gray-900">{caption}</p>
-          </div>
-        )}
-      </dialog>
+    <figure className="mx-auto w-full max-w-sm space-y-2 text-center">
+      {src ? (
+        <img
+          src={src}
+          alt={stored?.alt ?? step.image_alt ?? ''}
+          loading="lazy"
+          className="mx-auto block max-h-[32rem] w-auto max-w-full rounded-2xl border border-gray-300"
+        />
+      ) : (
+        <div className="rounded-2xl border border-gray-300 overflow-hidden">
+          <Diagram topic={topic} number={number} />
+        </div>
+      )}
+      <figcaption className="text-base text-gray-800">
+        {caption}
+        {stored && <span className="block text-sm text-gray-700">Ảnh: {stored.credit}</span>}
+      </figcaption>
     </figure>
   );
 };

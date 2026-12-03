@@ -10,9 +10,10 @@ import React, { useState } from 'react';
 import { Lesson, LessonLevel, LessonVariant } from '../../types';
 import { AREAS } from '../../data/areas';
 import { apiClient } from '../../services/apiClient';
-import { formatDate, ORG_LABEL, REVIEW_STATUS_LABEL, ReviewRequest, STATUS_FLOW, STATUS_LABEL, STATUS_STYLE } from './model';
+import { formatDate, ORG_LABEL, ReviewRequest, reviewOutcome, STATUS_FLOW, STATUS_LABEL, STATUS_STYLE } from './model';
 import { VariantEditor } from './VariantEditor';
 import { MediaHub } from './MediaHub';
+import { UnconfirmedNotice } from './UnconfirmedNotice';
 import { useLessonStatusRefresh } from './useLessonStatusRefresh';
 import { FileCheck2, FlaskConical, Send, ShieldCheck, RefreshCw, Upload, UserPlus } from 'lucide-react';
 
@@ -104,6 +105,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
                 Đang đăng: {lesson.published_version_id ? `phiên bản ${lesson.published_version_id} (từ ${formatDate(lesson.published_at)})` : 'chưa có'} · Rà soát
                 lần cuối: {formatDate(lesson.last_reviewed_at)} · Hạn rà soát: {formatDate(lesson.review_due_at)}
               </p>
+              <UnconfirmedNotice lesson={lesson} />
               <div className="flex flex-wrap gap-3">
                 <button
                   type="button"
@@ -151,6 +153,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
                 key={`${lesson.lesson}-${lesson.updated}`}
                 initial={(lesson.variants ?? {}) as Partial<Record<LessonLevel, LessonVariant>>}
                 body={lesson.body}
+                lessonNo={lesson.lesson}
                 onSave={(variants) => act(`/admin/lessons/${lesson.lesson}/variants`, 'Đã lưu bản nháp 2 mức trình bày.', 'PUT', variants)}
               />
             </section>
@@ -226,7 +229,7 @@ const ReviewPanel: React.FC<{ requests: ReviewRequest[]; onDone: (text: string) 
           <li key={r.id} className="border-2 border-gray-300 rounded-2xl p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-gray-900">
-                <strong>{r.orgLabel}</strong> · {REVIEW_STATUS_LABEL[r.status]}
+                <strong>{r.orgLabel}</strong> · {reviewOutcome(r)}
                 {r.method === 'self' && ' (tự duyệt trên web)'}
                 {r.method === 'proxy' && r.evidence && ` (xác nhận thay: ${r.evidence.reviewerName}, ${r.evidence.orgName}, ${r.evidence.date})`}
               </span>
@@ -236,7 +239,7 @@ const ReviewPanel: React.FC<{ requests: ReviewRequest[]; onDone: (text: string) 
                 </button>
               )}
             </div>
-            {r.note && <p className="text-sm text-gray-800">Ghi chú: {r.note}</p>}
+            {r.note && r.method !== 'admin' && <p className="text-sm text-gray-800">Ghi chú: {r.note}</p>}
             {r.evidence && (
               <a href={r.evidence.fileUrl} target="_blank" rel="noreferrer" className="text-sm font-bold text-marine-900 underline">
                 Xem văn bản xác nhận
