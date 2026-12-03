@@ -112,9 +112,10 @@ if (!str_ends_with($dbName, '_test')) {
     exit(1);
 }
 
+require __DIR__ . '/migrator_test.php'; // xóa sạch rồi dựng lại CSDL bằng migration
+
 echo "[Tích hợp] Đặt lại CSDL kiểm thử\n";
 $pdo = Database::connection();
-\SonTra\Support\Schema::apply($pdo); // bảo đảm đủ bảng, kể cả CSDL mới tạo
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
 foreach (['password_resets', 'sessions', 'rate_limits', 'learner_progress', 'assessments', 'lesson_versions', 'lessons', 'news', 'hero_slides', 'site_settings', 'accounts'] as $t) {
     $pdo->exec("TRUNCATE TABLE {$t}");
