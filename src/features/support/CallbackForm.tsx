@@ -18,7 +18,7 @@ function newClientId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `cb-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
 }
 
-const field = 'w-full min-h-[56px] px-4 text-xl border-4 border-gray-400 rounded-2xl';
+const field = 'w-full min-h-[56px] px-4 text-xl border-2 border-slate-500 rounded-2xl';
 
 export const CallbackForm: React.FC<{ currentUser: UserContext | null }> = ({ currentUser }) => {
   const { phone: helpPhone, groups } = useSupportInfo();
@@ -57,7 +57,7 @@ export const CallbackForm: React.FC<{ currentUser: UserContext | null }> = ({ cu
 
   if (sent) {
     return (
-      <div className="max-w-xl mx-auto bg-white rounded-3xl border-4 border-ocean-800 p-6 space-y-4 text-lg">
+      <div className="max-w-xl mx-auto bg-white rounded-3xl border-2 border-ocean-700 p-6 space-y-4 text-lg">
         <p className="text-2xl font-black text-ocean-900 flex items-center gap-3">
           <CheckCircle2 className="w-9 h-9" aria-hidden="true" /> Đã nhận yêu cầu
         </p>
@@ -72,7 +72,7 @@ export const CallbackForm: React.FC<{ currentUser: UserContext | null }> = ({ cu
   return (
     <div className="max-w-xl mx-auto space-y-5 text-lg">
       <PhoneCard label="Bấm số này trên điện thoại để gọi" phone={helpPhone} />
-      <form onSubmit={submit} className="bg-white rounded-3xl border-4 border-gray-300 p-6 space-y-4">
+      <form onSubmit={submit} className="bg-white rounded-3xl border border-slate-200 p-6 space-y-4">
         <h2 className="text-2xl font-black text-gray-900 flex items-center gap-3">
           <PhoneIncoming className="w-8 h-8 text-ocean-800" aria-hidden="true" /> Nhờ người gọi lại
         </h2>

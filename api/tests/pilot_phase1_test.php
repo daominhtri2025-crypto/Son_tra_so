@@ -467,3 +467,13 @@ call($router, 'POST', "/admin/lessons/{$no}/approve-publish", [], $adminCookie, 
 $pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.9.7')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
 check($pub !== null && $pub['variants']['full']['steps'][0]['hide_stock_photo'] === true && $pub['variants']['full']['steps'][1]['hide_stock_photo'] === false, 'Lựa chọn bỏ ảnh kho được lưu và tới trang học sau khi đăng');
 check((int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action = 'lesson.step_image_remove'")->fetchColumn() === 1, 'Xóa ảnh có ghi audit_log');
+
+echo "[Tích hợp] Bài khóa nòng cốt chỉ dành cho tình nguyện viên
+";
+$r = call($router, 'POST', '/admin/lessons/26/approve-publish', [], $adminCookie, [], '10.9.9.20');
+check($r->status === 200, 'Đăng được bài khóa nòng cốt #26');
+$guestNos = array_column(call($router, 'GET', '/lessons', [], null, [], '10.9.9.21')->body['lessons'], 'lesson');
+$volNos = array_column(call($router, 'GET', '/lessons', [], $volCookie, [], '10.9.9.22')->body['lessons'], 'lesson');
+check(!in_array(26, $guestNos, true), 'Người dân không nhận bài dành riêng cho tình nguyện viên');
+check(in_array(26, $volNos, true), 'Tình nguyện viên nhận được bài khóa nòng cốt');
+

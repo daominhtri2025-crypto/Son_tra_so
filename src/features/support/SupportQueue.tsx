@@ -35,7 +35,7 @@ const STATUS_LABEL: Record<SupportRequest['status'], string> = {
 };
 
 const ACTIONS: { status: SupportRequest['status']; label: string; tone: string }[] = [
-  { status: 'assigned', label: 'Tôi nhận', tone: 'border-2 border-ocean-800 text-ocean-900 bg-white' },
+  { status: 'assigned', label: 'Tôi nhận', tone: 'border border-ocean-700 text-ocean-900 bg-white' },
   { status: 'contacted', label: 'Đã gọi', tone: 'border-2 border-marine-700 text-marine-900 bg-white' },
   { status: 'unreachable', label: 'Không nghe máy', tone: 'border-2 border-amber-700 text-amber-900 bg-white' },
   { status: 'resolved', label: 'Đã giải quyết', tone: 'bg-ocean-800 text-white' },
@@ -76,7 +76,7 @@ export const SupportQueue: React.FC = () => {
     <section className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h3 className="text-lg font-black text-gray-900">Nhờ người gọi lại ({items.length} yêu cầu đang mở)</h3>
-        <button type="button" onClick={load} className="min-h-[44px] px-4 rounded-xl border-2 border-gray-700 font-bold flex items-center gap-2">
+        <button type="button" onClick={load} className="min-h-[44px] px-4 rounded-xl border border-slate-500 font-bold flex items-center gap-2">
           <RefreshCw className="w-4 h-4" aria-hidden="true" /> Tải lại
         </button>
       </div>
@@ -116,7 +116,7 @@ export const SupportQueue: React.FC = () => {
                 </div>
               </div>
               <input
-                className="w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl"
+                className="w-full min-h-[44px] px-3 border border-slate-500 rounded-xl"
                 placeholder={r.note ?? 'Ghi chú kết quả cuộc gọi'}
                 value={notes[r.id] ?? ''}
                 onChange={(e) => setNotes({ ...notes, [r.id]: e.target.value })}

@@ -79,16 +79,22 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }
 
   if (!open) {
     return launcher ? (
-      <button
-        type="button"
-        onClick={show}
-        aria-label="Hỏi trợ lý Sơn Trà Số"
-        className="fixed right-3 bottom-3 z-30 min-h-[56px] px-4 rounded-full bg-ocean-800 hover:bg-ocean-900 text-white text-base font-bold shadow-lg ring-2 ring-white inline-flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
-      >
-        <MessageCircleQuestion className="w-6 h-6" aria-hidden="true" />
-        <span className="sm:hidden">Hỏi trợ lý</span>
-        <span className="hidden sm:inline">Hỏi trợ lý Sơn Trà Số</span>
-      </button>
+      // Dải nền đặc ở đáy: chữ bài học cuộn khuất sau mép dải, không bị nút che giữa dòng.
+      <div className="chat-dock fixed inset-x-0 bottom-0 z-30 bg-white border-t border-slate-200 px-3 py-2">
+        <div className="max-w-7xl mx-auto flex items-center justify-end gap-3">
+          <p className="hidden sm:block text-base text-gray-800">Cần hỏi thêm về bài học hay tin nhắn lạ?</p>
+          <button
+            type="button"
+            onClick={show}
+            aria-label="Hỏi trợ lý Sơn Trà Số"
+            className="min-h-[48px] px-4 rounded-full bg-ocean-800 hover:bg-ocean-900 text-white text-base font-bold inline-flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+          >
+            <MessageCircleQuestion className="w-6 h-6 shrink-0" aria-hidden="true" />
+            <span className="sm:hidden">Hỏi trợ lý</span>
+            <span className="hidden sm:inline">Hỏi trợ lý Sơn Trà Số</span>
+          </button>
+        </div>
+      </div>
     ) : null;
   }
 

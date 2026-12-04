@@ -11,6 +11,7 @@ import { apiClient } from '../../services/apiClient';
 import { formatDate, ORG_LABEL, ReviewRequest, reviewOutcome } from './model';
 import { SnapshotPreview } from './SnapshotPreview';
 import { CheckCircle2, ClipboardCheck, MessageSquareWarning } from 'lucide-react';
+import { useBusy } from '../../shared/ui/busy';
 
 export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ currentUser }) => {
   const [requests, setRequests] = useState<ReviewRequest[]>([]);
@@ -34,7 +35,7 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
     if (res.status === 200) setOpen(res.body.request);
   };
 
-  const decide = async (decision: 'approved' | 'changes_requested', publish = false) => {
+  const [deciding, decide] = useBusy(async (decision: 'approved' | 'changes_requested', publish: boolean = false) => {
     if (!open) return;
     const res = await apiClient.request<{ request: ReviewRequest & { published?: boolean } }>({
       method: 'POST',
@@ -51,14 +52,14 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
       setOpen(null);
       void load();
     } else setMessage({ ok: false, text: res.body.error || 'Không ghi nhận được kết quả.' });
-  };
+  });
 
   const pending = requests.filter((r) => r.status === 'pending');
   const done = requests.filter((r) => r.status !== 'pending');
 
   return (
     <div className="space-y-6">
-      <section className="bg-white rounded-3xl border border-gray-300 p-5 space-y-2">
+      <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-2">
         <h2 className="text-2xl font-black text-gray-900 flex items-center gap-2">
           <ClipboardCheck className="w-7 h-7 text-ocean-800" aria-hidden="true" /> Thẩm định chuyên môn
         </h2>
@@ -67,14 +68,14 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
           định; bài sửa sau khi gửi sẽ thành yêu cầu mới.
         </p>
         {message && (
-          <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
+          <p role="status" className={`fade-up font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
             {message.text}
           </p>
         )}
       </section>
 
       {open ? (
-        <section className="bg-white rounded-3xl border-2 border-ocean-800 p-5 space-y-4">
+        <section className="bg-white rounded-3xl border border-ocean-700 p-5 space-y-4">
           <button type="button" onClick={() => setOpen(null)} className="min-h-[44px] font-bold text-ocean-900 underline">
             ← Quay lại danh sách
           </button>
@@ -83,15 +84,17 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
           </p>
           {open.snapshot && <SnapshotPreview snapshot={open.snapshot} />}
           {open.status === 'pending' && (
-            <div className="space-y-3 border-t-2 border-gray-200 pt-4">
+            <div className="space-y-3 border-t border-slate-200 pt-4">
               <label className="block">
                 <span className="block font-bold text-gray-900 mb-1">Ghi chú (bắt buộc khi yêu cầu sửa)</span>
-                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="w-full border-2 border-gray-400 rounded-xl p-3" />
+                <textarea value={note} onChange={(e) => setNote(e.target.value)} rows={3} className="w-full border border-slate-500 rounded-xl p-3" />
               </label>
-              <div className="flex flex-wrap gap-3">
+              <div className="flex flex-wrap gap-3" aria-busy={deciding}>
+                {deciding && <p role="status" className="w-full font-bold text-gray-900">Đang ghi nhận…</p>}
                 <button
                   type="button"
                   onClick={() => decide('approved', true)}
+                  disabled={deciding}
                   className="min-h-[48px] px-5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-black flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Phê duyệt &amp; Đăng bài
@@ -99,13 +102,15 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
                 <button
                   type="button"
                   onClick={() => decide('approved')}
-                  className="min-h-[48px] px-5 rounded-xl border-2 border-ocean-800 text-ocean-900 bg-white font-black flex items-center gap-2"
+                  disabled={deciding}
+                  className="min-h-[48px] px-5 rounded-xl border border-ocean-700 text-ocean-900 bg-white font-black flex items-center gap-2"
                 >
                   <CheckCircle2 className="w-5 h-5" aria-hidden="true" /> Duyệt phiên bản này
                 </button>
                 <button
                   type="button"
                   onClick={() => decide('changes_requested')}
+                  disabled={deciding}
                   className="min-h-[48px] px-5 rounded-xl border-2 border-rose-700 text-rose-800 bg-white font-black flex items-center gap-2"
                 >
                   <MessageSquareWarning className="w-5 h-5" aria-hidden="true" /> Yêu cầu sửa
@@ -125,7 +130,7 @@ export const ReviewerPortal: React.FC<{ currentUser: UserContext }> = ({ current
 };
 
 const RequestList: React.FC<{ title: string; items: ReviewRequest[]; onOpen: (id: number) => void; empty: string }> = ({ title, items, onOpen, empty }) => (
-  <section className="bg-white rounded-3xl border border-gray-300 p-5 space-y-3">
+  <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
     <h3 className="text-lg font-black text-gray-900">{title}</h3>
     {items.length === 0 ? (
       <p className="text-gray-700">{empty}</p>
@@ -137,7 +142,7 @@ const RequestList: React.FC<{ title: string; items: ReviewRequest[]; onOpen: (id
               <strong>{r.lessonTitle}</strong> · phiên bản {r.versionId} · {reviewOutcome(r)}
               {r.method === 'proxy' && ' (điều phối viên xác nhận thay)'}
             </span>
-            <button type="button" onClick={() => onOpen(r.id)} className="min-h-[44px] px-4 rounded-xl border-2 border-ocean-800 text-ocean-900 font-bold">
+            <button type="button" onClick={() => onOpen(r.id)} className="min-h-[44px] px-4 rounded-xl border border-ocean-700 text-ocean-900 font-bold">
               Xem
             </button>
           </li>

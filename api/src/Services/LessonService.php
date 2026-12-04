@@ -34,9 +34,14 @@ final class LessonService
             return array_map(fn(array $row): array => $this->adminView($row), $this->lessons->list(true, true));
         }
         // Người học, khách: chỉ phiên bản đã đăng; không có đáp án (nhận qua POST /lessons/{no}/answer).
+        // Bài khóa nòng cốt (audience = volunteer) chỉ gửi cho tình nguyện viên và người thẩm định.
+        $staff = $account !== null && in_array($account['role'], ['volunteer', 'reviewer'], true);
         $published = $this->content->publishedSnapshots();
         $views = [];
         foreach ($this->lessons->list(false, false) as $row) {
+            if (!$staff && ($row['audience'] ?? 'learner') === 'volunteer') {
+                continue;
+            }
             $public = $this->snapshots->publicRow($row, $published[(int) $row['lesson_no']] ?? null);
             if ($public !== null) {
                 $views[] = $this->view($public, false);

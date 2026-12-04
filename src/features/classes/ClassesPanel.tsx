@@ -11,6 +11,7 @@ import { apiClient } from '../../services/apiClient';
 import { printA4 } from '../../shared/print/printA4';
 import { assessmentHtml, ClassSession, registrationHtml, scheduleHtml } from './paperForms';
 import { CalendarPlus, ClipboardList, Printer, UserPlus } from 'lucide-react';
+import { BusyButton, useBusy } from '../../shared/ui/busy';
 
 interface Group {
   id: number;
@@ -25,7 +26,7 @@ interface Registration {
   attended: boolean;
 }
 
-const field = 'w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl';
+const field = 'w-full min-h-[44px] px-3 border border-slate-500 rounded-xl';
 const btn = 'min-h-[44px] px-4 rounded-xl font-bold flex items-center gap-2';
 
 export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
@@ -53,8 +54,7 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
     void load();
   }, []);
 
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [creating, create] = useBusy(async (e: React.FormEvent) => {
     const res = await apiClient.request<{ class: ClassSession }>({
       method: 'POST',
       path: '/classes',
@@ -72,7 +72,7 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
       setForm((f) => ({ ...f, title: '', startsAt: '', lessonNos: [] }));
       setMessage({ ok: true, text: 'Đã thêm buổi học.' });
     } else setMessage({ ok: false, text: res.body.error || 'Không thêm được buổi học.' });
-  };
+  });
 
   const print = (title: string, html: string) => {
     if (!printA4(title, html)) setMessage({ ok: false, text: 'Trình duyệt chặn cửa sổ in. Hãy cho phép cửa sổ bật lên rồi thử lại.' });
@@ -84,7 +84,7 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
 
   return (
     <div className="space-y-6">
-      <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
+      <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
         <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
           <Printer className="w-5 h-5 text-ocean-800" aria-hidden="true" /> In giấy khổ A4
         </h3>
@@ -94,10 +94,10 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
               Lịch lớp {g.name}
             </button>
           ))}
-          <button type="button" onClick={() => print('Phiếu đăng ký', registrationHtml(null))} className={`${btn} border-2 border-ocean-800 text-ocean-900`}>
+          <button type="button" onClick={() => print('Phiếu đăng ký', registrationHtml(null))} className={`${btn} border border-ocean-700 text-ocean-900`}>
             Phiếu đăng ký trống
           </button>
-          <button type="button" onClick={() => print('Phiếu quan sát', assessmentHtml(null))} className={`${btn} border-2 border-ocean-800 text-ocean-900`}>
+          <button type="button" onClick={() => print('Phiếu quan sát', assessmentHtml(null))} className={`${btn} border border-ocean-700 text-ocean-900`}>
             Phiếu đánh giá trống
           </button>
         </div>
@@ -108,7 +108,7 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
         )}
       </section>
 
-      <form onSubmit={create} className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
+      <form onSubmit={create} className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
         <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
           <CalendarPlus className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Thêm buổi học
         </h3>
@@ -143,16 +143,16 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
             ))}
           </div>
         </fieldset>
-        <button type="submit" className={`${btn} bg-ocean-800 text-white`}>
+        <BusyButton busy={creating} busyLabel="Đang thêm…" className={`${btn} bg-ocean-800 text-white`}>
           Thêm buổi học
-        </button>
+        </BusyButton>
       </form>
 
       <section className="space-y-3">
         <h3 className="text-lg font-black text-gray-900">Các buổi học</h3>
         {sessions.length === 0 && <p className="text-gray-700">Chưa có buổi học nào.</p>}
         {sessions.map((s) => (
-          <article key={s.id} className="bg-white rounded-2xl border-2 border-gray-300 p-4 space-y-3">
+          <article key={s.id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
             <div className="flex flex-wrap items-start justify-between gap-2">
               <div>
                 <p className="font-black text-gray-900">{s.title}</p>
@@ -161,13 +161,13 @@ export const ClassesPanel: React.FC<{ lessons: Lesson[] }> = ({ lessons }) => {
                 </p>
               </div>
               <div className="flex flex-wrap gap-2">
-                <button type="button" onClick={() => print(`Phiếu đăng ký ${s.title}`, registrationHtml(s, Math.max(10, s.capacity)))} className={`${btn} border-2 border-gray-700`}>
+                <button type="button" onClick={() => print(`Phiếu đăng ký ${s.title}`, registrationHtml(s, Math.max(10, s.capacity)))} className={`${btn} border border-slate-500`}>
                   <Printer className="w-4 h-4" aria-hidden="true" /> Phiếu đăng ký
                 </button>
-                <button type="button" onClick={() => print(`Phiếu đánh giá ${s.title}`, assessmentHtml(s, Math.max(1, s.registered)))} className={`${btn} border-2 border-gray-700`}>
+                <button type="button" onClick={() => print(`Phiếu đánh giá ${s.title}`, assessmentHtml(s, Math.max(1, s.registered)))} className={`${btn} border border-slate-500`}>
                   <Printer className="w-4 h-4" aria-hidden="true" /> Phiếu đánh giá
                 </button>
-                <button type="button" onClick={() => setOpenId(openId === s.id ? null : s.id)} className={`${btn} border-2 border-ocean-800 text-ocean-900`}>
+                <button type="button" onClick={() => setOpenId(openId === s.id ? null : s.id)} className={`${btn} border border-ocean-700 text-ocean-900`}>
                   <ClipboardList className="w-4 h-4" aria-hidden="true" /> Đăng ký & điểm danh
                 </button>
               </div>
@@ -195,8 +195,7 @@ const Registrations: React.FC<{ session: ClassSession; onChanged: () => void }> 
     void load();
   }, [session.id]);
 
-  const add = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [adding, add] = useBusy(async (e: React.FormEvent) => {
     setError(null);
     const res = await apiClient.request<{ registration: Registration }>({
       method: 'POST',
@@ -208,7 +207,7 @@ const Registrations: React.FC<{ session: ClassSession; onChanged: () => void }> 
       setEntry({ fullName: '', phone: '' });
       onChanged();
     } else setError(res.body.error || 'Không thêm được.');
-  };
+  });
 
   const toggle = async (r: Registration) => {
     const res = await apiClient.request<{ registration: Registration }>({ method: 'PUT', path: `/class-registrations/${r.id}`, body: { attended: !r.attended } });
@@ -219,13 +218,13 @@ const Registrations: React.FC<{ session: ClassSession; onChanged: () => void }> 
   };
 
   return (
-    <div className="border-t-2 border-gray-200 pt-3 space-y-3">
+    <div className="border-t border-slate-200 pt-3 space-y-3">
       <form onSubmit={add} className="flex flex-col sm:flex-row gap-2">
         <input className={field} required minLength={2} placeholder="Họ tên (theo phiếu giấy)" value={entry.fullName} onChange={(e) => setEntry({ ...entry, fullName: e.target.value })} />
         <input className={field} inputMode="tel" placeholder="Số điện thoại (nếu có)" value={entry.phone} onChange={(e) => setEntry({ ...entry, phone: e.target.value })} />
-        <button type="submit" className={`${btn} bg-ocean-800 text-white shrink-0`}>
+        <BusyButton busy={adding} busyLabel="Đang nhập…" className={`${btn} bg-ocean-800 text-white shrink-0`}>
           <UserPlus className="w-4 h-4" aria-hidden="true" /> Nhập
-        </button>
+        </BusyButton>
       </form>
       {error && (
         <p role="alert" className="font-bold text-rose-800">

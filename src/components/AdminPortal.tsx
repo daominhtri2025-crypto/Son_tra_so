@@ -12,7 +12,7 @@
  * 4. Quản lý Bản tin Sơn Trà
  */
 
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useState, useRef } from 'react';
 import {
   Lesson,
   LessonVersion,
@@ -90,6 +90,8 @@ import { orgNames, UnconfirmedNotice } from '../features/editorial/UnconfirmedNo
 import { ADMIN_APPROVAL_NOTE } from '../features/editorial/model';
 import { bodyFromVariant, completeVariants, editableVariants } from '../features/learn/lessonOutline';
 import { PasswordInput } from '../shared/ui/PasswordInput';
+import { BusyButton, useBusy } from '../shared/ui/busy';
+import { useUnsavedGuard } from '../shared/ui/useUnsavedGuard';
 
 /** Số mục mỗi trang khi phân trang bài học và bản tin. */
 const PAGE_SIZE = 10;
@@ -167,6 +169,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // Các bước đang soạn; null = chưa đụng tới, khi lưu giữ nguyên chữ và các bước đang có.
   const [editedSteps, setEditedSteps] = useState<Variants | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
+  const draft = useUnsavedGuard();
   const [isCreateLessonOpen, setIsCreateLessonOpen] = useState<boolean>(false);
   const [showVersionHistory, setShowVersionHistory] = useState<number | null>(null);
 
@@ -257,11 +260,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   // Nhấn Esc để đóng các hộp thoại sửa/thêm
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') {
-        setEditingLesson(null);
-        setIsCreateLessonOpen(false);
-        setIsAddNewsOpen(false);
-      }
+      if (e.key === 'Escape') escape.current();
     };
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
@@ -427,6 +426,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   };
 
   const openEditor = (lesson: Lesson) => {
+    draft.reset();
     setEditedSteps(null);
     setFormError(null);
     setEditingLesson(lesson);
@@ -440,15 +440,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const NO_STEPS = 'Cần ít nhất một bước có nội dung.';
 
   // Lưu sửa bài học (ghi snapshot vào lesson_versions)
-  const handleSaveLessonEdit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [savingEdit, handleSaveLessonEdit] = useBusy(async (e: React.FormEvent) => {
     if (!editingLesson) return;
     const content = editedSteps ? contentFrom(editedSteps) : { variants: undefined };
     if (!content) return setFormError(NO_STEPS);
     const error = await onUpdateLesson({ ...editingLesson, ...content });
     setFormError(error);
-    if (!error) setEditingLesson(null);
-  };
+    if (!error) {
+      draft.reset();
+      setEditingLesson(null);
+    }
+  });
 
   const confirmApprove = (l: Lesson) => {
     const orgs = orgNames(l.required_orgs ?? []);
@@ -457,8 +459,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   };
 
   // Thêm bài học mới
-  const handleCreateLesson = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [savingNew, handleCreateLesson] = useBusy(async (e: React.FormEvent) => {
     const content = contentFrom(newLessonSteps);
     if (!content) return setFormError(NO_STEPS);
     const nextLessonNo = Math.max(...lessons.map((l) => l.lesson), 0) + 1;
@@ -502,6 +503,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     const error = await onAddLesson(newL);
     setFormError(error);
     if (error) return;
+    draft.reset();
     setIsCreateLessonOpen(false);
     setNewLessonTitle('');
     setNewLessonSteps(blankLessonSteps());
@@ -509,6 +511,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
     setNewLessonVideoUrl('');
     setNewLessonAudio({});
     setNewLessonQuestion('');
+  });
+
+  const closeEditor = () => {
+    if (draft.confirmDiscard()) setEditingLesson(null);
+  };
+  const closeCreator = () => {
+    if (draft.confirmDiscard()) setIsCreateLessonOpen(false);
+  };
+  // Phím Esc được gắn một lần nên gọi qua ref để luôn dùng trạng thái mới nhất.
+  const escape = useRef(() => {});
+  escape.current = () => {
+    if (editingLesson) closeEditor();
+    if (isCreateLessonOpen) closeCreator();
+    setIsAddNewsOpen(false);
   };
 
   // Đồng bộ bản tin từ nguồn RSS đã cấu hình
@@ -1094,7 +1110,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
               <button
                 type="button"
-                onClick={() => setIsCreateLessonOpen(true)}
+                onClick={() => {
+                  draft.reset();
+                  setIsCreateLessonOpen(true);
+                }}
                 className="min-h-[46px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto cursor-pointer"
               >
                 <Plus className="w-4 h-4" />
@@ -1330,7 +1349,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* Form Sửa bài học */}
                     {editingLesson && (
-            <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto p-3 sm:p-8" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) setEditingLesson(null); }}>
+            <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto p-3 sm:p-8" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) closeEditor(); }}>
               <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-3xl border-2 border-ocean-600 p-6 shadow-xl space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
@@ -1340,14 +1359,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </h4>
                 <button
                   type="button"
-                  onClick={() => setEditingLesson(null)}
+                  onClick={closeEditor}
                   className="text-gray-600 hover:text-gray-600 text-sm font-bold min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
 
-              <form onSubmit={handleSaveLessonEdit} className="space-y-4">
+              <form onSubmit={handleSaveLessonEdit} onChange={draft.touch} className="space-y-4">
                 <FormSection step={1} title="Thông tin chung">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2">
@@ -1386,7 +1405,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <VariantsForm
                       key={editingLesson.lesson}
                       variants={editedSteps ?? editableVariants(editingLesson)}
-                      onChange={(next) => setEditedSteps((prev) => (typeof next === 'function' ? next(prev ?? editableVariants(editingLesson)) : next))}
+                      onChange={(next) => {
+                      draft.touch();
+                      setEditedSteps((prev) => (typeof next === 'function' ? next(prev ?? editableVariants(editingLesson)) : next));
+                    }}
                       body={editingLesson.body}
                       lessonNo={editingLesson.lesson}
                       initialLevel="full"
@@ -1474,18 +1496,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
                   <button
                     type="button"
-                    onClick={() => setEditingLesson(null)}
+                    onClick={closeEditor}
                     className="min-h-[44px] px-4 py-2 border border-gray-300 rounded-xl text-sm font-bold text-gray-700 cursor-pointer"
                   >
                     Hủy
                   </button>
-                  <button
-                    type="submit"
-                    className="min-h-[44px] px-6 py-2 bg-ocean-700 hover:bg-ocean-800 text-white rounded-xl text-sm font-bold flex items-center gap-2 shadow-sm cursor-pointer"
+                  <BusyButton
+                    busy={savingEdit}
+                    className="min-h-[44px] px-6 py-2 bg-ocean-700 hover:bg-ocean-800 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer"
                   >
                     <Save className="w-4 h-4" />
                     Lưu & Ghi nhận phiên bản mới (lesson_versions)
-                  </button>
+                  </BusyButton>
                 </div>
               </form>
               </div>
@@ -1495,7 +1517,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
           {/* Form Thêm bài học mới */}
                     {isCreateLessonOpen && (
-            <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto p-3 sm:p-8" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) setIsCreateLessonOpen(false); }}>
+            <div className="fixed inset-0 z-50 bg-black/50 overflow-y-auto p-3 sm:p-8" role="dialog" aria-modal="true" onMouseDown={(e) => { if (e.target === e.currentTarget) closeCreator(); }}>
               <div className="max-w-4xl mx-auto">
             <div className="bg-white rounded-3xl border-2 border-marine-600 p-6 shadow-xl space-y-4">
               <div className="flex items-center justify-between border-b border-gray-100 pb-3">
@@ -1505,14 +1527,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </h4>
                 <button
                   type="button"
-                  onClick={() => setIsCreateLessonOpen(false)}
+                  onClick={closeCreator}
                   className="text-gray-600 hover:text-gray-600 text-sm font-bold min-h-[44px] min-w-[44px] flex items-center justify-center cursor-pointer"
                 >
                   ✕
                 </button>
               </div>
 
-              <form onSubmit={handleCreateLesson} className="space-y-4">
+              <form onSubmit={handleCreateLesson} onChange={draft.touch} className="space-y-4">
                 <FormSection step={1} title="Thông tin chung">
                   <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div className="sm:col-span-2">
@@ -1549,7 +1571,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <FormSection step={2} title="Hướng dẫn từng bước">
                   <fieldset className="space-y-2">
                     <legend className="text-sm font-bold text-gray-900 mb-1">Nội dung bài học theo từng bước</legend>
-                    <VariantsForm variants={newLessonSteps} onChange={setNewLessonSteps} body="" initialLevel="full" />
+                    <VariantsForm variants={newLessonSteps} onChange={(next) => {
+                      draft.touch();
+                      setNewLessonSteps(next);
+                    }} body="" initialLevel="full" />
                   </fieldset>
                 </FormSection>
 
@@ -1647,17 +1672,17 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 <div className="flex justify-end gap-2 pt-2 border-t border-gray-100">
                   <button
                     type="button"
-                    onClick={() => setIsCreateLessonOpen(false)}
+                    onClick={closeCreator}
                     className="min-h-[44px] px-4 py-2 border border-gray-300 rounded-xl text-sm font-semibold text-gray-700 cursor-pointer"
                   >
                     Hủy
                   </button>
-                  <button
-                    type="submit"
+                  <BusyButton
+                    busy={savingNew}
                     className="min-h-[44px] px-6 py-2 bg-marine-700 hover:bg-marine-800 text-white rounded-xl text-sm font-bold shadow-sm cursor-pointer"
                   >
                     Lưu bài học mới
-                  </button>
+                  </BusyButton>
                 </div>
               </form>
               </div>

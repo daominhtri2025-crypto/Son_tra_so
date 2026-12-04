@@ -8,6 +8,7 @@ import React, { useEffect, useState } from 'react';
 import { Account } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { PhoneCall, Trash2 } from 'lucide-react';
+import { BusyButton, useBusy } from '../../shared/ui/busy';
 
 interface Shift {
   id: number;
@@ -17,7 +18,7 @@ interface Shift {
   endsAt: string;
 }
 
-const field = 'w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl';
+const field = 'w-full min-h-[44px] px-3 border border-slate-500 rounded-xl';
 
 export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => {
   const volunteers = accounts.filter((a) => a.role === 'volunteer' && a.active === 1);
@@ -42,17 +43,15 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
 
   const report = (ok: boolean, text: string) => setMessage({ ok, text });
 
-  const savePhone = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [savingPhone, savePhone] = useBusy(async (e: React.FormEvent) => {
     const res = await apiClient.request({ method: 'PUT', path: '/admin/support/phone', body: { phone: phone.trim() || null } });
     if (res.status === 200) {
       report(true, 'Đã lưu số hỗ trợ chung.');
       void load();
     } else report(false, res.body.error || 'Không lưu được số.');
-  };
+  });
 
-  const addShift = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [addingShift, addShift] = useBusy(async (e: React.FormEvent) => {
     const res = await apiClient.request<{ shifts: Shift[] }>({
       method: 'POST',
       path: '/admin/support/shifts',
@@ -63,7 +62,7 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
       report(true, 'Đã thêm ca trực.');
       void load();
     } else report(false, res.body.error || 'Không thêm được ca trực.');
-  };
+  });
 
   const removeShift = async (id: number) => {
     const res = await apiClient.request({ method: 'DELETE', path: `/admin/support/shifts/${id}` });
@@ -71,7 +70,7 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
   };
 
   return (
-    <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-5">
+    <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-5">
       <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
         <PhoneCall className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Số hỗ trợ hiển thị cho người dân và ca trực
       </h3>
@@ -81,9 +80,9 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
       </p>
       <form onSubmit={savePhone} className="flex flex-col sm:flex-row gap-2">
         <input className={field} inputMode="tel" placeholder="Số hỗ trợ chung khi không có ca trực (để trống để xóa)" value={phone} onChange={(e) => setPhone(e.target.value)} />
-        <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-ocean-800 text-white font-bold shrink-0">
+        <BusyButton busy={savingPhone} className="min-h-[44px] px-4 rounded-xl bg-ocean-800 text-white font-bold shrink-0">
           Lưu số chung
-        </button>
+        </BusyButton>
       </form>
 
       <form onSubmit={addShift} className="grid grid-cols-1 md:grid-cols-5 gap-2 items-end">
@@ -98,13 +97,13 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
         <input className={field} required inputMode="tel" placeholder="Số gọi trong ca" value={form.phone} onChange={(e) => setForm({ ...form, phone: e.target.value })} />
         <input className={field} required type="datetime-local" aria-label="Bắt đầu" value={form.startsAt} onChange={(e) => setForm({ ...form, startsAt: e.target.value })} />
         <input className={field} required type="datetime-local" aria-label="Kết thúc" value={form.endsAt} onChange={(e) => setForm({ ...form, endsAt: e.target.value })} />
-        <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-ocean-800 text-white font-bold">
+        <BusyButton busy={addingShift} busyLabel="Đang thêm…" className="min-h-[44px] px-4 rounded-xl bg-ocean-800 text-white font-bold">
           Thêm ca
-        </button>
+        </BusyButton>
       </form>
 
       {message && (
-        <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
+        <p role="status" className={`fade-up font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
           {message.text}
         </p>
       )}
@@ -116,7 +115,9 @@ export const SupportAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) =>
             <span>
               {s.volunteerName} · {s.phone} · {new Date(s.startsAt).toLocaleString('vi-VN')} → {new Date(s.endsAt).toLocaleString('vi-VN')}
             </span>
-            <button type="button" aria-label="Xóa ca" onClick={() => removeShift(s.id)} className="min-h-[40px] min-w-[40px] border rounded-lg text-rose-800">
+            <button type="button" aria-label="Xóa ca" onClick={() => {
+              if (window.confirm(`Xóa ca trực của ${s.volunteerName}?`)) void removeShift(s.id);
+            }} className="min-h-[48px] min-w-[48px] border border-slate-300 rounded-lg text-rose-800 hover:bg-rose-50">
               <Trash2 className="w-4 h-4 mx-auto" />
             </button>
           </li>

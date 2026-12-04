@@ -645,27 +645,11 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 </div>
               </div>
             ) : (
-              /* Trường hợp 2: Bài học KHÔNG CÓ video -> Hiển thị khối tiêu đề kèm dòng thông báo chuẩn */
-              <div className="bg-slate-50/90 border-2 border-dashed border-slate-300 hover:border-slate-400 rounded-3xl p-5 sm:p-6 transition shadow-2xs">
-                <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
-                  <div className="flex items-start sm:items-center gap-3.5">
-                    <div className="w-12 h-12 rounded-2xl bg-amber-50 border border-amber-200 text-amber-700 flex items-center justify-center shrink-0 shadow-2xs">
-                      <Video className="w-6 h-6" />
-                    </div>
-                    <div className="space-y-1">
-                      <div className="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-sm font-bold bg-amber-100 text-amber-800">
-                        <Clock className="w-3.5 h-3.5" /> Video thực hành
-                      </div>
-                      <h5 className="font-bold text-base sm:text-lg text-gray-800 leading-snug">
-                        {activeLesson.title} <span className="text-gray-600 mx-1.5 font-normal">|</span> <span className="text-amber-700 font-semibold">Video thực hành đang được update</span>
-                      </h5>
-                    </div>
-                  </div>
-                </div>
-                <p className="mt-3 text-sm text-gray-500 leading-relaxed pl-0 sm:pl-[62px]">
-                  Ban biên tập Tình nguyện viên Sơn Trà đang chuẩn bị video thao tác thực hành mẫu cho bài học này. Bác vui lòng đọc kỹ hướng dẫn từng bước phía trên.
-                </p>
-              </div>
+              /* Trường hợp 2: Bài học KHÔNG CÓ video -> một dòng ghi chú nhẹ, không dựng khung như báo lỗi */
+              <p className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3 text-base text-gray-700">
+                <Video className="w-5 h-5 mt-1 shrink-0 text-ocean-800" aria-hidden="true" />
+                <span>Video thực hành đang được update. Bác làm theo các bước phía trên là được.</span>
+              </p>
             )}
 
             {/* Nút bấm Hoàn thành bài học (Quy tắc 4.1: max từng trường, done không bị hạ) */}
