@@ -80,7 +80,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }
   if (!open) {
     return launcher ? (
       // Dải nền đặc ở đáy: chữ bài học cuộn khuất sau mép dải, không bị nút che giữa dòng.
-      <div className="chat-dock fixed inset-x-0 bottom-0 z-30 bg-white border-t border-slate-200 px-3 py-2">
+      <div className="chat-dock fixed inset-x-0 bottom-0 z-[45] bg-white border-t border-slate-200 px-3 py-2">
         <div className="max-w-7xl mx-auto flex items-center justify-end gap-3">
           <p className="hidden sm:block text-base text-gray-800">Cần hỏi thêm về bài học hay tin nhắn lạ?</p>
           <button

@@ -26,8 +26,8 @@ export const PERSONAS: Persona[] = [
   { id: 'elder', label: 'Tôi là người cao tuổi', hint: 'Học chậm, chữ to, từng bước rõ ràng', groups: [1, 5, 3, 2, 4], fontScale: 115, suggestEasyMode: true },
   { id: 'low_vision', label: 'Tôi nhìn kém', hint: 'Chữ rất to, nghe giọng đọc khi bài có ghi âm', groups: [1, 5, 3, 2, 4], fontScale: 132, suggestEasyMode: true },
   { id: 'new_phone', label: 'Tôi mới dùng điện thoại thông minh', hint: 'Bắt đầu từ cách dùng máy và Zalo', groups: [1, 3, 5, 2, 4], fontScale: 115, suggestEasyMode: false },
-  { id: 'worker', label: 'Tôi buôn bán, đi làm', hint: 'Thanh toán QR, dịch vụ công, tránh lừa đảo', groups: [4, 5, 2, 3, 1], fontScale: 100, suggestEasyMode: false },
-  { id: 'parent', label: 'Tôi là phụ huynh, học sinh', hint: 'Mạng xã hội an toàn, dịch vụ công trực tuyến', groups: [3, 5, 2, 4, 1], fontScale: 100, suggestEasyMode: false },
+  { id: 'worker', label: 'Tôi buôn bán, đi làm', hint: 'Thanh toán QR, dịch vụ công, tránh lừa đảo', groups: [4, 5, 2, 3, 1], fontScale: 115, suggestEasyMode: false },
+  { id: 'parent', label: 'Tôi là phụ huynh, học sinh', hint: 'Mạng xã hội an toàn, dịch vụ công trực tuyến', groups: [3, 5, 2, 4, 1], fontScale: 115, suggestEasyMode: false },
 ];
 
 const KEY = 'st.persona';

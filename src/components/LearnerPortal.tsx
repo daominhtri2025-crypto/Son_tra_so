@@ -1,14 +1,15 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * Phân hệ học viên: Danh sách bài học tối ưu UX/UI (Grid thẻ + Hộp chọn nhanh),
+ * Trang Bài học của phân hệ học viên: mục theo miền, danh sách phân trang và nội dung bài đang chọn,
  * hỗ trợ người cao tuổi với vùng chạm >= 44x44px, cuộn mượt (Smooth Scroll)
  * và phân loại trạng thái học tập rõ ràng theo miền năng lực M0 → M7 (giống chế độ "Học từng bước").
  */
 
 import React, { useState, useRef, useEffect } from 'react';
-import { Lesson, LearnerProgress, NewsItem, AnswerResult } from '../types';
-import { areaLabelOf, buildSections, inLearningOrder, matchesQuery, sectionLabel } from '../features/learn/lessonCatalog';
+import { Lesson, LearnerProgress, AnswerResult } from '../types';
+import { areaLabelOf, buildSections, EMPTY_AREA_TEXT, inLearningOrder, matchesQuery, sectionLabel } from '../features/learn/lessonCatalog';
+import { Pagination, usePagination } from '../shared/ui/Pagination';
 import { calculateQuizPassStatus, mergeProgress } from '../utils/rules';
 import {
   BookOpen,
@@ -16,11 +17,9 @@ import {
   Clock,
   PlayCircle,
   Award,
-  ChevronDown,
   ChevronRight,
   ChevronLeft,
   ExternalLink,
-  Newspaper,
   AlertCircle,
   HelpCircle,
   Search,
@@ -34,9 +33,9 @@ import { GUEST_LEARNER_ID } from '../shared/guestProgress';
 import { LessonContent } from '../features/learn/LessonSteps';
 import { useVideoState } from '../features/learn/videoAvailability';
 import { ShareLesson } from '../features/learn/ShareLesson';
-import { NewsDetailModal } from './NewsDetailModal';
-import { NewsCard } from '../features/news/NewsCard';
 import { ProgressBar } from '../shared/ui/ProgressBar';
+
+const LESSONS_PER_PAGE = 6;
 
 interface LearnerPortalProps {
   currentUser?: UserContext | null;
@@ -44,7 +43,6 @@ interface LearnerPortalProps {
   progress: LearnerProgress[];
   onUpdateProgress: (updated: LearnerProgress) => void;
   onSubmitAnswer: (lessonNo: number, choice: number) => Promise<AnswerResult | null>;
-  news: NewsItem[];
   focusLessonNo?: number | null;
   /** Mở form "Nhờ người gọi lại" kèm bài đang học. */
   onAskHelp?: (lessonNo: number) => void;
@@ -56,19 +54,13 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   progress,
   onUpdateProgress,
   onSubmitAnswer,
-  news,
   focusLessonNo,
   onAskHelp,
 }) => {
   const currentLearnerId = currentUser?.id || GUEST_LEARNER_ID;
 
-  const [openNews, setOpenNews] = useState<NewsItem | null>(null);
-  const [newsLimit, setNewsLimit] = useState(6);
-  const visibleNews = news.filter((n) => n.hidden === 0);
   // Drawer danh sách bài trên điện thoại (không ảnh hưởng bố cục máy tính)
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
-  // Các miền đang mở (accordion); mặc định tất cả thu gọn
-  const [openSections, setOpenSections] = useState<string[]>([]);
 
   // Bộ lọc
   const [selectedArea, setSelectedArea] = useState<string | null>(null);
@@ -134,7 +126,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
   // Lọc bài học hợp lệ: chưa bị xóa mềm (deleted_at null) và đang hiển thị (hidden === 0)
   const visibleLessons = inLearningOrder(lessons.filter((l) => l.hidden === 0 && !l.deleted_at));
-  const allSections = buildSections(visibleLessons);
+  const allSections = buildSections(visibleLessons, { keepEmptyAreas: true });
   const areaKeyOf = new Map(allSections.flatMap((sec) => sec.lessons.map((l) => [l.lesson, sec.key] as const)));
 
   // Helper tính trạng thái học của một bài
@@ -269,19 +261,18 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   // Màn hình hẹp (dưới lg): danh sách là drawer, chọn bài xong thì cuộn xuống nội dung
   const isNarrowScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
 
-  // Miền nào đang mở: người dùng bấm tiêu đề để mở/đóng; khi tìm kiếm hoặc chọn một miền thì tự mở miền liên quan
-  const sections = buildSections(filteredLessons);
-  const sectionKeys = sections.map((sec) => sec.key);
-  const allSectionsOpen = sectionKeys.length > 0 && sectionKeys.every((k) => openSections.includes(k));
-  const toggleSection = (key: string) =>
-    setOpenSections((prev) => (prev.includes(key) ? prev.filter((k) => k !== key) : [...prev, key]));
-  const toggleAllSections = () => setOpenSections(allSectionsOpen ? [] : sectionKeys);
-
+  // Danh sách chia trang; mở bài nào (kể cả từ liên kết chia sẻ) thì danh sách đứng đúng trang chứa bài đó.
+  const paged = usePagination(filteredLessons, LESSONS_PER_PAGE, `${selectedArea}|${statusFilter}|${searchQuery}`);
+  const activeIndex = filteredLessons.findIndex((l) => l.lesson === activeLesson?.lesson);
   useEffect(() => {
-    if (searchQuery.trim() !== '') setOpenSections(sectionKeys);
-    else if (selectedArea !== null) setOpenSections([selectedArea]);
+    if (activeIndex >= 0) paged.setPage(Math.floor(activeIndex / LESSONS_PER_PAGE) + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [searchQuery, selectedArea]);
+  }, [activeLesson?.lesson]);
+  const pageSections = buildSections([...paged.items]);
+  const areaTabs = [{ key: null as string | null, label: 'Tất cả', name: 'Tất cả miền', count: visibleLessons.length }].concat(
+    allSections.map((sec) => ({ key: sec.key, label: sec.code ?? sec.shortTitle, name: sectionLabel(sec), count: sec.lessons.length }))
+  );
+  const currentArea = allSections.find((sec) => sec.key === selectedArea);
 
   return (
     <div className={`space-y-6 max-w-full overflow-x-hidden text-base`}>
@@ -372,140 +363,94 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               />
             </div>
 
-            {/* Bộ lọc dạng combo box (tiết kiệm diện tích, dễ thao tác trên điện thoại) */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 gap-2.5">
-              <div className="min-w-0">
-                <label htmlFor="lesson-status-filter" className="block text-sm font-bold uppercase tracking-wider text-gray-500 mb-1">
-                  Trạng thái
-                </label>
-                <select
-                  id="lesson-status-filter"
-                  value={statusFilter}
-                  onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started')}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500"
-                >
-                  <option value="all">Tất cả</option>
-                  <option value="completed">Đã hoàn thành</option>
-                  <option value="in_progress">Đang học</option>
-                  <option value="not_started">Chưa học</option>
-                </select>
-              </div>
-
-              <div className="min-w-0">
-                <label htmlFor="lesson-group-filter" className="block text-sm font-bold uppercase tracking-wider text-gray-500 mb-1">
-                  Miền năng lực
-                </label>
-                <select
-                  id="lesson-group-filter"
-                  value={selectedArea ?? 'all'}
-                  onChange={(e) => setSelectedArea(e.target.value === 'all' ? null : e.target.value)}
-                  className="w-full min-h-[44px] px-3 rounded-xl border border-gray-300 bg-white text-sm font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500 truncate"
-                >
-                  <option value="all">Tất cả miền</option>
-                  {allSections.map((sec) => (
-                    <option key={sec.key} value={sec.key}>
-                      {sectionLabel(sec)}
-                    </option>
-                  ))}
-                </select>
-              </div>
+            {/* Mục theo miền năng lực: đủ M0 → M7, kèm số bài */}
+            <div role="group" aria-label="Mục bài học theo miền" className="grid grid-cols-3 gap-2">
+              {areaTabs.map((tab) => {
+                const active = selectedArea === tab.key;
+                return (
+                  <button
+                    key={tab.key ?? 'all'}
+                    type="button"
+                    aria-pressed={active}
+                    aria-label={`${tab.label}, ${tab.name}, ${tab.count} bài`}
+                    title={tab.name}
+                    onClick={() => setSelectedArea(tab.key)}
+                    className={`min-h-[52px] px-1 rounded-xl border flex flex-col items-center justify-center leading-tight focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
+                      active ? 'bg-ocean-700 border-ocean-700 text-white shadow-sm' : 'bg-slate-100 border-slate-200 text-slate-900 hover:bg-ocean-50 hover:border-ocean-300'
+                    }`}
+                  >
+                    <span className="text-base font-black">{tab.label}</span>
+                    <span className="text-sm">{tab.count} bài</span>
+                  </button>
+                );
+              })}
             </div>
 
-            {/* Thanh điều khiển accordion */}
-            <div className="flex items-center justify-between gap-2">
-              <span className="text-sm font-bold uppercase tracking-wider text-gray-500">Danh sách bài học</span>
-              <button
-                type="button"
-                onClick={toggleAllSections}
-                disabled={sectionKeys.length === 0}
-                className="min-h-[32px] px-2.5 rounded-lg text-sm font-bold text-ocean-800 hover:bg-ocean-50 disabled:text-gray-600 disabled:hover:bg-transparent"
+            <div>
+              <label htmlFor="lesson-status-filter" className="block text-sm font-bold text-gray-700 mb-1">
+                Trạng thái
+              </label>
+              <select
+                id="lesson-status-filter"
+                value={statusFilter}
+                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started')}
+                className="w-full min-h-[48px] px-3 rounded-xl border border-gray-300 bg-white text-base font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500"
               >
-                {allSectionsOpen ? 'Thu gọn tất cả' : 'Mở tất cả'}
-              </button>
+                <option value="all">Tất cả</option>
+                <option value="completed">Đã hoàn thành</option>
+                <option value="in_progress">Đang học</option>
+                <option value="not_started">Chưa học</option>
+              </select>
             </div>
 
-            {/* Danh sách bài học: accordion theo miền năng lực M0 → M7, mặc định thu gọn */}
-            <div className="space-y-2 lg:max-h-[calc(100vh-24rem)] lg:overflow-y-auto pr-1">
+            <div className="space-y-3">
+              <p role="status" className="text-base font-bold text-gray-900">
+                {currentArea ? sectionLabel(currentArea) : 'Tất cả miền'}: {filteredLessons.length} bài
+              </p>
               {filteredLessons.length === 0 ? (
-                <div className="py-8 text-center text-gray-500 text-sm">
-                  Không tìm thấy bài học phù hợp. Bác thử chọn "Tất cả" hoặc xóa từ khóa tìm kiếm.
-                </div>
+                <p className="py-6 text-center text-gray-800 text-base">
+                  {currentArea && currentArea.lessons.length === 0
+                    ? EMPTY_AREA_TEXT
+                    : 'Không tìm thấy bài học phù hợp. Bác thử chọn "Tất cả" hoặc xóa từ khóa tìm kiếm.'}
+                </p>
               ) : (
-                sections.map((sec) => {
-                  const items = sec.lessons;
-                  const doneInSection = items.filter((l) => getLessonStatus(l.lesson).key === 'completed').length;
-                  const isOpen = openSections.includes(sec.key);
-                  const panelId = `lesson-group-panel-${sec.key}`;
-
-                  return (
-                    <div key={sec.key} className="rounded-xl border border-gray-200 overflow-hidden bg-white">
-                      <button
-                        type="button"
-                        onClick={() => toggleSection(sec.key)}
-                        aria-expanded={isOpen}
-                        aria-controls={panelId}
-                        className="w-full flex items-center gap-2 bg-ocean-50 hover:bg-ocean-100 px-3 py-2.5 text-left transition focus:outline-none focus:ring-2 focus:ring-inset focus:ring-ocean-500"
-                      >
-                        {sec.code && <span className="px-1.5 rounded bg-amber-400 text-ocean-950 text-sm font-black shrink-0">{sec.code}</span>}
-                        <span className="font-bold text-sm text-ocean-950 leading-snug flex-1">{sec.title}</span>
-                        <span className="text-sm font-mono text-ocean-800 shrink-0">
-                          {doneInSection}/{items.length}
-                        </span>
-                        <ChevronDown
-                          className={`w-4 h-4 text-ocean-800 shrink-0 transition-transform duration-300 ${
-                            isOpen ? 'rotate-180' : ''
-                          }`}
-                        />
-                      </button>
-
-                      {/* Nội dung trượt xuống/lên nhờ chuyển đổi grid-template-rows; khi thu gọn thì không thể tab tới */}
-                      <div
-                        id={panelId}
-                        inert={!isOpen}
-                        className={`grid transition-[grid-template-rows] duration-300 ease-in-out ${
-                          isOpen ? 'grid-rows-[1fr]' : 'grid-rows-[0fr]'
-                        }`}
-                      >
-                        <div className="overflow-hidden min-h-0">
-                          <ul className="divide-y divide-gray-100 px-1">
-                            {items.map((l) => {
-                              const st = getLessonStatus(l.lesson);
-                              const isCurrent = activeLesson?.lesson === l.lesson;
-                              const StatusIcon = st.icon;
-
-                              return (
-                                <li key={l.lesson}>
-                                  <button
-                                    type="button"
-                                    aria-current={isCurrent ? 'true' : undefined}
-                                    onClick={() => {
-                                      setDrawerOpen(false);
-                                      handleSelectLesson(l.lesson, isNarrowScreen());
-                                    }}
-                                    className={`w-full text-left p-3 my-1 rounded-xl flex items-start gap-3 min-h-[56px] transition focus:outline-none focus:ring-2 focus:ring-ocean-500 ${
-                                      isCurrent ? 'bg-ocean-50 ring-2 ring-ocean-600' : 'hover:bg-gray-50'
-                                    }`}
-                                  >
-                                    <StatusIcon className={`w-5 h-5 shrink-0 mt-0.5 ${st.iconColor}`} />
-                                    <div className="flex-1 min-w-0">
-                                      <h4 className="font-bold text-gray-900 text-sm sm:text-[15px] leading-snug line-clamp-2">
-                                        {l.title}
-                                      </h4>
-                                      <span className={`inline-block mt-1 text-sm font-bold px-1.5 py-0.5 rounded ${st.badgeClass}`}>
-                                        {st.shortLabel}
-                                      </span>
-                                    </div>
-                                  </button>
-                                </li>
-                              );
-                            })}
-                          </ul>
-                        </div>
-                      </div>
-                    </div>
-                  );
-                })
+                pageSections.map((sec) => (
+                  <div key={sec.key} className="space-y-1">
+                    {!currentArea && (
+                      <h3 className="text-sm font-black text-ocean-900 bg-ocean-50 rounded-lg px-3 py-1.5">{sectionLabel(sec)}</h3>
+                    )}
+                    <ul className="space-y-1">
+                      {sec.lessons.map((l) => {
+                        const st = getLessonStatus(l.lesson);
+                        const isCurrent = activeLesson?.lesson === l.lesson;
+                        const StatusIcon = st.icon;
+                        return (
+                          <li key={l.lesson}>
+                            <button
+                              type="button"
+                              aria-current={isCurrent ? 'true' : undefined}
+                              onClick={() => {
+                                setDrawerOpen(false);
+                                handleSelectLesson(l.lesson, isNarrowScreen());
+                              }}
+                              className={`w-full text-left p-3 rounded-xl border flex items-start gap-3 min-h-[56px] transition focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
+                                isCurrent ? 'bg-ocean-50 border-ocean-600' : 'border-slate-200 hover:bg-gray-50'
+                              }`}
+                            >
+                              <StatusIcon className={`w-5 h-5 shrink-0 mt-0.5 ${st.iconColor}`} aria-hidden="true" />
+                              <span className="flex-1 min-w-0">
+                                <span className="block font-bold text-gray-900 text-base leading-snug">{l.title}</span>
+                                <span className={`inline-block mt-1 text-sm font-bold px-1.5 py-0.5 rounded ${st.badgeClass}`}>{st.shortLabel}</span>
+                              </span>
+                            </button>
+                          </li>
+                        );
+                      })}
+                    </ul>
+                  </div>
+                ))
               )}
+              <Pagination page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} label="danh sách bài" compact />
             </div>
           </div>
         </aside>
@@ -812,42 +757,6 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
       </section>
         </div>
       </div>
-
-
-      {/* 8. BẢN TIN CHUYỂN ĐỔI SỐ SƠN TRÀ */}
-      <section className="bg-white rounded-3xl border border-gray-200 p-5 sm:p-7 shadow-sm space-y-4">
-        <div className="flex items-center justify-between">
-          <h3 className="font-bold text-xl sm:text-2xl text-gray-900 flex items-center gap-2">
-            <Newspaper className="w-6 h-6 text-ocean-700" />
-            Tin nổi bật
-          </h3>
-          <a
-            href="https://sontra.danang.gov.vn/"
-            target="_blank"
-            rel="noopener noreferrer"
-            className="text-sm text-ocean-700 hover:underline flex items-center gap-1 font-semibold"
-          >
-            sontra.danang.gov.vn
-            <ExternalLink className="w-3.5 h-3.5" />
-          </a>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {visibleNews.slice(0, newsLimit).map((item) => (
-            <NewsCard key={item.id} item={item} onOpen={() => setOpenNews(item)} />
-          ))}
-        </div>
-        {visibleNews.length > newsLimit && (
-          <button
-            type="button"
-            onClick={() => setNewsLimit((n) => n + 6)}
-            className="mx-auto min-h-[48px] px-5 rounded-xl border border-slate-300 bg-white hover:bg-ocean-50 text-gray-900 font-bold block"
-          >
-            Xem thêm tin ({visibleNews.length - newsLimit})
-          </button>
-        )}
-        {openNews && <NewsDetailModal item={openNews} onClose={() => setOpenNews(null)} />}
-      </section>
     </div>
   );
 };

@@ -11,6 +11,7 @@ import { apiClient } from '../../services/apiClient';
 import { attachStepPhoto } from '../../shared/media/stepPhoto';
 import { documentHeader, esc, printA4 } from '../../shared/print/printA4';
 import { Camera, CheckCircle2, Printer } from 'lucide-react';
+import { Pagination, usePagination } from '../../shared/ui/Pagination';
 
 interface Task {
   lesson: number;
@@ -27,6 +28,8 @@ interface TaskList {
   total: number;
   done: number;
 }
+
+const PER_PAGE = 5;
 
 const key = (t: Task) => `${t.lesson}/${t.level}/${t.step}`;
 
@@ -55,6 +58,7 @@ export const PhotoTasks: React.FC = () => {
   }, [data]);
 
   const tasks = (data?.tasks ?? []).filter((t) => !lessonFilter || String(t.lesson) === lessonFilter);
+  const paged = usePagination(tasks, PER_PAGE, `${level}|${lessonFilter}`);
 
   const upload = async (task: Task, file: File) => {
     const k = key(task);
@@ -140,7 +144,7 @@ export const PhotoTasks: React.FC = () => {
         </p>
       )}
       <ul className="space-y-3">
-        {tasks.map((t) => {
+        {paged.items.map((t) => {
           const k = key(t);
           return (
             <li key={k} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
@@ -177,6 +181,7 @@ export const PhotoTasks: React.FC = () => {
           );
         })}
       </ul>
+      <Pagination page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} label="ảnh cần chụp" />
     </section>
   );
 };

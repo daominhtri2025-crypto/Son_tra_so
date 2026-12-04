@@ -34,7 +34,8 @@ export const LEARNING_ORDER: number[] = [
   4, 26, 28, // M2
   3, 21, 22, 23, // M3
   5, 6, 24, 25, // M4
-  8, 15, 16, 18, 17, 7, 20, 19, 30, 31, 32, 27, 29, // M5
+  8, 15, 16, 18, 17, 7, 19, 30, 31, 32, 27, 29, // M5
+  20, // M7
 ];
 
 export const findArea = (code: string | null | undefined): CompetencyArea | undefined => AREAS.find((a) => a.code === code);

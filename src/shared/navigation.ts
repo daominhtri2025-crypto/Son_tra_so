@@ -35,6 +35,8 @@ export function usePath(): string {
 /** Các đường dẫn trang riêng. Giữ ở một chỗ để không gõ sai chuỗi trong component. */
 export const PATHS = {
   home: '/',
+  lessons: '/bai-hoc',
+  news: '/tin-tuc',
   easy: '/de',
   emergency: '/khan-cap',
   privacy: '/quyen-rieng-tu',

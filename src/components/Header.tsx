@@ -21,17 +21,25 @@ import {
   ShieldCheck,
   Phone,
   PhoneIncoming,
+  Home,
+  BookOpen,
+  Newspaper,
 } from 'lucide-react';
 import { useSupportInfo } from '../shared/support';
 import { describePhone } from '../shared/phone/phoneFormat';
 import { CopyButton, PhoneInline } from '../shared/phone/PhoneNumber';
 
-/** Lối tắt cho mọi người; mục đang mở được tô nền và đánh dấu aria-current. */
+/** Trang học nằm trong phân hệ học viên nên nhân viên bấm vào thì chuyển về phân hệ đó. */
+const LEARNER_PAGES: string[] = [PATHS.home, PATHS.lessons];
+
+/** Menu chức năng cho mọi người; mục đang mở được tô nền và đánh dấu aria-current. */
 const SHORTCUTS = [
+  { path: PATHS.home, label: 'Trang chủ', Icon: Home, danger: false },
+  { path: PATHS.lessons, label: 'Bài học', Icon: BookOpen, danger: false },
   { path: PATHS.easy, label: 'Học từng bước', Icon: Footprints, danger: false },
+  { path: PATHS.news, label: 'Tin tức', Icon: Newspaper, danger: false },
   { path: PATHS.emergency, label: 'Tôi vừa bị lừa', Icon: AlertTriangle, danger: true },
   { path: PATHS.callback, label: 'Nhờ gọi lại', Icon: PhoneIncoming, danger: false },
-  { path: PATHS.privacy, label: 'Quyền riêng tư', Icon: ShieldCheck, danger: false },
 ] as const;
 
 const shortcutClass = (active: boolean, danger: boolean): string => {
@@ -42,7 +50,8 @@ const shortcutClass = (active: boolean, danger: boolean): string => {
     : active
       ? 'bg-ocean-100 text-ocean-900 border-ocean-300'
       : 'bg-transparent text-gray-800 border-transparent hover:bg-ocean-50';
-  return `min-h-[48px] px-3 py-1 text-left rounded-xl border font-bold text-sm flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${tone}`;
+  // Điện thoại: 3 cột, biểu tượng trên chữ để menu chỉ cao 2 hàng; màn hình rộng: một hàng ngang.
+  return `min-h-[56px] sm:min-h-[48px] px-1 sm:px-3 py-1 text-center sm:text-left rounded-xl border font-bold text-sm leading-tight flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${tone}`;
 };
 
 interface HeaderProps {
@@ -125,26 +134,21 @@ export const Header: React.FC<HeaderProps> = ({
       <div className="bg-ocean-800 text-white">
         <div className="max-w-7xl mx-auto px-3 sm:px-4 py-1 flex flex-wrap items-center justify-between gap-x-4 gap-y-1">
           <p className="text-sm font-bold">Phường Sơn Trà · Thành phố Đà Nẵng</p>
-          <div className="flex items-center gap-2">
-            <span className="text-sm" aria-hidden="true">Cỡ chữ</span>
-            {/* B3: cỡ chữ cho toàn trang (100% / 115% / 132%), nút đang chọn có aria-pressed */}
-            <div role="group" aria-label="Cỡ chữ" className="inline-flex gap-1">
-              {FONT_SCALES.map((scale, i) => (
-                <button
-                  key={scale}
-                  type="button"
-                  onClick={() => onFontScale(scale)}
-                  aria-pressed={fontScale === scale}
-                  title={FONT_SCALE_LABEL[scale]}
-                  aria-label={FONT_SCALE_LABEL[scale]}
-                  className={`min-h-[44px] min-w-[44px] px-2 rounded-lg font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
-                    fontScale === scale ? 'bg-white text-ocean-900' : 'bg-ocean-900 hover:bg-ocean-950 text-white'
-                  }`}
-                >
-                  <span style={{ fontSize: `${0.95 + i * 0.15}rem` }}>A</span>
-                </button>
-              ))}
-            </div>
+          {/* B3: cỡ chữ cho toàn trang, hai mức ghi bằng chữ; nút đang chọn có aria-pressed */}
+          <div role="group" aria-label="Cỡ chữ" className="flex flex-wrap items-center gap-1">
+            {FONT_SCALES.map((scale) => (
+              <button
+                key={scale}
+                type="button"
+                onClick={() => onFontScale(scale)}
+                aria-pressed={fontScale === scale}
+                className={`min-h-[48px] px-3 rounded-lg font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
+                  fontScale === scale ? 'bg-white text-ocean-900' : 'bg-ocean-900 hover:bg-ocean-950 text-white'
+                }`}
+              >
+                {FONT_SCALE_LABEL[scale]}
+              </button>
+            ))}
           </div>
         </div>
       </div>
@@ -224,12 +228,22 @@ export const Header: React.FC<HeaderProps> = ({
         </div>
 
         <div className="mt-3 flex flex-col lg:flex-row lg:items-center gap-2">
-          {/* Lối tắt cho mọi người: học từng bước, khẩn cấp, nhờ gọi lại, quyền riêng tư */}
-          <nav aria-label="Lối tắt" className="grid grid-cols-2 sm:flex sm:flex-wrap items-center gap-2">
+          {/* Menu chức năng: trang chủ, bài học, học từng bước, tin tức, khẩn cấp, nhờ gọi lại */}
+          <nav aria-label="Lối tắt" className="grid grid-cols-3 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2">
             {SHORTCUTS.map(({ path: to, label, Icon, danger }) => {
-              const active = path === to || path.startsWith(to + '/');
+              const active =
+                to === PATHS.home
+                  ? path === to && !(currentUser && portalOpen)
+                  : path === to || path.startsWith(to + '/') || (to === PATHS.lessons && path.startsWith(PATHS.lesson + '/'));
               return (
-                <button key={to} type="button" onClick={() => navigate(to)} aria-current={active ? 'page' : undefined} className={shortcutClass(active, danger)}>
+                <button
+                  key={to}
+                  type="button"
+                  onClick={() => {
+                    navigate(to);
+                    if (currentUser && LEARNER_PAGES.includes(to)) onSelectRole('learner');
+                  }}
+                  aria-current={active ? 'page' : undefined} className={shortcutClass(active, danger)}>
                   <Icon className="w-4 h-4 shrink-0" aria-hidden="true" /> {label}
                 </button>
               );

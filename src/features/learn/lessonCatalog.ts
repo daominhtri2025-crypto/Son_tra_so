@@ -26,7 +26,7 @@ const rank = (lesson: Lesson): number => {
 };
 
 /** Bài chưa gán miền (CSDL chưa nạp Đợt 1) được xếp sau, theo nhóm nhiệm vụ cũ. */
-export function buildSections(lessons: Lesson[]): LessonSection[] {
+export function buildSections(lessons: Lesson[], { keepEmptyAreas = false } = {}): LessonSection[] {
   const sorted = [...lessons].sort((a, b) => rank(a) - rank(b));
   const byArea: LessonSection[] = AREAS.map((a) => ({
     key: a.code,
@@ -44,11 +44,14 @@ export function buildSections(lessons: Lesson[]): LessonSection[] {
     summary: '',
     lessons: sorted.filter((l) => !findArea(l.area_code) && l.group_no === g.id),
   }));
-  return [...byArea, ...unassigned].filter((s) => s.lessons.length > 0);
+  // keepEmptyAreas: khung và bộ lọc luôn đủ M0–M7, miền chưa có bài vẫn hiện và ghi rõ.
+  return [...byArea.filter((s) => keepEmptyAreas || s.lessons.length > 0), ...unassigned.filter((s) => s.lessons.length > 0)];
 }
 
 /** Danh sách phẳng theo đúng thứ tự hiển thị, dùng cho "Bài trước / Bài tiếp theo". */
 export const inLearningOrder = (lessons: Lesson[]): Lesson[] => buildSections(lessons).flatMap((s) => s.lessons);
+
+export const EMPTY_AREA_TEXT = 'Miền này chưa có bài. Khi có bài được đăng, bài sẽ hiện ở đây.';
 
 export const sectionLabel = (s: Pick<LessonSection, 'code' | 'title'>): string => (s.code ? `${s.code} · ${s.title}` : s.title);
 

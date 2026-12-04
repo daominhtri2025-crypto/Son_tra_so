@@ -10,7 +10,8 @@ import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, CircleDashed, Home, Se
 import { LearnerProgress, Lesson } from '../../types';
 import { navigate, PATHS } from '../../shared/navigation';
 import { readJson, writeJson } from '../../shared/storage';
-import { buildSections, LessonSection, matchesQuery } from '../learn/lessonCatalog';
+import { buildSections, EMPTY_AREA_TEXT, LessonSection, matchesQuery } from '../learn/lessonCatalog';
+import { Pagination } from '../../shared/ui/Pagination';
 
 type Status = 'done' | 'reading' | 'new';
 
@@ -24,11 +25,13 @@ interface Filters {
   query: string;
   section: string | null;
   status: Status | null;
+  page: number;
 }
 
-const NO_FILTER: Filters = { query: '', section: null, status: null };
+const NO_FILTER: Filters = { query: '', section: null, status: null, page: 1 };
+const PER_PAGE = 9;
 const CLOSED_KEY = 'st.easy.closedSections';
-/** Giữ bộ lọc khi người học mở một bài rồi quay lại danh sách. */
+/** Giữ bộ lọc và số trang khi người học mở một bài rồi quay lại danh sách. */
 let remembered: Filters = NO_FILTER;
 
 /** Số cột theo số bài của miền, để thẻ luôn phủ hết bề ngang thay vì dồn về bên trái. */
@@ -60,16 +63,25 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
   const statusOf = (no: number): Status => (mine.get(no)?.done === 1 ? 'done' : mine.get(no)?.read === 1 ? 'reading' : 'new');
   const doneCount = visible.filter((l) => statusOf(l.lesson) === 'done').length;
 
-  const areas = buildSections(visible);
+  const areas = buildSections(visible, { keepEmptyAreas: true });
   const section = areas.some((a) => a.key === filters.section) ? filters.section : null;
-  const sections = buildSections(visible.filter((l) => matchesQuery(l, filters.query) && (!filters.status || statusOf(l.lesson) === filters.status))).filter(
+  const matched = buildSections(visible.filter((l) => matchesQuery(l, filters.query) && (!filters.status || statusOf(l.lesson) === filters.status))).filter(
     (s) => !section || s.key === section,
   );
-  const found = sections.reduce((n, s) => n + s.lessons.length, 0);
+  const found = matched.reduce((sum, s) => sum + s.lessons.length, 0);
   const filtering = Boolean(filters.query.trim() || section || filters.status);
+  // Đang tìm hoặc lọc thì mọi miền có kết quả đều mở. Miền đang thu gọn chỉ chiếm một chỗ trên trang (dòng tên miền),
+  // nên thu gọn tất cả sẽ thấy đủ các miền trên một trang như mục lục.
+  const isOpen = (key: string) => filtering || !closed.includes(key);
+  const ordered = matched.flatMap((s) => (isOpen(s.key) ? s.lessons : s.lessons.slice(0, 1)));
+  const pageCount = Math.max(1, Math.ceil(ordered.length / PER_PAGE));
+  const page = Math.min(filters.page, pageCount);
+  const sections = buildSections(ordered.slice((page - 1) * PER_PAGE, page * PER_PAGE));
+  const totalOf = (key: string) => matched.find((s) => s.key === key)?.lessons.length ?? 0;
+  const emptyArea = section !== null && areas.find((a) => a.key === section)?.lessons.length === 0;
 
   const apply = (patch: Partial<Filters>) => {
-    remembered = { ...filters, ...patch };
+    remembered = { ...filters, page: 1, ...patch };
     setFilters(remembered);
   };
   const remember = (next: string[]) => {
@@ -157,13 +169,12 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
 
       {found === 0 && (
         <p className="rounded-2xl border border-slate-200 bg-white shadow-sm p-5 text-lg text-slate-800">
-          Không có bài phù hợp. Bác thử từ khác hoặc bấm "Xóa bộ lọc".
+          {emptyArea ? EMPTY_AREA_TEXT : 'Không có bài phù hợp. Bác thử từ khác hoặc bấm "Xóa bộ lọc".'}
         </p>
       )}
 
       {sections.map((s) => (
-        // Đang tìm hoặc lọc thì mọi miền có kết quả đều mở.
-        <AreaSection key={s.key} section={s} open={filtering || !closed.includes(s.key)} onToggle={filtering ? undefined : () => toggle(s.key)}>
+        <AreaSection key={s.key} section={s} total={totalOf(s.key)} open={isOpen(s.key)} onToggle={filtering ? undefined : () => toggle(s.key)}>
           <ul className={`grid grid-cols-1 gap-3 sm:gap-4 ${columns(s.lessons.length)}`}>
             {s.lessons.map((l) => (
               <LessonCard key={l.lesson} lesson={l} status={statusOf(l.lesson)} />
@@ -171,12 +182,14 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
           </ul>
         </AreaSection>
       ))}
+      <Pagination page={page} pageCount={pageCount} onPage={(next) => apply({ page: next })} label="danh sách bài học từng bước" />
     </div>
   );
 };
 
-const AreaSection: React.FC<{ section: LessonSection; open: boolean; onToggle?: () => void; children: React.ReactNode }> = ({
+const AreaSection: React.FC<{ section: LessonSection; total: number; open: boolean; onToggle?: () => void; children: React.ReactNode }> = ({
   section,
+  total,
   open,
   onToggle,
   children,
@@ -194,9 +207,9 @@ const AreaSection: React.FC<{ section: LessonSection; open: boolean; onToggle?: 
         <span className="flex-1 min-w-0">
           <span className="block text-lg sm:text-xl font-bold text-slate-900 leading-snug">{section.title}</span>
           {section.summary && <span className="hidden sm:block text-base text-slate-600">{section.summary}</span>}
-          <span className="block sm:hidden text-base text-slate-600">{section.lessons.length} bài</span>
+          <span className="block sm:hidden text-base text-slate-600">{total} bài</span>
         </span>
-        <span className="hidden sm:inline text-base text-slate-600 shrink-0 whitespace-nowrap">{section.lessons.length} bài</span>
+        <span className="hidden sm:inline text-base text-slate-600 shrink-0 whitespace-nowrap">{total} bài</span>
         {onToggle && (
           <span className="w-10 h-10 shrink-0 grid place-items-center rounded-full border border-slate-200 bg-white text-slate-700" aria-hidden="true">
             <ChevronDown className={`w-5 h-5 transition-transform ${open ? 'rotate-180' : ''}`} />
