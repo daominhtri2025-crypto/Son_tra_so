@@ -10,6 +10,7 @@ import React, { useEffect, useState } from 'react';
 import { apiClient } from '../../services/apiClient';
 import { documentHeader, esc, printA4 } from '../../shared/print/printA4';
 import { BarChart3, Printer } from 'lucide-react';
+import { Skeleton } from '../../shared/ui/Skeleton';
 
 interface Cell {
   suppressed: boolean;
@@ -89,7 +90,7 @@ export const PilotDashboard: React.FC = () => {
       </p>
     );
   }
-  if (!report) return <p className="text-gray-700">Đang tải bảng chỉ số…</p>;
+  if (!report) return <Skeleton shape="stats" label="Đang tải bảng chỉ số…" />;
 
   return (
     <section className="space-y-6">

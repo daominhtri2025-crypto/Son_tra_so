@@ -6,7 +6,7 @@
  */
 
 import React from 'react';
-import { BookOpen, FileText, Landmark, LucideIcon, MessageCircle, Newspaper, QrCode, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, FileText, Landmark, LucideIcon, MessageCircle, Newspaper, QrCode, ShieldCheck, Smartphone, Sparkles } from 'lucide-react';
 import { LearnerProgress, Lesson } from '../../types';
 import { buildSections, LessonSection } from '../learn/lessonCatalog';
 import { ProgressBar } from '../../shared/ui/ProgressBar';
@@ -57,7 +57,7 @@ const PathwayCard: React.FC<{ section: LessonSection; done: Set<number>; onOpenL
   const Icon = (section.code && ICONS[section.code]) || BookOpen;
   const safety = section.code === 'M5';
   return (
-    <li className="rounded-2xl bg-white border border-slate-200 p-5 flex flex-col gap-3">
+    <li className={`card-link rounded-2xl border p-5 flex flex-col gap-3 ${next ? 'bg-white border-slate-200 hover:border-ocean-400' : 'bg-ocean-50 border-ocean-300'}`}>
       <div className="flex items-center justify-between gap-3">
         <span className={`w-12 h-12 rounded-xl grid place-items-center ${safety ? 'bg-rose-50 text-rose-700' : 'bg-ocean-100 text-ocean-800'}`}>
           <Icon className="w-6 h-6" aria-hidden="true" />
@@ -68,7 +68,13 @@ const PathwayCard: React.FC<{ section: LessonSection; done: Set<number>; onOpenL
       {section.summary && <p className="text-base text-gray-700">{section.summary}</p>}
       <div className="mt-auto pt-3 border-t border-slate-100 space-y-1.5">
         <p className="flex justify-between gap-2 text-sm text-gray-700">
-          <span>Tiến độ của bác</span>
+          {next ? (
+            <span>Tiến độ của bác</span>
+          ) : (
+            <span className="font-bold text-ocean-900 flex items-center gap-1">
+              <CheckCircle2 className="pop w-5 h-5" aria-hidden="true" /> Đã học xong
+            </span>
+          )}
           <span>
             {finished}/{total} bài
           </span>
@@ -83,7 +89,7 @@ const PathwayCard: React.FC<{ section: LessonSection; done: Set<number>; onOpenL
           next ? 'bg-ocean-800 hover:bg-ocean-900 text-white' : 'bg-white border border-slate-300 hover:bg-ocean-50 text-gray-900'
         }`}
       >
-        {label}
+        {label} <ArrowRight className="card-arrow inline w-5 h-5 ml-1 align-[-0.2em]" aria-hidden="true" />
       </button>
     </li>
   );

@@ -215,7 +215,7 @@ const LessonCard: React.FC<{ lesson: Lesson; status: Status }> = ({ lesson, stat
       <button
         type="button"
         onClick={() => navigate(`${PATHS.easy}/bai/${lesson.lesson}`)}
-        className="group w-full h-full text-left p-5 rounded-2xl bg-white border border-slate-200 shadow-sm transition hover:shadow-md hover:border-ocean-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 flex flex-col gap-2"
+        className="card-link group w-full h-full text-left p-5 rounded-2xl bg-white border border-slate-200 shadow-sm transition hover:shadow-md hover:border-ocean-300 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 flex flex-col gap-2"
       >
         <span className={`self-start inline-flex items-center gap-1.5 px-3 py-0.5 rounded-full text-sm font-semibold ${badge}`}>
           <Icon className="w-4 h-4" aria-hidden="true" /> {label}
@@ -224,7 +224,7 @@ const LessonCard: React.FC<{ lesson: Lesson; status: Status }> = ({ lesson, stat
         <span className="text-base text-slate-600 line-clamp-2">{shortDescription(lesson)}</span>
         <span className="mt-auto w-full pt-3 border-t border-slate-100 flex items-center justify-between gap-3 text-lg font-bold text-ocean-800">
           {status === 'done' ? 'Học lại' : 'Vào học'}
-          <span className="w-10 h-10 grid place-items-center rounded-full bg-ocean-50 transition-colors group-hover:bg-ocean-700 group-hover:text-white" aria-hidden="true">
+          <span className="card-arrow w-10 h-10 grid place-items-center rounded-full bg-ocean-50 transition-colors group-hover:bg-ocean-700 group-hover:text-white" aria-hidden="true">
             <ArrowRight className="w-5 h-5" />
           </span>
         </span>

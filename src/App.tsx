@@ -5,7 +5,7 @@
  * Trạng thái ứng dụng được nạp từ máy chủ (API /api). Giao diện không giữ dữ liệu mẫu hay mật khẩu.
  */
 
-import { lazy, Suspense, useCallback, useEffect, useMemo, useState } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { Role, Lesson, LessonVersion, LearnerProgress, Assessment, NewsItem, Account, Learner, UserContext, AnswerResult, HeroSlide } from './types';
 import { PasswordResetModal } from './components/PasswordResetModal';
 import { Header } from './components/Header';
@@ -41,6 +41,8 @@ import { CardLogin } from './features/auth/CardLogin';
 import { CallbackForm } from './features/support/CallbackForm';
 import { ChatWidget } from './features/chat/ChatWidget';
 import { Heart, AlertCircle, CheckCircle2, X, LogIn } from 'lucide-react';
+import { Skeleton } from './shared/ui/Skeleton';
+import { usePageTransition } from './shared/motion/motion';
 
 // Phần dành cho tình nguyện viên, người thẩm định, quản trị: tải riêng khi cần để gói đầu tiên của người học nhẹ (B11).
 const AssessmentPortal = lazy(() => import('./components/AssessmentPortal').then((m) => ({ default: m.AssessmentPortal })));
@@ -335,6 +337,7 @@ export default function App() {
   };
 
   const isGuest = !currentUser;
+  const mainRef = useRef<HTMLElement>(null);
   // Lời chào và lộ trình chỉ nằm ở trang chủ của người dân; mở thẳng một bài thì vào bài ngay.
   const showHome = path === PATHS.home && (!currentUser || currentUser.role === 'learner');
   const learnerProgress = isGuest ? guestProgress : progress;
@@ -364,6 +367,8 @@ export default function App() {
 
   // Trợ lý hỏi đáp: nút nổi chỉ dành cho người dân; chế độ Học từng bước mở từ thanh "Nhờ giúp".
   const easyPath = path === PATHS.easy || path.startsWith(PATHS.easy + '/');
+  // Thanh "Nhờ giúp" của chế độ dễ dùng cố định cuối màn hình nên ở đó chỉ mờ dần, không trượt.
+  usePageTransition(mainRef, `${path}|${currentRole}|${bootstrapped}`, !easyPath);
   const chatLauncher = currentRole === 'learner' && !easyPath && path !== PATHS.callback && path !== PATHS.cardLogin;
   const openFromAssistant = (lessonNo: number) => {
     if (easyPath) {
@@ -567,7 +572,7 @@ export default function App() {
       {notice && (
         <div
           role="status"
-          className={`max-w-7xl w-full mx-auto mt-4 px-4 flex items-start gap-2 text-sm`}
+          className="fade-up max-w-7xl w-full mx-auto mt-4 px-4 flex items-start gap-2 text-sm"
         >
           <div
             className={`flex-1 flex items-start gap-2 rounded-xl border px-4 py-3 ${
@@ -585,11 +590,11 @@ export default function App() {
         </div>
       )}
 
-      <main className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
+      <main ref={mainRef} className="flex-1 max-w-7xl w-full mx-auto px-4 py-6">
         {path === PATHS.emergency ? (
           <Emergency />
         ) : !bootstrapped ? (
-          <p className="text-center text-gray-700 py-16">Đang tải dữ liệu…</p>
+          <Skeleton shape="page" label="Đang tải dữ liệu…" />
         ) : path === PATHS.privacy ? (
           <PrivacyPage
             currentUser={currentUser}
@@ -630,7 +635,7 @@ export default function App() {
             }}
           />
         ) : (
-          <Suspense fallback={<p className="text-center text-gray-700 py-16">Đang tải…</p>}>
+          <Suspense fallback={<Skeleton shape="page" label="Đang tải…" />}>
             {currentRole === 'learner' && (
               <div className="space-y-6">
                 {showHome && (

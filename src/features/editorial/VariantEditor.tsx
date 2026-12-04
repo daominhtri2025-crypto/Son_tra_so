@@ -39,6 +39,7 @@ const blankStep = (): LessonStep => ({ text: '', image_url: null, image_alt: '',
 export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onChange, body, lessonNo, initialLevel = 'easy' }) => {
   const variants = withDefaults(value);
   const [level, setLevel] = useState<LessonLevel>(initialLevel);
+  const [added, setAdded] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const v = variants[level]!;
@@ -57,6 +58,14 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
     const [item] = steps.splice(i, 1);
     steps.splice(i + delta, 0, item);
     update({ steps });
+  };
+
+  const removeStep = (i: number, step: LessonStep) => {
+    // Bước còn trống thì xóa ngay; đã có chữ, ảnh hoặc âm thanh thì hỏi lại.
+    const filled = Boolean(step.text.trim() || step.image_url || step.audio_url || step.ios_note);
+    if (filled && !window.confirm(`Xóa bước ${i + 1}? Chữ, ảnh và âm thanh đã gắn vào bước này sẽ bỏ khỏi bài khi lưu.`)) return;
+    setAdded(null);
+    update({ steps: v.steps.filter((_, j) => j !== i) });
   };
 
   const stored = (step: LessonStep) => (lessonNo === undefined ? null : stockPhotoOf(lessonNo, step));
@@ -130,7 +139,7 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
 
       <ol className="space-y-4">
         {v.steps.map((step, i) => (
-          <li key={`${level}-${v.steps.length}-${i}`} className="border-2 border-gray-300 rounded-2xl p-4 space-y-3">
+          <li key={`${level}-${v.steps.length}-${i}`} className={`border-2 border-gray-300 rounded-2xl p-4 space-y-3 ${added === `${level}-${i}` ? 'fade-up' : ''}`}>
             <div className="flex items-center justify-between gap-2">
               <span className="font-black text-gray-900">Bước {i + 1}</span>
               <span className="flex gap-1">
@@ -149,7 +158,7 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
                 <button
                   type="button"
                   aria-label="Xóa bước"
-                  onClick={() => update({ steps: v.steps.filter((_, j) => j !== i) })}
+                  onClick={() => removeStep(i, step)}
                   className="min-h-[40px] min-w-[40px] border rounded-lg text-rose-800"
                 >
                   <Trash2 className="w-4 h-4 mx-auto" />
@@ -229,7 +238,10 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
       <div className="flex flex-wrap gap-3">
         <button
           type="button"
-          onClick={() => update({ steps: [...v.steps, blankStep()] })}
+          onClick={() => {
+            setAdded(`${level}-${v.steps.length}`);
+            update({ steps: [...v.steps, blankStep()] });
+          }}
           className="min-h-[44px] px-4 rounded-xl border-2 border-marine-800 text-marine-900 font-bold flex items-center gap-2"
         >
           <Plus className="w-4 h-4" aria-hidden="true" /> Thêm bước

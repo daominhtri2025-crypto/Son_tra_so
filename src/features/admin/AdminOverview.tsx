@@ -57,7 +57,7 @@ export const AdminOverview: React.FC<Props> = ({ lessons, progress, accounts, le
           </div>
           <ul className="space-y-3">
             {byArea.map((a) => (
-              <li key={a.key} className="space-y-1">
+              <li key={a.key} className="space-y-1" title={`${a.label}: ${a.count} lượt hoàn thành`}>
                 <p className="flex justify-between gap-3 text-sm text-gray-900">
                   <span>{a.label}</span>
                   <strong className="shrink-0">{a.count} lượt</strong>

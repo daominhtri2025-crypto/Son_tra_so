@@ -10,6 +10,7 @@ import QRCode from 'qrcode';
 import { apiClient } from '../../services/apiClient';
 import { PATHS } from '../../shared/navigation';
 import { IdCard, KeyRound, Printer, Search, ShieldOff, UserPlus } from 'lucide-react';
+import { Skeleton } from '../../shared/ui/Skeleton';
 
 interface Group {
   id: number;
@@ -110,7 +111,7 @@ export const CardIssuer: React.FC = () => {
     );
 
   if (groups.length === 0 && !error) {
-    return <p className="text-gray-700">Đang tải danh sách tổ dân phố…</p>;
+    return <Skeleton label="Đang tải danh sách tổ dân phố…" />;
   }
 
   return (

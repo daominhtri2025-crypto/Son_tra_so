@@ -105,3 +105,123 @@ body {
     font-size: 11pt;
   }
 }
+
+/*
+ * Hiệu ứng tương tác. Toàn bộ nằm trong "no-preference": máy bật "giảm chuyển động" thì không có gì chuyển động.
+ * Nâng/nhấn dùng thuộc tính transform nên không đè lên các lớp translate/scale của Tailwind.
+ */
+@media (prefers-reduced-motion: no-preference) {
+  button,
+  summary,
+  input,
+  select,
+  textarea {
+    transition:
+      color 180ms ease,
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 180ms ease,
+      opacity 180ms ease,
+      transform 150ms ease;
+  }
+
+  @media (hover: hover) {
+    button:not(:disabled):hover {
+      transform: translateY(-1px);
+    }
+  }
+  button:not(:disabled):active {
+    transform: scale(0.98);
+  }
+
+  /* Thẻ dẫn đi nơi khác: nhấc nhẹ, đổ bóng, mũi tên nhích sang. */
+  .card-link {
+    transition:
+      border-color 200ms ease,
+      box-shadow 200ms ease,
+      transform 200ms ease;
+  }
+  @media (hover: hover) {
+    .card-link:hover {
+      transform: translateY(-2px);
+    }
+    .card-link:hover .card-arrow {
+      transform: translateX(3px);
+    }
+  }
+  .card-arrow {
+    transition: transform 200ms ease;
+  }
+
+  .nav-item,
+  .stat-card,
+  tbody tr {
+    transition:
+      background-color 180ms ease,
+      border-color 180ms ease,
+      box-shadow 200ms ease;
+  }
+
+  .fade-up {
+    animation: fade-up 220ms ease-out both;
+  }
+  /* Hộp thoại phủ màn hình chỉ mờ dần, không dịch chuyển. */
+  [role="dialog"] {
+    animation: fade-in 180ms ease-out;
+  }
+  .form-section[open] > .form-section-body {
+    animation: fade-up 200ms ease-out;
+  }
+  .progress-fill {
+    transform-origin: left;
+    transition: width 500ms ease;
+    animation: grow-x 600ms ease-out;
+  }
+  .pop {
+    animation: pop 320ms ease-out;
+  }
+  .skeleton {
+    animation: pulse-soft 1.6s ease-in-out infinite;
+  }
+}
+
+@media (hover: hover) {
+  tbody tr:hover {
+    background-color: var(--color-ocean-50);
+  }
+  .card-link:hover,
+  .stat-card:hover {
+    box-shadow: 0 6px 18px rgb(8 72 58 / 0.08);
+  }
+}
+
+@keyframes fade-up {
+  from {
+    opacity: 0;
+    transform: translateY(10px);
+  }
+}
+@keyframes fade-in {
+  from {
+    opacity: 0;
+  }
+}
+@keyframes grow-x {
+  from {
+    transform: scaleX(0);
+  }
+}
+@keyframes pop {
+  0% {
+    opacity: 0;
+    transform: scale(0.6);
+  }
+  70% {
+    transform: scale(1.08);
+  }
+}
+@keyframes pulse-soft {
+  50% {
+    opacity: 0.55;
+  }
+}

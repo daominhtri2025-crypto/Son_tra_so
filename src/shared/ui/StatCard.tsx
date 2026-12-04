@@ -6,6 +6,7 @@
 
 import React from 'react';
 import { LucideIcon } from 'lucide-react';
+import { useCountUp } from '../motion/motion';
 
 const TONES = {
   primary: 'bg-ocean-100 text-ocean-800',
@@ -22,8 +23,10 @@ interface Props {
   tone?: keyof typeof TONES;
 }
 
+const CountUp: React.FC<{ id: string; value: number }> = ({ id, value }) => <>{useCountUp(id, value)}</>;
+
 export const StatCard: React.FC<Props> = ({ label, value, hint, Icon, tone = 'primary' }) => (
-  <div className="rounded-2xl bg-white border border-slate-200 p-4 flex flex-col gap-1">
+  <div className="stat-card fade-up rounded-2xl bg-white border border-slate-200 p-4 flex flex-col gap-1">
     <div className="flex items-start justify-between gap-2">
       <p className="text-sm text-gray-700">{label}</p>
       {Icon && (
@@ -32,7 +35,7 @@ export const StatCard: React.FC<Props> = ({ label, value, hint, Icon, tone = 'pr
         </span>
       )}
     </div>
-    <p className="text-3xl font-black text-gray-900">{value}</p>
+    <p className="text-3xl font-black text-gray-900">{typeof value === 'number' ? <CountUp id={label} value={value} /> : value}</p>
     {hint && <p className="text-sm text-gray-700">{hint}</p>}
   </div>
 );
