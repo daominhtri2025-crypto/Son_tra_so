@@ -4,7 +4,7 @@ Nền tảng chuyển đổi số và nâng cao năng lực số cho người d�
 
 - **Giao diện:** React 19 + TypeScript + Vite + Tailwind CSS (thư mục `src/`).
 - **Máy chủ:** PHP 8.1+ với PDO MySQL, không framework (thư mục `api/`).
-- **CSDL:** MySQL 8.0 hoặc MariaDB 10.6+ (`api/database/schema.sql`).
+- **CSDL:** MySQL 8.0 hoặc MariaDB 10.6+ (các migration đánh số trong `api/database/migrations/`).
 - **Triển khai mục tiêu:** Hostinger hoặc iNET (gói chia sẻ PHP + MySQL).
 
 ## Chạy trên máy của bạn
@@ -21,6 +21,17 @@ DB_NAME=sontra_test php api/tests/run.php  # kiểm thử API trên CSDL riêng 
 ```
 
 Bộ kiểm thử xóa sạch dữ liệu. Vì vậy, luôn chạy với biến `DB_NAME` trỏ tới CSDL có tên kết thúc bằng `_test`. Không chạy trên CSDL thật.
+
+## Cấu hình và bí mật
+
+- Sao chép `api/.env.example` thành `api/.env` (máy phát triển) hoặc đặt tệp cấu hình ngoài `public_html` trên hosting (`<thư mục gốc tài khoản>/sontra-config/son-tra.env`). **Không commit tệp `.env` thật.**
+- `bash deploy/check-secrets.sh` (chạy tự động trong `deploy/build-release.sh`) chặn phát hành nếu kho chứa tệp `.env` thật hoặc giá trị mật khẩu/khóa.
+
+## Cơ sở dữ liệu và migration
+
+- Lược đồ nằm trong `api/database/migrations/NNNN_ten.sql`, chạy theo thứ tự bằng `php api/bin/migrate.php` (xem trạng thái: `php api/bin/migrate.php --status`).
+- Mỗi migration chỉ chạy một lần và được ghi vào bảng `schema_migrations` kèm mã băm. **Không sửa migration đã chạy**; thay đổi lược đồ phải là một migration mới.
+- `0001_baseline.sql` là lược đồ trước khi có migration (an toàn chạy trên CSDL đang có dữ liệu).
 
 ## Triển khai
 

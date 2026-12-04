@@ -3,9 +3,9 @@
 
 Options -Indexes -MultiViews
 
-# Đường dẫn tệp cấu hình trên hosting iNET (nằm ngoài public_html, không công khai).
-# Gói cài đặt luôn ghi đè .htaccess, nên dòng này được giữ sẵn trong gói.
-SetEnv SONTRA_ENV_FILE /home/qiogdglehosting/sontra-config/son-tra.env
+# Tệp cấu hình trên hosting: <thư mục gốc tài khoản>/sontra-config/son-tra.env (ngoài public_html).
+# api/src/Support/Env.php tự tìm đúng vị trí này, nên không cần ghi đường dẫn tuyệt đối (tên tài khoản hosting)
+# vào kho mã. Chỉ khi để tệp ở nơi khác mới cần thêm trên host:  SetEnv SONTRA_ENV_FILE /duong/dan/tuyet/doi
 
 RewriteEngine On
 

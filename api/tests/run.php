@@ -9,6 +9,11 @@ declare(strict_types=1);
 
 require __DIR__ . '/../bootstrap.php';
 
+// Kiểm thử không được phụ thuộc vào tệp cấu hình thật (api/.env không còn nằm trong kho): đặt giá trị cố định.
+if (getenv('APP_URL') === false || getenv('APP_URL') === '') {
+    putenv('APP_URL=https://kiem-thu.sontra.example');
+}
+
 use SonTra\Domain\Rules;
 use SonTra\Http\Container;
 use SonTra\Http\Request;
@@ -128,6 +133,119 @@ if ($seedCode !== 0) {
     fwrite(STDERR, "Nạp bài học cho kiểm thử thất bại: " . implode("\n", $seedOut) . "\n");
     exit(1);
 }
+
+// ----------------------------------------------------------------- Migrator (B11)
+echo "[Migrator] Migration có phiên bản, bảo toàn dữ liệu và quy tắc\n";
+use SonTra\Support\Migrator;
+
+$migDir = dirname(__DIR__) . '/database/migrations';
+$tmpDir = sys_get_temp_dir() . '/sontra_mig_' . bin2hex(random_bytes(4));
+mkdir($tmpDir);
+$cleanup = static function () use ($tmpDir, $pdo): void {
+    foreach (glob($tmpDir . '/*') ?: [] as $f) {
+        unlink($f);
+    }
+    @rmdir($tmpDir);
+    $pdo->exec('DROP TABLE IF EXISTS zz_migrator_probe');
+    $pdo->exec("DELETE FROM schema_migrations WHERE version <> '0001'");
+};
+
+// Bộ tách lệnh SQL (thuần, không cần CSDL)
+$stmts = Migrator::statements("-- chú thích\nCREATE TABLE a (id INT);\n\n-- tiếp\nALTER TABLE a ADD x INT;\n");
+check($stmts === ['CREATE TABLE a (id INT)', 'ALTER TABLE a ADD x INT'], 'Migrator: tách lệnh SQL, bỏ chú thích');
+
+// Baseline: đủ bảng của schema.sql cũ
+$expectedTables = ['accounts', 'sessions', 'rate_limits', 'lessons', 'lesson_versions', 'learner_progress',
+    'assessments', 'news', 'password_resets', 'hero_slides', 'site_settings'];
+$have = $pdo->query("SELECT table_name FROM information_schema.tables WHERE table_schema = DATABASE()")->fetchAll(PDO::FETCH_COLUMN);
+$have = array_map('strtolower', $have);
+check(array_diff($expectedTables, $have) === [], 'Baseline 0001: đủ 11 bảng của lược đồ cũ');
+check(in_array('schema_migrations', $have, true), 'Migrator: có bảng theo dõi schema_migrations');
+
+$migrator = new Migrator($pdo);
+check($migrator->migrate() === [], 'Migrator: chạy lại khi đã mới nhất không áp dụng gì (idempotent)');
+$st = $migrator->status();
+check(count($st) === 1 && $st[0]['version'] === '0001' && $st[0]['applied'] && !$st[0]['modified'], 'Migrator: trạng thái 0001 đã chạy, nội dung chưa bị sửa');
+
+// Nâng cấp từ CSDL cũ chưa có schema_migrations: dữ liệu và quy tắc 4.1, 4.2, 4.3 phải còn nguyên
+$pdo->exec("INSERT INTO accounts (id,email,full_name,role,auth_provider,active,must_change,failed_attempts,created_at,updated_at)
+  VALUES ('acc-mig-l','mig@t.test','Học viên Migration','learner','local',1,0,0,UTC_TIMESTAMP(),UTC_TIMESTAMP())");
+$lessonNoMig = (int) $pdo->query('SELECT MIN(lesson_no) FROM lessons')->fetchColumn();
+$pdo->exec("INSERT INTO learner_progress (learner_id,lesson_no,is_read,is_done,score,completed_at,updated_at)
+  VALUES ('acc-mig-l',{$lessonNoMig},1,1,1,'2026-01-01 00:00:00',UTC_TIMESTAMP())");
+$pdo->exec("INSERT INTO assessments (id,learner_id,assessor_id,phase,task1,task2,task3,task4,task5,client_id,created_at)
+  VALUES ('asm-mig-1','acc-mig-l','acc-admin-t','pre',3,NULL,2,1,NULL,'client-mig-1',UTC_TIMESTAMP())");
+$before = [
+    'accounts' => (int) $pdo->query('SELECT COUNT(*) FROM accounts')->fetchColumn(),
+    'lessons' => (int) $pdo->query('SELECT COUNT(*) FROM lessons')->fetchColumn(),
+    'progress' => (int) $pdo->query('SELECT COUNT(*) FROM learner_progress')->fetchColumn(),
+];
+$pdo->exec('DROP TABLE schema_migrations'); // giả lập CSDL đã cài trước khi có Migrator
+$applied = $migrator->migrate();
+check($applied === ['0001_baseline.sql'], 'Nâng cấp CSDL cũ: 0001 được ghi nhận lần đầu');
+$after = [
+    'accounts' => (int) $pdo->query('SELECT COUNT(*) FROM accounts')->fetchColumn(),
+    'lessons' => (int) $pdo->query('SELECT COUNT(*) FROM lessons')->fetchColumn(),
+    'progress' => (int) $pdo->query('SELECT COUNT(*) FROM learner_progress')->fetchColumn(),
+];
+check($before === $after, 'Nâng cấp CSDL cũ: số tài khoản, bài học, tiến độ không đổi');
+$row = $pdo->query("SELECT is_read,is_done,score,completed_at FROM learner_progress WHERE learner_id='acc-mig-l'")->fetch(PDO::FETCH_ASSOC);
+check((int) $row['is_done'] === 1 && (int) $row['score'] === 1 && $row['completed_at'] === '2026-01-01 00:00:00',
+    'Quy tắc 4.1 sau migration: done, score và thời điểm hoàn thành được giữ nguyên');
+$merged = Rules::mergeProgress($row + [], ['read' => 0, 'done' => 0, 'score' => 0], '2026-02-01 00:00:00');
+check($merged['is_done'] === 1 && $merged['score'] === 1, 'Quy tắc 4.1 sau migration: đồng bộ giá trị thấp hơn không hạ done/score');
+$asm = $pdo->query("SELECT task1,task2,task3,task4,task5 FROM assessments WHERE id='asm-mig-1'")->fetch(PDO::FETCH_ASSOC);
+check($asm['task2'] === null && $asm['task5'] === null && (int) $asm['task1'] === 3, 'Quy tắc 4.2 sau migration: NULL (chưa đánh giá) không bị đổi thành 0');
+try {
+    $pdo->exec("INSERT INTO assessments (id,learner_id,assessor_id,phase,client_id,created_at)
+      VALUES ('asm-mig-2','acc-mig-l','acc-admin-t','pre','client-mig-1',UTC_TIMESTAMP())");
+    check(false, 'Quy tắc 4.3 sau migration: khóa duy nhất (learner_id, client_id) vẫn có hiệu lực');
+} catch (PDOException $e) {
+    check(str_contains($e->getMessage(), 'Duplicate'), 'Quy tắc 4.3 sau migration: khóa duy nhất (learner_id, client_id) vẫn có hiệu lực');
+}
+$fullMig = [1 => 3, 2 => 3, 3 => 3, 4 => 3, 5 => 3];
+$partialMig = [1 => 3, 2 => null, 3 => 3, 4 => 3, 5 => 3];
+$pairsMig = Rules::eligiblePairs([
+    ['learner_id' => 'L1', 'phase' => 'pre', 'scores' => $fullMig, 'created_at' => '2026-01-01 00:00:00'],
+    ['learner_id' => 'L1', 'phase' => 'post', 'scores' => $fullMig, 'created_at' => '2026-02-01 00:00:00'],
+    ['learner_id' => 'L2', 'phase' => 'pre', 'scores' => $partialMig, 'created_at' => '2026-01-01 00:00:00'],
+    ['learner_id' => 'L2', 'phase' => 'post', 'scores' => $fullMig, 'created_at' => '2026-02-01 00:00:00'],
+]);
+check(isset($pairsMig['L1']) && !isset($pairsMig['L2']), 'Quy tắc 4.6 sau migration: chỉ học viên đủ 5 nhiệm vụ ở cả hai lần đo');
+$pdo->exec("DELETE FROM assessments WHERE id LIKE 'asm-mig-%'");
+$pdo->exec("DELETE FROM learner_progress WHERE learner_id = 'acc-mig-l'");
+$pdo->exec("DELETE FROM accounts WHERE id = 'acc-mig-l'");
+
+// Phát hiện migration cũ bị sửa
+copy($migDir . '/0001_baseline.sql', $tmpDir . '/0001_baseline.sql');
+file_put_contents($tmpDir . '/0001_baseline.sql', "\n-- sửa trái phép\n", FILE_APPEND);
+try {
+    (new Migrator($pdo, $tmpDir))->migrate();
+    check(false, 'Migrator: migration đã chạy mà bị sửa nội dung thì từ chối');
+} catch (RuntimeException $e) {
+    check(str_contains($e->getMessage(), 'đã bị sửa'), 'Migrator: migration đã chạy mà bị sửa nội dung thì từ chối');
+}
+check((new Migrator($pdo, $tmpDir))->status()[0]['modified'] === true, 'Migrator: status báo migration bị sửa');
+
+// Migration mới chỉ chạy phần mới, theo đúng thứ tự
+copy($migDir . '/0001_baseline.sql', $tmpDir . '/0001_baseline.sql');
+file_put_contents($tmpDir . '/0002_probe.sql', "-- thử\nCREATE TABLE zz_migrator_probe (id INT NOT NULL PRIMARY KEY);\n");
+$mig2 = new Migrator($pdo, $tmpDir);
+check($mig2->migrate() === ['0002_probe.sql'], 'Migrator: chỉ áp dụng migration mới (0002), không chạy lại 0001');
+check((int) $pdo->query("SELECT COUNT(*) FROM information_schema.tables WHERE table_schema = DATABASE() AND table_name = 'zz_migrator_probe'")->fetchColumn() === 1,
+    'Migrator: bảng của migration mới đã được tạo');
+check($mig2->migrate() === [], 'Migrator: chạy lại sau 0002 không áp dụng gì');
+
+// Hai tệp trùng số phiên bản bị từ chối
+file_put_contents($tmpDir . '/0002_khac.sql', "SELECT 1;\n");
+try {
+    (new Migrator($pdo, $tmpDir))->migrate();
+    check(false, 'Migrator: hai migration trùng số phiên bản bị từ chối');
+} catch (RuntimeException $e) {
+    check(str_contains($e->getMessage(), 'trùng'), 'Migrator: hai migration trùng số phiên bản bị từ chối');
+}
+$cleanup();
+check((int) $pdo->query('SELECT COUNT(*) FROM schema_migrations')->fetchColumn() === 1, 'Migrator: dọn xong, chỉ còn bản ghi 0001');
 
 $router = new Router();
 $container = new Container();

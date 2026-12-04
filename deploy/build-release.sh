@@ -6,6 +6,9 @@ set -euo pipefail
 ROOT="$(cd "$(dirname "$0")/.." && pwd)"
 cd "$ROOT"
 
+echo "0/5 Kiểm tra bí mật trong kho"
+bash deploy/check-secrets.sh
+
 echo "1/5 Kiểm tra kiểu TypeScript"
 npx tsc --noEmit
 
