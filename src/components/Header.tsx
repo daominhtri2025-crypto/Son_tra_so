@@ -49,9 +49,9 @@ const shortcutClass = (active: boolean, danger: boolean): string => {
       : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
     : active
       ? 'bg-ocean-100 text-ocean-900 border-ocean-300'
-      : 'bg-transparent text-gray-800 border-transparent hover:bg-ocean-50';
-  // Điện thoại: 3 cột, biểu tượng trên chữ để menu chỉ cao 2 hàng; màn hình rộng: một hàng ngang.
-  return `min-h-[56px] sm:min-h-[48px] px-1 sm:px-3 py-1 text-center sm:text-left rounded-xl border font-bold text-sm leading-tight flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${tone}`;
+      : 'bg-white text-gray-800 border-slate-200 hover:bg-ocean-50 hover:border-ocean-300';
+  // Sáu nút rộng bằng nhau: dưới 1024 px là lưới 3 cột (điện thoại để biểu tượng trên chữ), từ 1024 px nằm một hàng.
+  return `min-h-[56px] sm:min-h-[48px] px-1 sm:px-3 lg:px-1 py-1 text-center sm:text-left lg:text-center rounded-xl border font-bold text-sm leading-tight flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 lg:gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${tone}`;
 };
 
 interface HeaderProps {
@@ -174,10 +174,24 @@ export const Header: React.FC<HeaderProps> = ({
           </button>
 
           {/* Thông tin phiên đăng nhập */}
-          <div className="flex items-center gap-2 self-start md:self-auto md:ml-auto flex-wrap">
+          {/* Đã đăng nhập thì cụm tài khoản rộng: màn hình lớn để số hỗ trợ lên cạnh logo, tài khoản xuống hàng dưới. */}
+          <div className={`flex flex-wrap items-center gap-2 md:ml-auto md:justify-end ${currentUser ? 'lg:contents' : ''}`}>
+          {/* Số hỗ trợ để người dân tự bấm trên điện thoại: khung gọn đúng theo nội dung, số và nút thẳng hàng */}
+          {!hideSupportNumber && (
+            <div className={`order-last ${currentUser ? 'md:order-first lg:order-none' : 'md:order-first'} flex flex-wrap items-center justify-between gap-x-3 gap-y-1 w-full md:w-auto rounded-xl bg-ocean-50 border border-ocean-200 py-1 pl-3 pr-1 text-sm text-gray-900`}>
+              <span className="flex items-center gap-2 flex-1 basis-[10rem] md:basis-auto">
+                <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
+                <span>
+                  <span className="block md:inline">Số hỗ trợ: </span>
+                  <PhoneInline phone={supportPhone} />
+                </span>
+              </span>
+              <CopyButton value={describePhone(supportPhone).copyValue} className="grow md:grow-0 whitespace-nowrap" />
+            </div>
+          )}
           {/* Thông tin tài khoản & Đăng nhập/Đăng xuất */}
           {currentUser ? (
-            <div className="flex flex-wrap items-center gap-2 bg-ocean-50 px-3 py-1.5 rounded-xl border border-ocean-200 text-sm">
+            <div className="flex flex-wrap items-center gap-2 lg:ml-auto bg-ocean-50 px-3 py-1.5 rounded-xl border border-ocean-200 text-sm">
               <div className="flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-ocean-800" />
                 <div className="leading-tight">
@@ -218,7 +232,7 @@ export const Header: React.FC<HeaderProps> = ({
             <button
               type="button"
               onClick={onOpenLogin}
-              className="min-h-[48px] px-4 py-2 bg-ocean-800 hover:bg-ocean-900 text-white font-bold text-sm rounded-xl flex items-center gap-2 shadow-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+              className="min-h-[54px] px-4 py-2 bg-ocean-800 hover:bg-ocean-900 text-white font-bold text-sm rounded-xl flex items-center gap-2 shadow-sm focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
             >
               <LogIn className="w-4 h-4" />
               <span>Đăng nhập</span>
@@ -227,39 +241,27 @@ export const Header: React.FC<HeaderProps> = ({
           </div>
         </div>
 
-        <div className="mt-3 flex flex-col lg:flex-row lg:items-center gap-2">
-          {/* Menu chức năng: trang chủ, bài học, học từng bước, tin tức, khẩn cấp, nhờ gọi lại */}
-          <nav aria-label="Lối tắt" className="grid grid-cols-3 sm:flex sm:flex-wrap items-stretch sm:items-center gap-2">
-            {SHORTCUTS.map(({ path: to, label, Icon, danger }) => {
-              const active =
-                to === PATHS.home
-                  ? path === to && !(currentUser && portalOpen)
-                  : path === to || path.startsWith(to + '/') || (to === PATHS.lessons && path.startsWith(PATHS.lesson + '/'));
-              return (
-                <button
-                  key={to}
-                  type="button"
-                  onClick={() => {
-                    navigate(to);
-                    if (currentUser && LEARNER_PAGES.includes(to)) onSelectRole('learner');
-                  }}
-                  aria-current={active ? 'page' : undefined} className={shortcutClass(active, danger)}>
-                  <Icon className="w-4 h-4 shrink-0" aria-hidden="true" /> {label}
-                </button>
-              );
-            })}
-          </nav>
-          {/* Số hỗ trợ để người dân tự bấm trên điện thoại */}
-          {!hideSupportNumber && (
-            <div className="lg:ml-auto flex flex-wrap items-center justify-between gap-x-3 gap-y-2 rounded-xl bg-ocean-50 border border-ocean-200 px-3 py-1.5 text-sm text-gray-900">
-              <span>
-                <Phone className="inline w-4 h-4 mr-1.5 align-[-2px]" aria-hidden="true" />
-                Số hỗ trợ: <PhoneInline phone={supportPhone} />
-              </span>
-              <CopyButton value={describePhone(supportPhone).copyValue} />
-            </div>
-          )}
-        </div>
+        {/* Menu chức năng: trang chủ, bài học, học từng bước, tin tức, khẩn cấp, nhờ gọi lại */}
+        <nav aria-label="Lối tắt" className="mt-3 grid grid-cols-3 lg:grid-cols-6 gap-2">
+          {SHORTCUTS.map(({ path: to, label, Icon, danger }) => {
+            const active =
+              to === PATHS.home
+                ? path === to && !(currentUser && portalOpen)
+                : path === to || path.startsWith(to + '/') || (to === PATHS.lessons && path.startsWith(PATHS.lesson + '/'));
+            return (
+              <button
+                key={to}
+                type="button"
+                onClick={() => {
+                  navigate(to);
+                  if (currentUser && LEARNER_PAGES.includes(to)) onSelectRole('learner');
+                }}
+                aria-current={active ? 'page' : undefined} className={shortcutClass(active, danger)}>
+                <Icon className="w-4 h-4 shrink-0" aria-hidden="true" /> {label}
+              </button>
+            );
+          })}
+        </nav>
       </div>
     </header>
     </>
