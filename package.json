@@ -11,7 +11,7 @@
     "typecheck": "tsc --noEmit",
     "test": "tsc --noEmit && php api/tests/run.php",
     "api:test": "php api/tests/run.php",
-    "release": "bash scripts/build-release.sh",
+    "release": "bash deploy/build-release.sh",
     "clean": "rm -rf dist release"
   },
   "dependencies": {
