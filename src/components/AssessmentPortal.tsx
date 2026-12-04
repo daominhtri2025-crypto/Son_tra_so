@@ -120,7 +120,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
   return (
     <div className={`space-y-6 text-base`}>
       {/* Banner chức năng & Kiểm tra điều kiện TNV */}
-      <section className="bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <section className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
             <div className="flex items-center gap-2">
@@ -138,7 +138,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
           </div>
 
           {/* Chọn tài khoản TNV để kiểm thử quy tắc phân quyền */}
-          <div className="bg-gray-50 p-3 rounded-2xl border border-gray-200 min-w-[280px]">
+          <div className="bg-gray-50 p-3 rounded-2xl border border-slate-200 min-w-[280px]">
             <label className="text-sm font-bold text-gray-700 block mb-1">
               Tài khoản TNV đang trực ban:
             </label>
@@ -146,7 +146,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               aria-label="Tài khoản tình nguyện viên đang trực"
               value={currentVolunteerEmail}
               onChange={(e) => setCurrentVolunteerEmail(e.target.value)}
-              className="w-full text-sm font-semibold p-2 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-ocean-500"
+              className="w-full text-sm font-semibold p-2 border border-slate-200 rounded-xl bg-white focus:ring-2 focus:ring-ocean-500"
             >
               {accounts
                 .filter((a) => a.role === 'volunteer' || a.role === 'admin')
@@ -193,7 +193,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
       </section>
 
       {/* Form nhập phiếu quan sát */}
-      <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-gray-200 p-5 sm:p-7 shadow-sm space-y-6">
+      <form onSubmit={handleSubmit} className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-7 shadow-sm space-y-6">
         <div className="grid grid-cols-1 md:grid-cols-3 gap-4 pb-4 border-b border-gray-100">
           <div>
             <label className="block text-sm font-bold text-gray-700 mb-1">
@@ -203,7 +203,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               aria-label="Học viên quan sát"
               value={selectedLearner}
               onChange={(e) => setSelectedLearner(e.target.value)}
-              className="w-full min-h-[44px] p-2.5 border border-gray-300 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-ocean-500"
+              className="w-full min-h-[44px] p-2.5 border border-slate-200 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-ocean-500"
             >
               {learners.map((lrn) => (
                 <option key={lrn.id} value={lrn.id}>
@@ -265,7 +265,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               aria-label="Cơ sở đánh giá trực tiếp"
               value={location}
               onChange={(e) => setLocation(e.target.value)}
-              className="w-full min-h-[44px] p-2.5 border border-gray-300 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-ocean-500"
+              className="w-full min-h-[44px] p-2.5 border border-slate-200 rounded-xl bg-white text-sm font-semibold focus:ring-2 focus:ring-ocean-500"
             >
               {COMMUNITY_LOCATIONS.map((loc, idx) => (
                 <option key={idx} value={loc}>
@@ -300,7 +300,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               return (
                 <div
                   key={task.id}
-                  className="p-4 rounded-2xl border border-gray-200 bg-gray-50/70 space-y-2.5"
+                  className="p-4 rounded-2xl border border-slate-200 bg-gray-50/70 space-y-2.5"
                 >
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-1">
                     <div>
@@ -310,7 +310,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
                       <p className="text-sm text-gray-600 mt-0.5">{task.desc}</p>
                     </div>
 
-                    <div className="text-sm font-semibold px-2.5 py-1 rounded-full self-start sm:self-auto bg-white border border-gray-200">
+                    <div className="text-sm font-semibold px-2.5 py-1 rounded-full self-start sm:self-auto bg-white border border-slate-200">
                       {currentVal === null ? (
                         <span className="text-gray-500 italic">Chưa đánh giá (null)</span>
                       ) : (
@@ -366,7 +366,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
               value={notes}
               onChange={(e) => setNotes(e.target.value)}
               placeholder="Ví dụ: Bác đã nắm chắc cách quét mã QR, thao tác nhanh nhẹn..."
-              className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
+              className="w-full p-2.5 border border-slate-200 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
             />
           </div>
         </div>
@@ -392,7 +392,7 @@ export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({
       </form>
 
       {/* Lịch sử các phiếu quan sát đã ghi */}
-      <section className="bg-white rounded-3xl border border-gray-200 p-5 sm:p-6 shadow-sm space-y-4">
+      <section className="bg-white rounded-3xl border border-slate-200 p-5 sm:p-6 shadow-sm space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="font-bold text-lg text-gray-900 flex items-center gap-2">
             <History className="w-5 h-5 text-ocean-700" />

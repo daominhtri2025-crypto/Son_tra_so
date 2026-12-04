@@ -297,6 +297,9 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
   - Đăng nhập: nút hình con mắt xem lại mật khẩu đang gõ. Quản trị: số ở thẻ thống kê đếm lên một lần; **Xóa mềm** và xóa bước đã có nội dung đều hỏi lại.
   - Windows → *Settings → Ease of Access → Display → Show animations* = **Off**, tải lại trang: không còn chuyển động.
 
+- [ ] **A11. Chỉnh theo nhận xét.** Nút **Hỏi trợ lý** nằm trong dải riêng sát đáy, không đè chữ; bài chưa có video chỉ có một dòng ghi chú; đóng hộp thêm/sửa bài khi đã gõ thì hỏi lại; bấm lưu thì nút khóa và ghi "Đang lưu…".
+- [ ] **A12. Phê duyệt hàng loạt bài chưa đăng.** Xem trước (không đổi gì): `php apiinpprove_pending.php --admin=admin@sontra.local`. Phê duyệt và đăng: thêm `--yes` (sao lưu CSDL trước). Phần cơ quan chưa tự xác nhận được ghi **"Admin duyệt, chưa có xác nhận của cơ quan chuyên môn"** trong yêu cầu thẩm định và nhật ký. Bài khóa nòng cốt (#26–#29) chỉ tình nguyện viên, người thẩm định và Quản trị thấy.
+
 ### B. Học viên có thẻ QR hoặc số điện thoại
 
 - [ ] **B1.** `http://localhost:8080/dang-nhap`: nhập số điện thoại của học viên thử (ví dụ `0905 000 001`) và PIN 6 số do `seed_demo.php` in ra → **Vào học**: vào trang chủ, thấy "Mã học viên: ST-HV-…". Nhập sai PIN 5 lần liên tiếp bị khóa 15 phút (thông báo 423).
@@ -395,6 +398,8 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 **Trợ lý hỏi đáp** (CSDL mới 9 migration, Chrome tự động hóa): **433 kiểm thử API đạt**; 99 kiểm tra giao diện trợ lý đạt ở 360 px và máy tính, chữ 100% và 132%; chạy lại 81 kiểm tra giao diện của phần trước và 42 kiểm tra phần đầu trang đều đạt; axe-core **0 vi phạm**, không cuộn ngang. Trợ lý trả lời theo từ khóa trên máy chủ, **không dùng dịch vụ AI bên ngoài** nên câu hỏi diễn đạt lạ có thể không hiểu. Không lưu tài khoản, địa chỉ mạng hay phiên của người hỏi; chỉ lưu chữ của câu chưa trả lời được (đã che số, mật khẩu, thư điện tử và tên tự xưng kiểu "tôi tên là …"; tên người viết kiểu khác vẫn có thể còn) và xóa sau 90 ngày. Lời hướng dẫn khẩn cấp cần Công an phường rà soát.
 
 **Giao diện theo Stitch và hiệu ứng tương tác** (CSDL mới 9 migration, Chrome tự động hóa): **433 kiểm thử API đạt**; 37 kiểm tra bố cục mới (1440, 1280, 768, 390 px, chữ 100% và 132%) và 36 kiểm tra hiệu ứng đạt, gồm chế độ giảm chuyển động; chạy lại 81, 99 và 42 kiểm tra của các phần trước đều đạt; axe-core **0 vi phạm**, không cuộn ngang. Chưa thử điện thoại thật, Firefox, Safari; chưa thử đồng bộ RSS với nguồn thật.
+
+**Phê duyệt dữ liệu Giai đoạn 1 và chỉnh giao diện theo nhận xét:** trên CSDL local của máy đã phê duyệt 24 bài bằng lệnh ở A12 (đã sao lưu trước), 33 bài đã đăng, người dân thấy 29. **436 kiểm thử API đạt**; 27 kiểm tra mới và các bộ trước (37, 36, 81, 99, 42) đạt; axe-core **0 vi phạm**. 24 bài này **chưa được cơ quan chuyên môn xác nhận**: trước khi đưa lên trang công khai cần Công an phường, ngân hàng, Trạm y tế rà soát, và 24 bài này chưa có ảnh Android.
 
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 

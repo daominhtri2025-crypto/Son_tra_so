@@ -88,7 +88,7 @@ export const LessonMediaStudio: React.FC<{ canReplace: boolean }> = ({ canReplac
       <label className="block">
         <span className="block text-sm font-bold text-gray-900 mb-1">Chọn bài</span>
         <select
-          className="w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl bg-white"
+          className="w-full min-h-[44px] px-3 border border-slate-500 rounded-xl bg-white"
           value={lesson.lesson}
           onChange={(e) => {
             setSelected(Number(e.target.value));
@@ -115,7 +115,7 @@ export const LessonMediaStudio: React.FC<{ canReplace: boolean }> = ({ canReplac
         </p>
       )}
 
-      <div key={lesson.lesson} className="bg-white rounded-2xl border-2 border-gray-300 p-4 space-y-3">
+      <div key={lesson.lesson} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
         <details>
           <summary className="min-h-[44px] cursor-pointer font-bold text-ocean-900">Xem phần chữ của bài để đọc khi ghi âm</summary>
           <p className="mt-2 whitespace-pre-line text-lg text-gray-900">{lesson.body}</p>
@@ -151,7 +151,7 @@ export const LessonMediaStudio: React.FC<{ canReplace: boolean }> = ({ canReplac
           <p className="text-sm text-gray-800">Che tên, số điện thoại, số tài khoản, số căn cước trong ảnh trước khi tải lên.</p>
           <ol className="space-y-3">
             {steps.map((s) => (
-              <li key={`${lesson.lesson}-${s.level}-${s.step}`} className="bg-white rounded-2xl border-2 border-gray-300 p-4 space-y-3">
+              <li key={`${lesson.lesson}-${s.level}-${s.step}`} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
                 <p className="text-gray-900">
                   <strong>Bước {s.step}. </strong>
                   {s.text}
@@ -173,7 +173,7 @@ export const LessonMediaStudio: React.FC<{ canReplace: boolean }> = ({ canReplac
                   </button>
                 )}
                 {(!s.imageUrl || canReplace) && (
-                  <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold cursor-pointer focus-within:ring-4 focus-within:ring-amber-400">
+                  <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-marine-700 text-marine-900 font-bold cursor-pointer focus-within:ring-4 focus-within:ring-amber-400">
                     <Camera className="w-4 h-4" aria-hidden="true" />
                     {busyStep === s.step ? 'Đang tải lên…' : s.imageUrl ? 'Thay ảnh chụp màn hình' : 'Thêm ảnh chụp màn hình'}
                     <input

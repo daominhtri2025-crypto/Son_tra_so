@@ -39,7 +39,7 @@ const PERSONA_LABEL: Record<string, string> = {
   student: 'Học sinh',
 };
 
-const field = 'w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl bg-white';
+const field = 'w-full min-h-[44px] px-3 border border-slate-500 rounded-xl bg-white';
 
 function newClientId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `obs-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -132,7 +132,7 @@ export const ObservationForm: React.FC = () => {
 
       {groupId && (
         <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
-          <ul className="bg-white rounded-3xl border border-gray-200 p-3 space-y-1 max-h-[60vh] overflow-y-auto" aria-label="Học viên của tổ">
+          <ul className="bg-white rounded-3xl border border-slate-200 p-3 space-y-1 max-h-[60vh] overflow-y-auto" aria-label="Học viên của tổ">
             {learners.length === 0 && <li className="p-3 text-gray-700">Tổ chưa có học viên. Tạo hồ sơ ở thẻ "Cấp thẻ học viên".</li>}
             {learners.map((l) => (
               <li key={l.id}>
@@ -158,7 +158,7 @@ export const ObservationForm: React.FC = () => {
           </ul>
 
           {learner && framework ? (
-            <form onSubmit={submit} className="bg-white rounded-3xl border border-gray-200 p-5 space-y-5">
+            <form onSubmit={submit} className="bg-white rounded-3xl border border-slate-200 p-5 space-y-5">
               <p className="font-black text-gray-900">{learner.fullName}</p>
               <fieldset className="flex gap-4">
                 <legend className="sr-only">Lần đo</legend>

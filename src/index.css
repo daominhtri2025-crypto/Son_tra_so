@@ -87,6 +87,11 @@ body {
   background-color: var(--color-sand-50);
 }
 
+/* Dải trợ lý ở đáy: ô đang chọn bằng bàn phím và chỗ cuộn tới không nằm khuất sau dải. */
+html:has(.chat-dock) {
+  scroll-padding-bottom: 6rem;
+}
+
 /* In thẻ học viên: chỉ in khung #print-card, đúng cỡ thẻ ngang. */
 @media print {
   body * {

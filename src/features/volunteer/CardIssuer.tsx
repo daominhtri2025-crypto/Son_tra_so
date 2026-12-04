@@ -35,7 +35,7 @@ interface Issued {
   cardToken?: string;
 }
 
-const inputClass = 'w-full min-h-[48px] px-3 text-base border-2 border-gray-400 rounded-xl focus:ring-2 focus:ring-ocean-600';
+const inputClass = 'w-full min-h-[48px] px-3 text-base border border-slate-500 rounded-xl focus:ring-2 focus:ring-ocean-600';
 const buttonClass = 'min-h-[48px] px-4 rounded-xl font-bold flex items-center justify-center gap-2 disabled:bg-gray-400';
 
 export const CardIssuer: React.FC = () => {
@@ -130,7 +130,7 @@ export const CardIssuer: React.FC = () => {
       {issued && <IssuedCard issued={issued} onClose={() => setIssued(null)} />}
 
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        <form onSubmit={createLearner} className="bg-white rounded-3xl border-2 border-gray-300 p-5 space-y-3">
+        <form onSubmit={createLearner} className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
           <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
             <UserPlus className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Tạo học viên mới và in thẻ
           </h3>
@@ -201,7 +201,7 @@ export const CardIssuer: React.FC = () => {
           </button>
         </form>
 
-        <div className="bg-white rounded-3xl border-2 border-gray-300 p-5 space-y-3">
+        <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
           <form onSubmit={lookup} className="space-y-3">
             <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
               <Search className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Tra cứu học viên bằng số điện thoại
@@ -215,7 +215,7 @@ export const CardIssuer: React.FC = () => {
           </form>
 
           {found && (
-            <div className="rounded-2xl bg-gray-50 border-2 border-gray-300 p-4 space-y-3">
+            <div className="rounded-2xl bg-gray-50 border border-slate-200 p-4 space-y-3">
               <div>
                 <p className="text-lg font-black text-gray-900">{found.fullName}</p>
                 <p className="text-sm text-gray-800">
@@ -230,7 +230,7 @@ export const CardIssuer: React.FC = () => {
                   type="button"
                   disabled={busy}
                   onClick={() => act('POST', 'cards', { revokeOld: false })}
-                  className={`${buttonClass} bg-white border-2 border-ocean-800 text-ocean-900`}
+                  className={`${buttonClass} bg-white border border-ocean-700 text-ocean-900`}
                 >
                   <Printer className="w-5 h-5" aria-hidden="true" /> In thêm thẻ
                 </button>
@@ -271,7 +271,7 @@ const IssuedCard: React.FC<{ issued: Issued; onClose: () => void }> = ({ issued,
   }, [loginUrl]);
 
   return (
-    <section aria-label="Thẻ vừa cấp" className="bg-ocean-50 border-4 border-ocean-800 rounded-3xl p-5 space-y-4">
+    <section aria-label="Thẻ vừa cấp" className="bg-ocean-50 border-2 border-ocean-700 rounded-3xl p-5 space-y-4">
       <p className="text-base font-bold text-gray-900">
         Đọc to PIN cho người học và in thẻ ngay. Đóng khung này là không xem lại được PIN và mã QR.
       </p>
@@ -282,7 +282,7 @@ const IssuedCard: React.FC<{ issued: Issued; onClose: () => void }> = ({ issued,
       )}
 
       {loginUrl && (
-        <div id="print-card" className="bg-white text-gray-950 border-2 border-gray-900 rounded-2xl p-4 w-full max-w-sm flex gap-4 items-center">
+        <div id="print-card" className="bg-white text-gray-950 border border-slate-500 rounded-2xl p-4 w-full max-w-sm flex gap-4 items-center">
           {qr ? <img src={qr} alt="Mã QR đăng nhập" className="w-32 h-32 shrink-0" /> : <div className="w-32 h-32 bg-gray-100" />}
           <div className="space-y-1">
             <p className="text-sm font-black">SƠN TRÀ SỐ · Thẻ học viên</p>
@@ -309,7 +309,7 @@ const IssuedCard: React.FC<{ issued: Issued; onClose: () => void }> = ({ issued,
             </button>
           </>
         )}
-        <button type="button" onClick={onClose} className={`${buttonClass} bg-white border-2 border-gray-700 text-gray-900`}>
+        <button type="button" onClick={onClose} className={`${buttonClass} bg-white border border-slate-500 text-gray-900`}>
           Đã xong, đóng lại
         </button>
       </div>

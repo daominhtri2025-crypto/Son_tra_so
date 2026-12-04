@@ -123,7 +123,7 @@ export const BatchCards: React.FC = () => {
       </h3>
       <label className="block max-w-md">
         <span className="block text-sm font-bold text-gray-900 mb-1">Tổ dân phố</span>
-        <select className="w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl bg-white" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
+        <select className="w-full min-h-[44px] px-3 border border-slate-500 rounded-xl bg-white" value={groupId} onChange={(e) => setGroupId(e.target.value)}>
           <option value="">— Chọn tổ —</option>
           {groups.map((g) => (
             <option key={g.id} value={g.id}>
@@ -134,15 +134,15 @@ export const BatchCards: React.FC = () => {
       </label>
 
       {groupId && !issued && (
-        <div className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
+        <div className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
           <p className="text-sm text-gray-800">
             Mỗi người được cấp <strong>thẻ mới và PIN mới</strong>. PIN cũ hết hiệu lực. Chọn đúng những người cần in.
           </p>
           <div className="flex gap-3">
-            <button type="button" onClick={() => setSelected(new Set(learners.map((l) => l.id)))} className="min-h-[40px] px-3 rounded-xl border-2 border-gray-600 font-bold">
+            <button type="button" onClick={() => setSelected(new Set(learners.map((l) => l.id)))} className="min-h-[40px] px-3 rounded-xl border border-slate-500 font-bold">
               Chọn tất cả
             </button>
-            <button type="button" onClick={() => setSelected(new Set())} className="min-h-[40px] px-3 rounded-xl border-2 border-gray-600 font-bold">
+            <button type="button" onClick={() => setSelected(new Set())} className="min-h-[40px] px-3 rounded-xl border border-slate-500 font-bold">
               Bỏ chọn
             </button>
           </div>
@@ -172,7 +172,7 @@ export const BatchCards: React.FC = () => {
       )}
 
       {issued && (
-        <div className="bg-ocean-50 border-4 border-ocean-800 rounded-3xl p-5 space-y-3">
+        <div className="bg-ocean-50 border-2 border-ocean-700 rounded-3xl p-5 space-y-3">
           <p className="font-bold text-gray-900">Đã cấp {issued.length} thẻ. Đóng khung này là không xem lại được PIN và mã QR.</p>
           <label className="flex items-center gap-2 text-gray-900">
             <input type="checkbox" className="w-5 h-5" checked={printPin} onChange={(e) => setPrintPin(e.target.checked)} /> In PIN lên thẻ
@@ -181,7 +181,7 @@ export const BatchCards: React.FC = () => {
             <button type="button" onClick={print} className="min-h-[48px] px-6 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-black flex items-center gap-2">
               <Printer className="w-5 h-5" aria-hidden="true" /> In bộ thẻ (A4)
             </button>
-            <button type="button" onClick={() => setIssued(null)} className="min-h-[48px] px-6 rounded-xl border-2 border-gray-700 bg-white font-bold">
+            <button type="button" onClick={() => setIssued(null)} className="min-h-[48px] px-6 rounded-xl border border-slate-500 bg-white font-bold">
               Đã in xong, đóng lại
             </button>
           </div>

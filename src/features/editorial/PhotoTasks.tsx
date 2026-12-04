@@ -112,7 +112,7 @@ export const PhotoTasks: React.FC = () => {
         ))}
         <label className="block min-w-0 max-w-full">
           <span className="block text-sm font-bold text-gray-900 mb-1">Bài</span>
-          <select className="min-h-[44px] max-w-full px-3 border-2 border-gray-400 rounded-xl bg-white" value={lessonFilter} onChange={(e) => setLessonFilter(e.target.value)}>
+          <select className="min-h-[44px] max-w-full px-3 border border-slate-500 rounded-xl bg-white" value={lessonFilter} onChange={(e) => setLessonFilter(e.target.value)}>
             <option value="">Tất cả bài</option>
             {lessons.map(([no, title]) => (
               <option key={no} value={no}>
@@ -121,7 +121,7 @@ export const PhotoTasks: React.FC = () => {
             ))}
           </select>
         </label>
-        <button type="button" onClick={print} className="min-h-[44px] px-4 rounded-xl border-2 border-gray-700 font-bold flex items-center gap-2">
+        <button type="button" onClick={print} className="min-h-[44px] px-4 rounded-xl border border-slate-500 font-bold flex items-center gap-2">
           <Printer className="w-4 h-4" aria-hidden="true" /> In danh sách (A4)
         </button>
       </div>
@@ -143,7 +143,7 @@ export const PhotoTasks: React.FC = () => {
         {tasks.map((t) => {
           const k = key(t);
           return (
-            <li key={k} className="bg-white rounded-2xl border-2 border-gray-300 p-4 space-y-2">
+            <li key={k} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-2">
               <p className="font-black text-gray-900">
                 Bài {t.lesson}: {t.lessonTitle} · bước {t.step}
               </p>
@@ -153,7 +153,7 @@ export const PhotoTasks: React.FC = () => {
                 {t.brief}
               </p>
               <input
-                className="w-full min-h-[44px] px-3 border-2 border-gray-400 rounded-xl"
+                className="w-full min-h-[44px] px-3 border border-slate-500 rounded-xl"
                 placeholder="Mô tả ảnh (không bắt buộc)"
                 value={alts[k] ?? ''}
                 onChange={(e) => setAlts({ ...alts, [k]: e.target.value })}

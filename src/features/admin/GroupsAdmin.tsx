@@ -10,6 +10,7 @@ import { Account } from '../../types';
 import { apiClient } from '../../services/apiClient';
 import { CardIssuer } from '../volunteer/CardIssuer';
 import { MapPinned, Plus, Save } from 'lucide-react';
+import { BusyButton, useBusy } from '../../shared/ui/busy';
 
 interface Group {
   id: number;
@@ -33,15 +34,14 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
     void load();
   }, []);
 
-  const create = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [creating, create] = useBusy(async (e: React.FormEvent) => {
     const res = await apiClient.request<{ group: Group }>({ method: 'POST', path: '/admin/groups', body: { name } });
     if (res.status === 201) {
       setGroups((prev) => [...prev, res.body.group].sort((a, b) => a.name.localeCompare(b.name, 'vi')));
       setName('');
       setMessage({ ok: true, text: `Đã thêm ${res.body.group.name}.` });
     } else setMessage({ ok: false, text: res.body.error || 'Không thêm được tổ dân phố.' });
-  };
+  });
 
   const save = async (group: Group) => {
     const res = await apiClient.request<{ group: Group }>({
@@ -69,7 +69,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
 
   return (
     <div className="space-y-6">
-      <section className="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-4">
+      <section className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-4">
         <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
           <MapPinned className="w-5 h-5 text-marine-800" aria-hidden="true" /> Tổ dân phố và tình nguyện viên phụ trách
         </h3>
@@ -80,11 +80,11 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
             placeholder="Ví dụ: Tổ 12 Thọ Quang"
             required
             minLength={2}
-            className="flex-1 min-h-[44px] px-3 border-2 border-gray-400 rounded-xl"
+            className="flex-1 min-h-[44px] px-3 border border-slate-500 rounded-xl"
           />
-          <button type="submit" className="min-h-[44px] px-4 rounded-xl bg-marine-800 hover:bg-marine-900 text-white font-bold flex items-center gap-2">
+          <BusyButton busy={creating} busyLabel="Đang thêm…" className="min-h-[44px] px-4 rounded-xl bg-marine-800 hover:bg-marine-900 text-white font-bold flex items-center gap-2">
             <Plus className="w-4 h-4" aria-hidden="true" /> Thêm tổ
-          </button>
+          </BusyButton>
         </form>
         {message && (
           <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
@@ -105,7 +105,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
                   <button
                     type="button"
                     onClick={() => save(g)}
-                    className="min-h-[40px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold flex items-center gap-1"
+                    className="min-h-[40px] px-3 rounded-xl border border-marine-700 text-marine-900 font-bold flex items-center gap-1"
                   >
                     <Save className="w-4 h-4" aria-hidden="true" /> Lưu
                   </button>
@@ -113,7 +113,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
                 <div className="flex flex-wrap gap-2">
                   {volunteers.length === 0 && <span className="text-sm text-gray-700">Chưa có tình nguyện viên đang hoạt động.</span>}
                   {volunteers.map((v) => (
-                    <label key={v.id} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-gray-300 text-sm text-gray-900">
+                    <label key={v.id} className="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl border border-slate-200 text-sm text-gray-900">
                       <input type="checkbox" checked={g.volunteerIds.includes(v.id)} onChange={() => toggle(g.id, v.id)} />
                       {v.full_name}
                     </label>

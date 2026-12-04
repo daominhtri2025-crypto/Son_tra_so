@@ -811,7 +811,7 @@ export default function App() {
       <ChatWidget launcher={chatLauncher} onOpenLesson={openFromAssistant} />
 
       {/* Chừa chỗ cho nút trợ lý để không che chân trang. */}
-      <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${chatLauncher ? 'pb-24' : ''}`}>
+      <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${chatLauncher ? 'pb-28' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <p className="font-bold text-ocean-900">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</p>
           <div className="flex items-center gap-2 flex-wrap justify-center">

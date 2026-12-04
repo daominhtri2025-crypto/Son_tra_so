@@ -17,13 +17,14 @@ import { UnconfirmedNotice } from './UnconfirmedNotice';
 import { useLessonStatusRefresh } from './useLessonStatusRefresh';
 import { FileCheck2, FlaskConical, Send, ShieldCheck, RefreshCw, Upload, UserPlus } from 'lucide-react';
 import { PasswordInput } from '../../shared/ui/PasswordInput';
+import { BusyButton, useBusy } from '../../shared/ui/busy';
 
 interface EditorialAdminProps {
   lessons: Lesson[];
   onLessonChanged: (lesson: Lesson) => void;
 }
 
-const field = 'w-full min-h-[44px] px-3 py-2 border-2 border-gray-400 rounded-xl';
+const field = 'w-full min-h-[44px] px-3 py-2 border border-slate-500 rounded-xl';
 const button = 'min-h-[44px] px-4 rounded-xl font-bold flex items-center gap-2 disabled:bg-gray-300 disabled:text-gray-700 disabled:border-gray-400 disabled:cursor-not-allowed';
 
 export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLessonChanged }) => {
@@ -51,7 +52,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
 
   return (
     <div className="space-y-6">
-      <section className="bg-white rounded-3xl border border-gray-200 p-5 shadow-sm space-y-2">
+      <section className="bg-white rounded-3xl border border-slate-200 p-5 shadow-sm space-y-2">
         <h3 className="text-lg font-black text-gray-900">Quy trình biên tập và thẩm định</h3>
         <p className="text-sm text-gray-800">
           Người học chỉ thấy phiên bản đã đăng. Sửa bài sau khi đăng tạo bản nháp mới; bản đang đăng giữ nguyên cho tới khi bản mới được
@@ -67,7 +68,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
-        <nav aria-label="Danh sách bài" className="bg-white rounded-3xl border border-gray-200 p-3 space-y-1 max-h-[70vh] overflow-y-auto">
+        <nav aria-label="Danh sách bài" className="bg-white rounded-3xl border border-slate-200 p-3 space-y-1 max-h-[70vh] overflow-y-auto">
           {active.map((l) => (
             <button
               key={l.lesson}
@@ -86,7 +87,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
 
         {lesson && lesson.status ? (
           <div key={lesson.lesson} className="space-y-6">
-            <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-4">
+            <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-4">
               <h3 className="text-xl font-black text-gray-900">
                 #{lesson.lesson} {lesson.title}
               </h3>
@@ -132,7 +133,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
                 >
                   <FileCheck2 className="w-4 h-4" aria-hidden="true" /> Đăng bài
                 </button>
-                <button type="button" onClick={() => void refresh()} className={`${button} border-2 border-gray-500 text-gray-900 bg-white`}>
+                <button type="button" onClick={() => void refresh()} className={`${button} border border-slate-500 text-gray-900 bg-white`}>
                   <RefreshCw className="w-4 h-4" aria-hidden="true" /> Cập nhật trạng thái
                 </button>
               </div>
@@ -149,7 +150,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
               }}
             />
 
-            <section className="bg-white rounded-3xl border border-gray-200 p-5">
+            <section className="bg-white rounded-3xl border border-slate-200 p-5">
               <VariantEditor
                 key={`${lesson.lesson}-${lesson.updated}`}
                 initial={(lesson.variants ?? {}) as Partial<Record<LessonLevel, LessonVariant>>}
@@ -177,7 +178,7 @@ const MetaPanel: React.FC<{ lesson: Lesson; onSave: (body: object) => Promise<st
   const [tag, setTag] = useState(lesson.review_tag ?? '');
   const [error, setError] = useState<string | null>(null);
   return (
-    <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
+    <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
       <h4 className="font-black text-gray-900">Phân loại bài</h4>
       <div className="grid grid-cols-1 sm:grid-cols-3 gap-3 items-end">
         <label className="block">
@@ -221,13 +222,13 @@ const ReviewPanel: React.FC<{ requests: ReviewRequest[]; onDone: (text: string) 
   const [proxyFor, setProxyFor] = useState<number | null>(null);
   if (requests.length === 0) return null;
   return (
-    <section className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
+    <section className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
       <h4 className="font-black text-gray-900 flex items-center gap-2">
         <ShieldCheck className="w-5 h-5 text-ocean-800" aria-hidden="true" /> Thẩm định phiên bản {requests[0].versionId}
       </h4>
       <ul className="space-y-3">
         {requests.map((r) => (
-          <li key={r.id} className="border-2 border-gray-300 rounded-2xl p-3 space-y-2">
+          <li key={r.id} className="border border-slate-200 rounded-2xl p-3 space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-2">
               <span className="text-gray-900">
                 <strong>{r.orgLabel}</strong> · {reviewOutcome(r)}
@@ -235,7 +236,7 @@ const ReviewPanel: React.FC<{ requests: ReviewRequest[]; onDone: (text: string) 
                 {r.method === 'proxy' && r.evidence && ` (xác nhận thay: ${r.evidence.reviewerName}, ${r.evidence.orgName}, ${r.evidence.date})`}
               </span>
               {r.status === 'pending' && (
-                <button type="button" onClick={() => setProxyFor(proxyFor === r.id ? null : r.id)} className={`${button} border-2 border-marine-800 text-marine-900 bg-white`}>
+                <button type="button" onClick={() => setProxyFor(proxyFor === r.id ? null : r.id)} className={`${button} border border-marine-700 text-marine-900 bg-white`}>
                   Xác nhận thay
                 </button>
               )}
@@ -295,7 +296,7 @@ const ProxyForm: React.FC<{ request: ReviewRequest; onDone: (text: string) => vo
   };
 
   return (
-    <div className="bg-marine-50 border-2 border-marine-800 rounded-2xl p-4 space-y-3">
+    <div className="bg-marine-50 border border-marine-700 rounded-2xl p-4 space-y-3">
       <p className="text-sm text-gray-900">
         Chỉ dùng khi cơ quan đã duyệt ngoài hệ thống (văn bản, ảnh chụp xác nhận). Thao tác được ghi nhật ký kiểm toán và gắn đúng phiên bản{' '}
         {request.versionId}.
@@ -314,7 +315,7 @@ const ProxyForm: React.FC<{ request: ReviewRequest; onDone: (text: string) => vo
           <input type="date" className={field} value={form.date} max={new Date().toISOString().slice(0, 10)} onChange={(e) => setForm({ ...form, date: e.target.value })} />
         </label>
       </div>
-      <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border-2 border-marine-800 text-marine-900 font-bold cursor-pointer bg-white">
+      <label className="inline-flex items-center gap-2 min-h-[44px] px-3 rounded-xl border border-marine-700 text-marine-900 font-bold cursor-pointer bg-white">
         <Upload className="w-4 h-4" aria-hidden="true" /> {fileUrl ? 'Đã tải minh chứng, đổi tệp' : 'Tải văn bản/ảnh xác nhận (PDF, JPG, PNG)'}
         <input type="file" accept="application/pdf,image/jpeg,image/png,image/webp" className="sr-only" onChange={(e) => e.target.files?.[0] && upload(e.target.files[0])} />
       </label>
@@ -344,17 +345,16 @@ const ReviewerAccountForm: React.FC = () => {
   const [form, setForm] = useState({ email: '', fullName: '', initialPassword: '', org: 'police' });
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
 
-  const submit = async (e: React.FormEvent) => {
-    e.preventDefault();
+  const [creating, submit] = useBusy(async (e: React.FormEvent) => {
     const res = await apiClient.request({ method: 'POST', path: '/admin/reviewers', body: form });
     if (res.status === 201) {
       setMessage({ ok: true, text: `Đã tạo tài khoản thẩm định cho ${form.fullName}. Người này phải đổi mật khẩu ở lần đăng nhập đầu.` });
       setForm({ email: '', fullName: '', initialPassword: '', org: form.org });
     } else setMessage({ ok: false, text: res.body.error || 'Không tạo được tài khoản.' });
-  };
+  });
 
   return (
-    <form onSubmit={submit} className="bg-white rounded-3xl border border-gray-200 p-5 space-y-3">
+    <form onSubmit={submit} className="bg-white rounded-3xl border border-slate-200 p-5 space-y-3">
       <h3 className="text-lg font-black text-gray-900 flex items-center gap-2">
         <UserPlus className="w-5 h-5 text-marine-800" aria-hidden="true" /> Tài khoản người thẩm định
       </h3>
@@ -377,9 +377,9 @@ const ReviewerAccountForm: React.FC = () => {
           ))}
         </select>
       </div>
-      <button type="submit" className={`${button} bg-marine-800 text-white`}>
+      <BusyButton busy={creating} busyLabel="Đang tạo…" className={`${button} bg-marine-800 text-white`}>
         Tạo tài khoản
-      </button>
+      </BusyButton>
       {message && (
         <p role="status" className={`font-bold ${message.ok ? 'text-ocean-800' : 'text-rose-800'}`}>
           {message.text}
