@@ -1,12 +1,12 @@
 /**
  * Khung trình chiếu ảnh trang chủ (tối đa 5 slide do máy chủ trả về).
  * Tự chuyển mỗi 2,5 giây; tạm dừng khi rê chuột hoặc đang thao tác bằng bàn phím, dừng hẳn khi người xem
- * tự chọn một chấm chỉ báo, và không tự chuyển khi máy đặt chế độ giảm chuyển động.
+ * tự chọn một chấm chỉ báo. Máy đặt chế độ giảm chuyển động (ví dụ Windows tắt hiệu ứng) thì ảnh vẫn đổi,
+ * chỉ bỏ hiệu ứng mờ dần.
  */
 
 import React, { useEffect, useState } from 'react';
 import { HeroSlide } from '../types';
-import { prefersReducedMotion } from '../shared/motion/motion';
 
 const INTERVAL_MS = 2500;
 
@@ -22,10 +22,9 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ slides, onOpenNews, onOp
   const [focused, setFocused] = useState(false);
   // Người xem đã tự chọn ảnh thì giữ nguyên ảnh đó (đây cũng là cách dừng chuyển trên điện thoại).
   const [picked, setPicked] = useState(false);
-  const [reduced] = useState<boolean>(prefersReducedMotion);
   const [failedIds, setFailedIds] = useState<number[]>([]);
   const count = slides.length;
-  const running = count > 1 && !reduced && !picked && !hovered && !focused;
+  const running = count > 1 && !picked && !hovered && !focused;
 
   // Khi danh sách đổi (ví dụ sau khi quản trị sửa), đưa về slide đầu tiên.
   useEffect(() => {
@@ -96,7 +95,7 @@ export const HeroSlider: React.FC<HeroSliderProps> = ({ slides, onOpenNews, onOp
               aria-current={i === shown}
               className="w-12 h-12 grid place-items-center rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
             >
-              <span className={`h-3 rounded-full transition-all ${i === shown ? 'w-7 bg-ocean-800' : 'w-3 bg-slate-500'}`} />
+              <span className={`h-3 rounded-full motion-safe:transition-all ${i === shown ? 'w-7 bg-ocean-800' : 'w-3 bg-slate-500'}`} />
             </button>
           ))}
         </div>
