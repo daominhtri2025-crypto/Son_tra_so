@@ -2,7 +2,7 @@
  * @license
  * SPDX-License-Identifier: Apache-2.0
  * Đ2 — Nén và chuyển ảnh sang WebP ngay trên trình duyệt trước khi tải lên, để không phụ thuộc thư viện ảnh
- * của hosting. Máy chủ chỉ kiểm tra chữ ký tệp và dung lượng. Trình duyệt chưa mã hóa được WebP
+ * của hosting. Riêng ảnh GIF của bước học được giữ nguyên. Máy chủ chỉ kiểm tra chữ ký tệp và dung lượng. Trình duyệt chưa mã hóa được WebP
  * (Safari cũ) thì dùng JPEG thay thế.
  */
 
@@ -18,7 +18,17 @@ export const STEP_IMAGE: CompressOptions = { maxWidth: 720, quality: 0.8 };
 /** Ảnh trình chiếu trang chủ: cần rộng hơn để đẹp trên máy tính. */
 export const HERO_IMAGE: CompressOptions = { maxWidth: 1600, quality: 0.82 };
 
-export const ACCEPTED_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp'];
+export const STEP_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image/gif'];
+/** Giới hạn máy chủ cho một tệp ảnh. */
+const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
+
+/** Ảnh của một bước học: GIF giữ nguyên tệp để không mất ảnh động, ảnh khác nén WebP. Trả về chuỗi nếu không nhận được. */
+export async function prepareStepImage(file: File): Promise<File | string> {
+  if (file.type === 'image/gif') {
+    return file.size > IMAGE_MAX_BYTES ? 'Ảnh GIF vượt quá 5 MB. Hãy cắt ngắn hoặc thu nhỏ ảnh rồi tải lại.' : file;
+  }
+  return compressToWebp(file, STEP_IMAGE).catch(() => file);
+}
 
 function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {
   return new Promise((resolve) => canvas.toBlob(resolve, type, quality));

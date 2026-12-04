@@ -77,8 +77,10 @@
   --text-3xl--line-height: 1.35;
 }
 
-/* B3: cỡ chữ gốc do người dùng chọn (100/115/132%) được đặt trên <html> bằng fontScale.ts; mọi rem phóng theo. */
+/* B3: cỡ chữ gốc do người dùng chọn (115/132%) được đặt trên <html> bằng fontScale.ts; mọi rem phóng theo.
+   Khai sẵn 115% (mức mặc định) để trang không nhảy chữ lúc đang tải. */
 html {
+  font-size: 115%;
   -webkit-text-size-adjust: 100%;
 }
 
@@ -89,11 +91,20 @@ body {
 
 /* Dải trợ lý ở đáy: ô đang chọn bằng bàn phím và chỗ cuộn tới không nằm khuất sau dải. */
 html:has(.chat-dock) {
-  scroll-padding-bottom: 6rem;
+  scroll-padding-bottom: 9rem;
+}
+@media (min-width: 768px) {
+  html:has(.chat-dock) {
+    scroll-padding-bottom: 6rem;
+  }
 }
 
 /* In thẻ học viên: chỉ in khung #print-card, đúng cỡ thẻ ngang. */
 @media print {
+  /* Thẻ in theo đúng khổ giấy, không phụ thuộc cỡ chữ trên màn hình. */
+  html {
+    font-size: 100% !important;
+  }
   body * {
     visibility: hidden;
   }

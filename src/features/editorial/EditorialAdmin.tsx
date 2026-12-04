@@ -18,6 +18,7 @@ import { useLessonStatusRefresh } from './useLessonStatusRefresh';
 import { FileCheck2, FlaskConical, Send, ShieldCheck, RefreshCw, Upload, UserPlus } from 'lucide-react';
 import { PasswordInput } from '../../shared/ui/PasswordInput';
 import { BusyButton, useBusy } from '../../shared/ui/busy';
+import { Pagination, usePagination } from '../../shared/ui/Pagination';
 
 interface EditorialAdminProps {
   lessons: Lesson[];
@@ -33,6 +34,7 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
   const { requests, refresh, waiting } = useLessonStatusRefresh(lessons, onLessonChanged);
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
   const lesson = active.find((l) => l.lesson === selectedNo) ?? null;
+  const paged = usePagination(active, 8);
 
   const act = async (path: string, ok: string, method: 'POST' | 'PUT' = 'POST', body: object = {}): Promise<string | null> => {
     setMessage(null);
@@ -68,8 +70,8 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
       </section>
 
       <div className="grid grid-cols-1 lg:grid-cols-[320px_1fr] gap-6 items-start">
-        <nav aria-label="Danh sách bài" className="bg-white rounded-3xl border border-slate-200 p-3 space-y-1 max-h-[70vh] overflow-y-auto">
-          {active.map((l) => (
+        <div role="group" aria-label="Danh sách bài" className="bg-white rounded-3xl border border-slate-200 p-3 space-y-1">
+          {paged.items.map((l) => (
             <button
               key={l.lesson}
               type="button"
@@ -83,7 +85,8 @@ export const EditorialAdmin: React.FC<EditorialAdminProps> = ({ lessons, onLesso
               {l.status && <span className={`inline-block mt-1 px-2 py-0.5 rounded-lg border text-sm font-bold ${STATUS_STYLE[l.status]}`}>{STATUS_LABEL[l.status]}</span>}
             </button>
           ))}
-        </nav>
+          <Pagination page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} label="bài biên tập" compact />
+        </div>
 
         {lesson && lesson.status ? (
           <div key={lesson.lesson} className="space-y-6">

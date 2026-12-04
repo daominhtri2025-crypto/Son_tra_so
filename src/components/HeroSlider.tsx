@@ -1,13 +1,14 @@
 /**
  * Khung trình chiếu ảnh trang chủ (tối đa 5 slide do máy chủ trả về).
- * Tự chuyển slide sau vài giây; tạm dừng khi rê chuột vào khung và chạy tiếp khi rời chuột.
+ * Tự chuyển mỗi 2,5 giây; tạm dừng khi rê chuột hoặc đang thao tác bằng bàn phím, dừng hẳn khi người xem
+ * tự chọn một chấm chỉ báo. Máy đặt chế độ giảm chuyển động (ví dụ Windows tắt hiệu ứng) thì ảnh vẫn đổi,
+ * chỉ bỏ hiệu ứng mờ dần.
  */
 
-import React, { useCallback, useEffect, useState } from 'react';
-import { ChevronLeft, ChevronRight } from 'lucide-react';
+import React, { useEffect, useState } from 'react';
 import { HeroSlide } from '../types';
 
-const INTERVAL_MS = 6000;
+const INTERVAL_MS = 2500;
 
 interface HeroSliderProps {
   slides: HeroSlide[];
@@ -17,100 +18,87 @@ interface HeroSliderProps {
 
 export const HeroSlider: React.FC<HeroSliderProps> = ({ slides, onOpenNews, onOpenLesson }) => {
   const [index, setIndex] = useState<number>(0);
-  const [paused, setPaused] = useState<boolean>(false);
+  const [hovered, setHovered] = useState(false);
+  const [focused, setFocused] = useState(false);
+  // Người xem đã tự chọn ảnh thì giữ nguyên ảnh đó (đây cũng là cách dừng chuyển trên điện thoại).
+  const [picked, setPicked] = useState(false);
   const [failedIds, setFailedIds] = useState<number[]>([]);
   const count = slides.length;
+  const running = count > 1 && !picked && !hovered && !focused;
 
   // Khi danh sách đổi (ví dụ sau khi quản trị sửa), đưa về slide đầu tiên.
   useEffect(() => {
     setIndex(0);
   }, [slides]);
 
-  const go = useCallback(
-    (n: number) => {
-      if (count === 0) return;
-      setIndex(((n % count) + count) % count);
-    },
-    [count]
-  );
-
   useEffect(() => {
-    if (count < 2 || paused) return;
-    const timer = window.setInterval(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
-    return () => window.clearInterval(timer);
-  }, [count, paused]);
+    if (!running) return;
+    const timer = window.setTimeout(() => setIndex((i) => (i + 1) % count), INTERVAL_MS);
+    return () => window.clearTimeout(timer);
+  }, [running, index, count]);
 
   if (count === 0) return null;
-  const current = slides[Math.min(index, count - 1)];
+  const shown = Math.min(index, count - 1);
+  const current = slides[shown];
 
   return (
     <section
       aria-roledescription="carousel"
       aria-label="Ảnh trình chiếu trang chủ"
-      className="relative overflow-hidden rounded-3xl border-4 border-amber-400 shadow-xl bg-ocean-950 text-white min-h-[300px] sm:min-h-[360px]"
-      onMouseEnter={() => setPaused(true)}
-      onMouseLeave={() => setPaused(false)}
+      className="overflow-hidden rounded-3xl border border-slate-200 bg-white"
+      onMouseEnter={() => setHovered(true)}
+      onMouseLeave={() => setHovered(false)}
+      onFocus={() => setFocused(true)}
+      onBlur={(e) => {
+        if (!e.currentTarget.contains(e.relatedTarget as Node | null)) setFocused(false);
+      }}
     >
-      {slides.map((slide, i) => (
-        <div
-          key={slide.id}
-          aria-hidden={i !== index}
-          className={`absolute inset-0 transition-opacity duration-700 ${i === index ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
-        >
-          {!failedIds.includes(slide.id) && (
-            <img
-              src={slide.imageUrl}
-              alt=""
-              loading={i === 0 ? 'eager' : 'lazy'}
-              onError={() => setFailedIds((ids) => (ids.includes(slide.id) ? ids : [...ids, slide.id]))}
-              className="absolute inset-0 w-full h-full object-cover"
-            />
+      <div className="relative bg-ocean-950 text-white min-h-[230px] sm:min-h-[340px] lg:min-h-[420px] flex flex-col justify-end">
+        {slides.map((slide, i) => (
+          <div
+            key={slide.id}
+            aria-hidden={i !== shown}
+            className={`absolute inset-0 motion-safe:transition-opacity motion-safe:duration-700 ${i === shown ? 'opacity-100' : 'opacity-0 pointer-events-none'}`}
+          >
+            {!failedIds.includes(slide.id) && (
+              <img
+                src={slide.imageUrl}
+                alt={slide.title}
+                loading={i === 0 ? 'eager' : 'lazy'}
+                onError={() => setFailedIds((ids) => (ids.includes(slide.id) ? ids : [...ids, slide.id]))}
+                className="absolute inset-0 w-full h-full object-cover"
+              />
+            )}
+          </div>
+        ))}
+        {/* Chữ nằm trên dải nền tối riêng để đọc rõ trên mọi ảnh. */}
+        <div aria-live={running ? 'off' : 'polite'} className="relative z-10 bg-gradient-to-t from-black/90 via-black/70 to-transparent px-4 pb-4 pt-14 sm:px-7 sm:pb-5 space-y-2">
+          <p className="text-xl sm:text-2xl font-extrabold leading-snug">{current.title}</p>
+          {current.body && <p className="text-base leading-relaxed whitespace-pre-line max-w-3xl">{current.body}</p>}
+          {current.buttonLabel && current.buttonTarget && (
+            <HeroButton target={current.buttonTarget} label={current.buttonLabel} onOpenNews={onOpenNews} onOpenLesson={onOpenLesson} />
           )}
-          <div className="absolute inset-0 bg-gradient-to-t from-ocean-950/85 via-ocean-950/25 to-transparent" />
         </div>
-      ))}
-
-      <div className="relative z-10 h-full flex flex-col justify-end p-6 sm:p-10 pb-16 sm:pb-16 max-w-3xl space-y-3 min-h-[300px] sm:min-h-[360px]">
-        <h2 className="text-2xl sm:text-4xl font-extrabold tracking-tight leading-tight drop-shadow">{current.title}</h2>
-        {current.body && (
-          <p className="text-ocean-50 text-sm sm:text-base leading-relaxed whitespace-pre-line">{current.body}</p>
-        )}
-        {current.buttonLabel && current.buttonTarget && (
-          <HeroButton target={current.buttonTarget} label={current.buttonLabel} onOpenNews={onOpenNews} onOpenLesson={onOpenLesson} />
-        )}
       </div>
 
       {count > 1 && (
-        <>
-          <button
-            type="button"
-            onClick={() => go(index - 1)}
-            aria-label="Ảnh trước"
-            className="absolute left-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center"
-          >
-            <ChevronLeft className="w-6 h-6" />
-          </button>
-          <button
-            type="button"
-            onClick={() => go(index + 1)}
-            aria-label="Ảnh tiếp theo"
-            className="absolute right-2 top-1/2 -translate-y-1/2 z-20 w-10 h-10 rounded-full bg-black/30 hover:bg-black/50 flex items-center justify-center"
-          >
-            <ChevronRight className="w-6 h-6" />
-          </button>
-          <div className="absolute bottom-4 left-0 right-0 z-20 flex justify-center gap-2">
-            {slides.map((slide, i) => (
-              <button
-                key={slide.id}
-                type="button"
-                onClick={() => go(i)}
-                aria-label={`Chuyển đến ảnh ${i + 1}`}
-                aria-current={i === index}
-                className={`h-2.5 rounded-full transition-all ${i === index ? 'w-8 bg-amber-400' : 'w-2.5 bg-white/60 hover:bg-white'}`}
-              />
-            ))}
-          </div>
-        </>
+        <div className="flex items-center justify-center p-1 flex-wrap">
+          {slides.map((slide, i) => (
+            <button
+              key={slide.id}
+              type="button"
+              onClick={() => {
+                setIndex(i);
+                setPicked(true);
+              }}
+              aria-label={`Chuyển đến ảnh ${i + 1}`}
+              aria-current={i === shown}
+              className="w-12 h-12 grid place-items-center rounded-lg focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+            >
+              <span className={`h-3 rounded-full motion-safe:transition-all ${i === shown ? 'w-7 bg-ocean-800' : 'w-3 bg-slate-500'}`} />
+            </button>
+          ))}
+        </div>
       )}
     </section>
   );

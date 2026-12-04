@@ -57,8 +57,8 @@ $noVariant = (int) $pdo->query("SELECT COUNT(*) FROM lessons l WHERE l.lesson_no
 check($noVariant === 0, 'Mọi bài đều có đủ bản dễ và bản đầy đủ');
 $iosNotes = (int) $pdo->query("SELECT COUNT(DISTINCT lesson_no) FROM lesson_steps WHERE lesson_no >= 9 AND ios_note IS NOT NULL")->fetchColumn();
 check($iosNotes >= 6, "Nhiều bài có ghi chú khác biệt iPhone ({$iosNotes} bài)");
-$m5 = (int) $pdo->query("SELECT COUNT(*) FROM bundle_lessons b JOIN lessons l ON l.lesson_no = b.lesson_no WHERE b.bundle_code = 'AN_TOAN_TOI_THIEU' AND l.area_code = 'M5'")->fetchColumn();
-check($m5 === 8, 'Gói "An toàn số tối thiểu" gồm đúng 8 bài thuộc miền M5');
+$areas = $pdo->query("SELECT l.area_code, COUNT(*) FROM bundle_lessons b JOIN lessons l ON l.lesson_no = b.lesson_no WHERE b.bundle_code = 'AN_TOAN_TOI_THIEU' GROUP BY l.area_code ORDER BY l.area_code")->fetchAll(PDO::FETCH_KEY_PAIR);
+check(array_map('intval', $areas) === ['M5' => 7, 'M7' => 1], 'Gói "An toàn số tối thiểu" gồm 8 bài: 7 bài M5 và bài nhận diện giọng, hình giả (M7)');
 $volunteerLessons = (int) $pdo->query("SELECT COUNT(*) FROM lessons WHERE audience = 'volunteer'")->fetchColumn();
 check($volunteerLessons === 4, 'Có 4 bài khóa nòng cốt dành cho tình nguyện viên');
 $r = call($router, 'GET', '/admin/lessons', [], $adminCookie, [], '10.8.0.5');

@@ -3,14 +3,14 @@
  * SPDX-License-Identifier: Apache-2.0
  * Soạn 2 mức trình bày của bài (dễ / đầy đủ): mục tiêu, chuẩn bị, lưu ý an toàn, tự làm thử và các bước.
  * VariantsForm dùng chung cho màn Biên tập và hộp thoại Thêm / Sửa bài.
- * Mỗi bước có ảnh (chụp trên Android, tự nén WebP ≤ 720 px trước khi tải lên), mô tả ảnh, âm thanh ghi âm / tải lên
+ * Mỗi bước có ảnh (chụp trên Android, tự nén WebP ≤ 720 px trước khi tải lên; GIF giữ nguyên), mô tả ảnh, âm thanh ghi âm / tải lên
  * và ghi chú iPhone. Bài mới chỉ có phần chữ thì tạo nhanh các bước từ phần chữ đó.
  */
 
 import React, { useState } from 'react';
 import { LessonLevel, LessonStep, LessonVariant } from '../../types';
 import { apiClient } from '../../services/apiClient';
-import { ACCEPTED_IMAGE_TYPES, compressToWebp, STEP_IMAGE } from '../../shared/media/webp';
+import { prepareStepImage, STEP_IMAGE_TYPES } from '../../shared/media/webp';
 import { LEVEL_LABEL } from '../learn/LessonSteps';
 import { DEFAULT_IMAGE_ALT, outlineFromBody } from '../learn/lessonOutline';
 import { libraryPhotoFor, stockPhotoOf } from '../learn/stepPhotoLibrary';
@@ -74,13 +74,18 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
 
   const uploadImage = async (i: number, file: File) => {
     setError(null);
-    if (!ACCEPTED_IMAGE_TYPES.includes(file.type)) {
-      setError('Ảnh phải là JPG, PNG hoặc WebP.');
+    if (!STEP_IMAGE_TYPES.includes(file.type)) {
+      setError('Ảnh phải là JPG, PNG, WebP hoặc GIF.');
       return;
     }
     setBusy(true);
-    const compressed = await compressToWebp(file, STEP_IMAGE).catch(() => file);
-    const res = await apiClient.uploadMedia('image', compressed, compressed.name);
+    const ready = await prepareStepImage(file);
+    if (typeof ready === 'string') {
+      setBusy(false);
+      setError(ready);
+      return;
+    }
+    const res = await apiClient.uploadMedia('image', ready, ready.name);
     setBusy(false);
     if (res.status === 201) {
       patchLevel((current) => ({
@@ -180,7 +185,7 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
                   <ImagePlus className="w-4 h-4" aria-hidden="true" /> {step.image_url ? 'Đổi ảnh (Android)' : 'Tải ảnh / chọn ảnh (Android)'}
                   <input
                     type="file"
-                    accept={ACCEPTED_IMAGE_TYPES.join(',')}
+                    accept={STEP_IMAGE_TYPES.join(',')}
                     className="sr-only"
                     onChange={(e) => e.target.files?.[0] && uploadImage(i, e.target.files[0])}
                   />

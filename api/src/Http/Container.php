@@ -14,6 +14,14 @@ use SonTra\Controllers\ChatController;
 use SonTra\Controllers\SupportController;
 use SonTra\Controllers\ContentController;
 use SonTra\Controllers\HeroController;
+use SonTra\Controllers\PortalController;
+use SonTra\Repositories\PortalRepository;
+use SonTra\Services\Portal\PortalImageStore;
+use SonTra\Services\Portal\PortalService;
+use SonTra\Services\Portal\PortalSyncService;
+use SonTra\Services\Portal\SontraParser;
+use SonTra\Support\HostBoundFetcher;
+use SonTra\Support\PageFetcher;
 use SonTra\Controllers\LearnerController;
 use SonTra\Controllers\PilotController;
 use SonTra\Controllers\PrivacyController;
@@ -46,6 +54,7 @@ use SonTra\Services\ClassService;
 use SonTra\Services\EditorialService;
 use SonTra\Services\LessonMediaService;
 use SonTra\Services\JobsService;
+use SonTra\Services\Assistant\SiteKnowledge;
 use SonTra\Services\ChatService;
 use SonTra\Services\SupportService;
 use SonTra\Repositories\ChatRepository;
@@ -102,7 +111,7 @@ final class Container
         return match ($class) {
             UserRepository::class, SessionRepository::class, RateLimitRepository::class,
             LessonRepository::class, ProgressRepository::class, AssessmentRepository::class,
-            NewsRepository::class, HeroRepository::class, GroupRepository::class, LearnerProfileRepository::class,
+            NewsRepository::class, HeroRepository::class, PortalRepository::class, SontraParser::class, GroupRepository::class, LearnerProfileRepository::class,
             LoginCardRepository::class, AuditRepository::class, LessonContentRepository::class, ReviewRepository::class,
             SupportRepository::class, ClassRepository::class, SettingsRepository::class, MaintenanceRepository::class, CompetencyRepository::class, ObservationRepository::class,
             PilotRepository::class, ChatRepository::class => new $class(),
@@ -175,9 +184,15 @@ final class Container
                 $this->get(UserRepository::class),
                 $this->get(RateLimitRepository::class),
             ),
-            ChatService::class => new ChatService(
+            SiteKnowledge::class => new SiteKnowledge(
                 $this->get(LessonService::class),
+                $this->get(CompetencyRepository::class),
+                $this->get(NewsService::class),
+                $this->get(PortalService::class),
                 $this->get(SupportService::class),
+            ),
+            ChatService::class => new ChatService(
+                $this->get(SiteKnowledge::class),
                 $this->get(ChatRepository::class),
                 $this->get(RateLimitRepository::class),
             ),
@@ -213,10 +228,30 @@ final class Container
                 $this->get(CardLoginService::class),
                 $this->get(PilotReportService::class),
             ),
+            PageFetcher::class => new HostBoundFetcher(SontraParser::HOST),
+            PortalImageStore::class => new PortalImageStore($this->get(PageFetcher::class)),
+            PortalSyncService::class => new PortalSyncService(
+                $this->get(PageFetcher::class),
+                $this->get(SontraParser::class),
+                $this->get(PortalImageStore::class),
+                $this->get(PortalRepository::class),
+                $this->get(NewsRepository::class),
+                $this->get(MaintenanceRepository::class),
+            ),
+            PortalService::class => new PortalService(
+                $this->get(PortalRepository::class),
+                $this->get(SettingsRepository::class),
+                $this->get(PortalSyncService::class),
+            ),
+            PortalController::class => new PortalController(
+                $this->get(Authenticator::class),
+                $this->get(PortalService::class),
+            ),
             JobsService::class => new JobsService(
                 $this->get(LessonRepository::class),
                 $this->get(SettingsRepository::class),
                 $this->get(MaintenanceRepository::class),
+                $this->get(PortalSyncService::class),
             ),
             EditorialController::class => new EditorialController(
                 $this->get(Authenticator::class),

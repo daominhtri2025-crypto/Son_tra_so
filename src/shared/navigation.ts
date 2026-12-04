@@ -35,11 +35,15 @@ export function usePath(): string {
 /** Các đường dẫn trang riêng. Giữ ở một chỗ để không gõ sai chuỗi trong component. */
 export const PATHS = {
   home: '/',
+  lessons: '/bai-hoc',
+  news: '/tin-tuc',
   easy: '/de',
   emergency: '/khan-cap',
   privacy: '/quyen-rieng-tu',
   cardLogin: '/dang-nhap',
   callback: '/nho-goi-lai',
+  schedule: '/lich-cong-tac',
+  directory: '/danh-ba',
   /** Đường dẫn riêng của từng bài để chia sẻ vào nhóm Zalo: /bai/<số bài>. */
   lesson: '/bai',
 } as const;

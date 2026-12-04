@@ -7,6 +7,7 @@ namespace SonTra\Services;
 use SonTra\Repositories\LessonRepository;
 use SonTra\Repositories\MaintenanceRepository;
 use SonTra\Repositories\SettingsRepository;
+use SonTra\Services\Portal\PortalSyncService;
 use SonTra\Support\Clock;
 use SonTra\Support\Env;
 use SonTra\Support\HttpException;
@@ -29,6 +30,7 @@ final class JobsService
         private readonly LessonRepository $lessons,
         private readonly SettingsRepository $settings,
         private readonly MaintenanceRepository $maintenance,
+        private readonly PortalSyncService $portal,
     ) {
     }
 
@@ -47,6 +49,8 @@ final class JobsService
                 'oldPasswordResets' => $this->maintenance->purgePasswordResets($dayAgo),
                 'lessonsDueForReview' => $this->lessons->markReviewDue($now),
                 'oldChatQuestions' => $this->maintenance->purgeChatQuestions(Clock::inUtc('-90 days')),
+                // Chỉ chạy khi bật PORTAL_SYNC_ENABLED và đã quá 6 giờ.
+                'portalFeeds' => $this->portal->syncIfDue(),
             ];
             $this->settings->set(self::LAST_RUN, $now);
             $this->settings->set('jobs_last_trigger', $trigger);

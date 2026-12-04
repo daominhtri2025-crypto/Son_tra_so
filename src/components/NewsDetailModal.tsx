@@ -7,7 +7,8 @@
 import React, { useEffect } from 'react';
 import { X, ExternalLink } from 'lucide-react';
 import { NewsItem } from '../types';
-import { formatUtcPlus7 } from '../utils/rules';
+import { shortDate } from '../features/portal/usePortal';
+import { newsSource } from '../features/news/newsSource';
 
 export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> = ({ item, onClose }) => {
   useEffect(() => {
@@ -43,10 +44,12 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
         </button>
 
         {item.image_url && (
-          <img src={item.image_url} alt={item.title} className="w-full max-h-80 object-cover rounded-2xl" />
+          <img src={item.image_url} alt="" className="w-full max-h-80 object-cover rounded-2xl" />
         )}
 
-        <p className="text-sm text-gray-500">{formatUtcPlus7(item.published_at)}</p>
+        <p className="text-base text-gray-700">
+          {shortDate(item.published_at)} · Nguồn: {newsSource(item)}
+        </p>
         <h2 id="news-detail-title" className="text-xl sm:text-2xl font-black text-gray-900 leading-snug pr-8">
           {item.title}
         </h2>
@@ -68,14 +71,28 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
           ))
         )}
 
+        {item.gallery && item.gallery.length > 0 && (
+          <ul aria-label="Ảnh trong bài" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            {item.gallery.map((src, i) => (
+              <li key={src}>
+                <img src={src} alt={`Ảnh ${i + 1} trong bài`} loading="lazy" className="w-full h-44 object-cover rounded-2xl bg-gray-100" />
+              </li>
+            ))}
+          </ul>
+        )}
+
+        {item.source === 'sontra_gov' && (
+          <p className="text-base text-gray-800">Đây là phần tóm tắt và ảnh lấy từ cổng phường. Nội dung đầy đủ nằm ở bài gốc.</p>
+        )}
+
         {item.source_url && (
           <a
             href={item.source_url}
             target="_blank"
             rel="noopener noreferrer"
-            className="inline-flex items-center gap-1.5 text-sm font-bold text-ocean-700 hover:underline min-h-[44px]"
+            className="inline-flex items-center justify-center gap-2 min-h-[52px] px-5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white text-base font-bold focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
           >
-            Xem trên trang nguồn <ExternalLink className="w-3.5 h-3.5" />
+            Đọc bài gốc <ExternalLink className="w-4 h-4" aria-hidden="true" />
           </a>
         )}
       </article>

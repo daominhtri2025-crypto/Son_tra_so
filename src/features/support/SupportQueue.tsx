@@ -10,6 +10,7 @@ import { apiClient } from '../../services/apiClient';
 import { CopyButton } from '../../shared/phone/PhoneNumber';
 import { StatCard } from '../../shared/ui/StatCard';
 import { RefreshCw } from 'lucide-react';
+import { Pagination, usePagination } from '../../shared/ui/Pagination';
 
 export interface SupportRequest {
   id: number;
@@ -45,6 +46,7 @@ export const SupportQueue: React.FC = () => {
   const [items, setItems] = useState<SupportRequest[]>([]);
   const [notes, setNotes] = useState<Record<number, string>>({});
   const [error, setError] = useState<string | null>(null);
+  const paged = usePagination(items, 5);
 
   const load = async () => {
     const res = await apiClient.request<{ requests: SupportRequest[] }>({ method: 'GET', path: '/volunteer/support-requests' });
@@ -96,7 +98,7 @@ export const SupportQueue: React.FC = () => {
         <p className="text-gray-700">Không có yêu cầu nào đang chờ.</p>
       ) : (
         <ul className="space-y-3">
-          {items.map((r) => (
+          {paged.items.map((r) => (
             <li key={r.id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
@@ -132,6 +134,7 @@ export const SupportQueue: React.FC = () => {
           ))}
         </ul>
       )}
+      <Pagination page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} label="yêu cầu gọi lại" />
     </section>
   );
 };

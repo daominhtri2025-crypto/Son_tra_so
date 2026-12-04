@@ -24,6 +24,12 @@ final class ChatController
         return Response::json(200, ['answer' => $this->chat->ask($req->body, $req->ip)]);
     }
 
+    /** GET /chat/suggestions — công khai: câu hỏi gợi ý theo dữ liệu đang hiển thị. */
+    public function suggestions(Request $req, array $params): Response
+    {
+        return Response::json(200, ['suggestions' => $this->chat->suggestions()]);
+    }
+
     /** GET /admin/chat/stats */
     public function stats(Request $req, array $params): Response
     {

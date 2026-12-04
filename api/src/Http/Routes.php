@@ -15,6 +15,7 @@ use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
 use SonTra\Controllers\LessonMediaController;
 use SonTra\Controllers\PilotController;
+use SonTra\Controllers\PortalController;
 use SonTra\Controllers\PrivacyController;
 use SonTra\Controllers\SupportController;
 
@@ -36,6 +37,7 @@ final class Routes
         $support = $c->get(SupportController::class);
         $pilot = $c->get(PilotController::class);
         $chat = $c->get(ChatController::class);
+        $portal = $c->get(PortalController::class);
 
         // Xác thực và hồ sơ
         $router->add('GET', '/me', [$auth, 'me']);
@@ -59,10 +61,13 @@ final class Routes
         $router->add('GET', '/lessons', [$content, 'lessons']);
         $router->add('GET', '/news', [$content, 'news']);
         $router->add('GET', '/hero-slides', [$hero, 'publicList']);
+        $router->add('GET', '/portal/schedule', [$portal, 'schedule']);
+        $router->add('GET', '/portal/directory', [$portal, 'directory']);
         $router->add('POST', '/lessons/{no}/check', [$learner, 'check']);
 
         // Trợ lý hỏi đáp: công khai; thống kê cho Quản trị viên
         $router->add('POST', '/chat/ask', [$chat, 'ask']);
+        $router->add('GET', '/chat/suggestions', [$chat, 'suggestions']);
         $router->add('GET', '/admin/chat/stats', [$chat, 'stats']);
 
         // Hỗ trợ: công khai (gọi hỗ trợ, nhờ gọi lại)
@@ -157,5 +162,8 @@ final class Routes
         $router->add('POST', '/admin/news', [$content, 'createNews']);
         $router->add('POST', '/admin/news/{id}/toggle', [$content, 'toggleNews']);
         $router->add('POST', '/admin/news/sync', [$content, 'syncNews']);
+        $router->add('GET', '/admin/portal', [$portal, 'status']);
+        $router->add('POST', '/admin/portal/sync', [$portal, 'sync']);
+        $router->add('PUT', '/admin/portal/settings', [$portal, 'settings']);
     }
 }

@@ -11,6 +11,7 @@ import { apiClient } from '../../services/apiClient';
 import { CardIssuer } from '../volunteer/CardIssuer';
 import { MapPinned, Plus, Save } from 'lucide-react';
 import { BusyButton, useBusy } from '../../shared/ui/busy';
+import { Pagination, usePagination } from '../../shared/ui/Pagination';
 
 interface Group {
   id: number;
@@ -24,6 +25,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
   const [groups, setGroups] = useState<Group[]>([]);
   const [name, setName] = useState('');
   const [message, setMessage] = useState<{ ok: boolean; text: string } | null>(null);
+  const paged = usePagination(groups, 5);
 
   const load = async () => {
     const res = await apiClient.request<{ groups: Group[] }>({ method: 'GET', path: '/groups' });
@@ -95,7 +97,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
           <p className="text-gray-700">Chưa có tổ dân phố nào.</p>
         ) : (
           <ul className="divide-y divide-gray-200">
-            {groups.map((g) => (
+            {paged.items.map((g) => (
               <li key={g.id} className="py-3 space-y-2">
                 <div className="flex items-center justify-between gap-2">
                   <span className="font-bold text-gray-900">{g.name}</span>
@@ -123,6 +125,7 @@ export const GroupsAdmin: React.FC<{ accounts: Account[] }> = ({ accounts }) => 
             ))}
           </ul>
         )}
+        <Pagination page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} label="tổ dân phố" />
       </section>
 
       <section className="space-y-3">

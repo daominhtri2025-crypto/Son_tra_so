@@ -148,7 +148,7 @@ export const LessonMediaStudio: React.FC<{ canReplace: boolean }> = ({ canReplac
               </button>
             ))}
           </div>
-          <p className="text-sm text-gray-800">Che tên, số điện thoại, số tài khoản, số căn cước trong ảnh trước khi tải lên.</p>
+          <p className="text-sm text-gray-800">Che tên, số điện thoại, số tài khoản, số căn cước trong ảnh trước khi tải lên. Nhận JPG, PNG, WebP và ảnh động GIF (tối đa 5 MB).</p>
           <ol className="space-y-3">
             {steps.map((s) => (
               <li key={`${lesson.lesson}-${s.level}-${s.step}`} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">

@@ -16,7 +16,12 @@ import { ForcedChangePasswordModal } from './components/ForcedChangePasswordModa
 import { ProfileSettingsModal } from './components/ProfileSettingsModal';
 import { HeroSlider } from './components/HeroSlider';
 import { HomeHero, VolunteerInvite } from './features/home/HomeHero';
+import { NewsHighlights } from './features/news/NewsHighlights';
+import { NewsPage } from './features/news/NewsPage';
 import { PathwayCards } from './features/home/PathwayCards';
+import { QuickLinks } from './features/home/QuickLinks';
+import { SchedulePage } from './features/portal/SchedulePage';
+import { DirectoryPage } from './features/portal/DirectoryPage';
 import { NewsDetailModal } from './components/NewsDetailModal';
 import { apiClient } from './services/apiClient';
 import { mergeProgress } from './utils/rules';
@@ -40,7 +45,7 @@ import { BundleProgress } from './features/learn/BundleProgress';
 import { CardLogin } from './features/auth/CardLogin';
 import { CallbackForm } from './features/support/CallbackForm';
 import { ChatWidget } from './features/chat/ChatWidget';
-import { Heart, AlertCircle, CheckCircle2, X, LogIn } from 'lucide-react';
+import { Heart, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { Skeleton } from './shared/ui/Skeleton';
 import { usePageTransition } from './shared/motion/motion';
 
@@ -338,8 +343,9 @@ export default function App() {
 
   const isGuest = !currentUser;
   const mainRef = useRef<HTMLElement>(null);
-  // Lời chào và lộ trình chỉ nằm ở trang chủ của người dân; mở thẳng một bài thì vào bài ngay.
-  const showHome = path === PATHS.home && (!currentUser || currentUser.role === 'learner');
+  // Phân hệ người dân chia hai trang: trang chủ (tổng quan) và trang Bài học (/bai-hoc, /bai/<số>).
+  const onLessonsPage = path === PATHS.lessons || lessonNoFromPath(path) !== null;
+  const isCitizen = !currentUser || currentUser.role === 'learner';
   const learnerProgress = isGuest ? guestProgress : progress;
   const onLearnerProgress = (updated: LearnerProgress) =>
     isGuest ? updateGuest(updated.lesson, { read: updated.read, done: updated.done }) : handleUpdateProgress(updated);
@@ -360,9 +366,14 @@ export default function App() {
     if (next && next.fontScale > fontScale) setFontScale(next.fontScale);
   };
 
+  /** Mở một bài từ bất kỳ đâu: sang trang Bài học, chọn bài rồi cuộn tới nội dung. */
   const openLesson = (lessonNo: number) => {
-    setFocusLessonNo(lessonNo);
-    setTimeout(() => document.getElementById('active-lesson-viewer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    navigate(`${PATHS.lesson}/${lessonNo}`);
+    setFocusLessonNo(null); // chọn lại cả khi trùng bài được mở lần trước
+    setTimeout(() => {
+      setFocusLessonNo(lessonNo);
+      setTimeout(() => document.getElementById('active-lesson-viewer')?.scrollIntoView({ behavior: 'smooth', block: 'start' }), 80);
+    }, 0);
   };
 
   // Trợ lý hỏi đáp: nút nổi chỉ dành cho người dân; chế độ Học từng bước mở từ thanh "Nhờ giúp".
@@ -375,9 +386,7 @@ export default function App() {
       navigate(`${PATHS.easy}/bai/${lessonNo}`);
       return;
     }
-    navigate(`${PATHS.lesson}/${lessonNo}`);
-    setFocusLessonNo(null); // chọn lại cả khi trùng bài được mở lần trước
-    setTimeout(() => openLesson(lessonNo), 0);
+    openLesson(lessonNo);
   };
 
   // ---------------------------------------------------------------- Học viên
@@ -543,6 +552,11 @@ export default function App() {
     else throw new Error(res.body.error || 'Không đăng được bài viết.');
   };
 
+  const reloadNews = async () => {
+    const res = await apiClient.request<{ news: NewsItem[] }>({ method: 'GET', path: '/news' });
+    if (res.status === 200) setNews(res.body.news);
+  };
+
   const handleSyncNews = async () => {
     const res = await apiClient.request<{ items: NewsItem[]; message: string }>({ method: 'POST', path: '/admin/news/sync', body: {} });
     if (res.status === 200) {
@@ -565,8 +579,7 @@ export default function App() {
         onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
         fontScale={fontScale}
         onFontScale={setFontScale}
-        portalOpen={!deniedAttempt && currentRole === currentUser?.role && !easyPath && !([PATHS.emergency, PATHS.privacy, PATHS.callback, PATHS.cardLogin] as string[]).includes(path)}
-        hideSupportNumber={easyPath}
+        portalOpen={!deniedAttempt && currentRole === currentUser?.role && !easyPath && !([PATHS.emergency, PATHS.privacy, PATHS.callback, PATHS.cardLogin, PATHS.schedule, PATHS.directory, PATHS.news] as string[]).includes(path)}
       />
 
       {notice && (
@@ -607,6 +620,12 @@ export default function App() {
               navigate(PATHS.home);
             }}
           />
+        ) : path === PATHS.news ? (
+          <NewsPage news={news} />
+        ) : path === PATHS.schedule ? (
+          <SchedulePage />
+        ) : path === PATHS.directory ? (
+          <DirectoryPage />
         ) : path === PATHS.callback ? (
           <CallbackForm currentUser={currentUser} />
         ) : path === PATHS.cardLogin ? (
@@ -636,53 +655,37 @@ export default function App() {
           />
         ) : (
           <Suspense fallback={<Skeleton shape="page" label="Đang tải…" />}>
-            {currentRole === 'learner' && (
+            {currentRole === 'learner' && !onLessonsPage && (
+              <div className="space-y-8">
+                <HeroSlider
+                  slides={heroSlides}
+                  onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
+                  onOpenLesson={openLesson}
+                />
+                <QuickLinks />
+                <PathwayCards lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />
+                {isCitizen && <BundleProgress lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />}
+                <HomeHero onLogin={isGuest ? () => setIsLoginModalOpen(true) : undefined} />
+                <NewsHighlights news={news} />
+                <VolunteerInvite />
+              </div>
+            )}
+            {currentRole === 'learner' && onLessonsPage && (
               <div className="space-y-6">
-                {showHome && (
-                  <HomeHero
-                    media={
-                      isGuest && heroSlides.length > 0 ? (
-                        <HeroSlider
-                          slides={heroSlides}
-                          onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
-                          onOpenLesson={openLesson}
-                        />
-                      ) : undefined
-                    }
-                  />
-                )}
-                {showHome && <PathwayCards lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />}
-                {isGuest && (
-                  <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl border border-gray-300 p-4">
-                    <p className="text-base text-gray-800">
-                      Bác học ngay được, không cần tài khoản. Đăng nhập để giữ kết quả khi đổi điện thoại.
-                    </p>
-                    <button
-                      type="button"
-                      onClick={() => setIsLoginModalOpen(true)}
-                      className="shrink-0 min-h-[48px] px-5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-bold flex items-center gap-2"
-                    >
-                      <LogIn className="w-5 h-5" aria-hidden="true" /> Đăng nhập
-                    </button>
-                  </div>
-                )}
-                {(isGuest || currentUser?.role === 'learner') && (
-                  <BundleProgress lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />
-                )}
-                {(isGuest || currentUser?.role === 'learner') && (
-                  <WhoAmI persona={persona} onChoose={choosePersona} lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />
-                )}
+                <div>
+                  <h2 className="text-3xl font-black text-gray-900">Bài học</h2>
+                  <p className="text-base text-gray-800">Chọn miền năng lực M0 đến M7, tìm theo từ khóa hoặc lọc theo trạng thái.</p>
+                </div>
                 <LearnerPortal
                   currentUser={currentUser}
                   lessons={learnerLessons}
                   progress={learnerProgress}
                   onUpdateProgress={onLearnerProgress}
                   onSubmitAnswer={onLearnerAnswer}
-                  news={news}
                   focusLessonNo={focusLessonNo}
                   onAskHelp={(no) => navigate(`${PATHS.callback}?bai=${no}`)}
                 />
-                {showHome && <VolunteerInvite />}
+                {isCitizen && <WhoAmI persona={persona} onChoose={choosePersona} lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />}
               </div>
             )}
             {currentRole === 'volunteer' && (
@@ -754,6 +757,7 @@ export default function App() {
                 onAddNews={handleAddNews}
                 onToggleNewsVisibility={handleToggleNewsVisibility}
                 onSyncNews={handleSyncNews}
+                onReloadNews={reloadNews}
                 sessionToken={sessionToken}
                 learners={learners}
                 onLessonChanged={(lesson) => setLessons((prev) => upsertBy(prev, lesson, 'lesson'))}
@@ -808,16 +812,31 @@ export default function App() {
         />
       )}
 
-      <ChatWidget launcher={chatLauncher} onOpenLesson={openFromAssistant} />
+      <ChatWidget
+        dock={!easyPath}
+        launcher={chatLauncher}
+        onOpenLesson={openFromAssistant}
+        onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
+      />
 
-      {/* Chừa chỗ cho nút trợ lý để không che chân trang. */}
-      <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${chatLauncher ? 'pb-28' : ''}`}>
+      {/* Chừa chỗ cho thanh hỗ trợ để không che chân trang. */}
+      <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${easyPath ? '' : 'pb-40 md:pb-28'}`}>
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <p className="font-bold text-ocean-900">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</p>
           <div className="flex items-center gap-2 flex-wrap justify-center">
-            <a href={PATHS.privacy} className="underline hover:text-ocean-800 min-h-[48px] inline-flex items-center">
-              Quyền riêng tư
-            </a>
+            {([[PATHS.schedule, 'Lịch công tác'], [PATHS.directory, 'Danh bạ điện thoại'], [PATHS.privacy, 'Quyền riêng tư']] as const).map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(href);
+                }}
+                className="underline hover:text-ocean-800 min-h-[48px] inline-flex items-center px-1"
+              >
+                {label}
+              </a>
+            ))}
             <span aria-hidden="true">·</span>
             <span>Đồng hành cùng người dân phường Sơn Trà</span>
             <Heart className="w-4 h-4 text-rose-600 fill-rose-600" aria-hidden="true" />

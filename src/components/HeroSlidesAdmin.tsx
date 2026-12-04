@@ -313,10 +313,10 @@ export const HeroSlidesAdmin: React.FC = () => {
                 className="bg-white rounded-2xl border border-gray-200 p-4 flex flex-col sm:flex-row gap-4 items-start sm:items-center shadow-sm"
               >
                 <SlideThumb url={slide.imageUrl} />
-                <div className="flex-1 min-w-0 space-y-1">
+                <div className="flex-1 min-w-0 w-full sm:w-auto space-y-1">
                   <div className="flex flex-wrap items-center gap-2">
                     <span className="text-sm font-bold text-gray-500">#{index + 1}</span>
-                    <h4 className="font-bold text-gray-900 truncate">{slide.title}</h4>
+                    <h4 className="min-w-0 max-w-full break-words font-bold text-gray-900">{slide.title}</h4>
                     {slide.hidden && <span className="text-sm px-2 py-0.5 rounded-full bg-gray-200 text-gray-700">Đang ẩn</span>}
                     {!slide.hidden && onHome && (
                       <span className="text-sm px-2 py-0.5 rounded-full bg-ocean-100 text-ocean-800">Hiển thị trên trang chủ</span>

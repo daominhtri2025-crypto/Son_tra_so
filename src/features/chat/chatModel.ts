@@ -16,12 +16,25 @@ export interface ChatAnswer {
   kind: 'answer' | 'emergency' | 'warning' | 'contact' | 'greeting' | 'fallback' | 'offline';
   text: string;
   steps: string[];
+  /** Lưu ý an toàn của bài được tóm tắt. */
+  note: string | null;
   lessons: ChatLesson[];
+  news: { id: number; title: string; date: string | null }[];
+  /** Trang trong website, ví dụ /tin-tuc. */
+  links: { label: string; path: string }[];
+  /** Câu hỏi gợi ý bấm được. */
+  suggestions: string[];
   offerCallback: boolean;
   supportPhone: string | null;
 }
 
-export const QUICK_QUESTIONS = ['Cài chữ to trên điện thoại', 'Cách quét mã QR an toàn', 'Gặp cuộc gọi lừa đảo thì làm sao?', 'Liên hệ hỗ trợ 1022'];
+/** Dùng khi chưa tải được gợi ý theo dữ liệu hiện hành (mất mạng). */
+export const FALLBACK_QUESTIONS = ['Gặp cuộc gọi lừa đảo thì làm sao?', 'Liên hệ hỗ trợ 1022'];
+
+export async function loadSuggestions(): Promise<string[]> {
+  const res = await apiClient.request<{ suggestions: string[] }>({ method: 'GET', path: '/chat/suggestions' });
+  return res.status === 200 && res.body.suggestions.length > 0 ? res.body.suggestions : FALLBACK_QUESTIONS;
+}
 
 /**
  * Che dãy từ 4 chữ số trở lên (OTP, số thẻ, tài khoản, điện thoại) và mật khẩu ngay trên máy người dân,
@@ -43,7 +56,11 @@ export async function askAssistant(question: string, quick: boolean): Promise<Ch
         ? res.body.error || 'Bác chờ vài phút rồi hỏi tiếp nhé.'
         : 'Trợ lý chưa trả lời được lúc này. Nếu bác nghi bị lừa, mở trang "Tôi vừa bị lừa" ngay. Cần hỏi, bác bấm số bên dưới.',
     steps: [],
+    note: null,
     lessons: [],
+    news: [],
+    links: [],
+    suggestions: [],
     offerCallback: true,
     supportPhone: null,
   };

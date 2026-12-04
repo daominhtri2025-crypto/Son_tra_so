@@ -43,7 +43,7 @@ const NAV: { title: string; items: Item[] }[] = [
   {
     title: 'Truyền thông',
     items: [
-      { tab: 'news', label: 'Bản tin Sơn Trà', description: 'Bản tin thủ công và đồng bộ từ nguồn RSS đã cấu hình.', Icon: Newspaper },
+      { tab: 'news', label: 'Bản tin Sơn Trà', description: 'Tin và dữ liệu lấy từ cổng phường, tin đăng tay, nguồn RSS.', Icon: Newspaper },
       { tab: 'hero', label: 'Ảnh trang chủ', description: 'Khung trình chiếu hiện trên trang chủ.', Icon: Image },
     ],
   },

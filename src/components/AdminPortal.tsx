@@ -12,6 +12,7 @@
  * 4. Quản lý Bản tin Sơn Trà
  */
 
+import { Pagination, usePagination } from '../shared/ui/Pagination';
 import React, { useEffect, useState, useRef } from 'react';
 import {
   Lesson,
@@ -35,6 +36,7 @@ import { GroupsAdmin } from '../features/admin/GroupsAdmin';
 import { AdminShell, AdminTab } from '../features/admin/AdminShell';
 import { AdminOverview } from '../features/admin/AdminOverview';
 import { StatCard } from '../shared/ui/StatCard';
+import { PortalSyncPanel } from '../features/admin/PortalSyncPanel';
 import { FormSection } from '../shared/ui/FormSection';
 import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
 import { PilotDashboard } from '../features/pilot/PilotDashboard';
@@ -121,6 +123,7 @@ interface AdminPortalProps {
   onAddNews: (item: NewsItem) => Promise<void>;
   onToggleNewsVisibility: (id: number) => void;
   onSyncNews?: () => Promise<any>;
+  onReloadNews: () => void;
   sessionToken?: string | null;
   learners: Learner[];
   /** Bài vừa đổi trạng thái biên tập/thẩm định (cập nhật danh sách ở App). */
@@ -148,6 +151,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onAddNews,
   onToggleNewsVisibility,
   onSyncNews,
+  onReloadNews,
   sessionToken,
   learners,
   onLessonChanged,
@@ -607,6 +611,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   };
 
   const volunteerAccounts = accounts.filter((a) => a.role === 'volunteer');
+  const pagedLearners = usePagination(learnerDetailedStats, PAGE_SIZE);
+  const pagedVolunteers = usePagination(volunteerAccounts, PAGE_SIZE);
+  const pagedVersions = usePagination(lessonVersions.filter((v) => v.lesson === showVersionHistory), 5, String(showVersionHistory));
 
   return (
     <div className="text-base">
@@ -840,7 +847,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     </tr>
                   </thead>
                   <tbody className="divide-y divide-gray-100">
-                    {learnerDetailedStats.map((l) => (
+                    {pagedLearners.items.map((l) => (
                       <tr key={l.id} className="hover:bg-gray-50/60">
                         <td className="py-3 px-3 font-bold text-gray-900 font-mono">{l.code}</td>
                         <td className="py-3 px-3">
@@ -881,6 +888,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </tbody>
                 </table>
               </div>
+              <Pagination page={pagedLearners.page} pageCount={pagedLearners.pageCount} onPage={pagedLearners.setPage} label="học viên" />
             </div>
           )}
         </div>
@@ -928,7 +936,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-100">
-                  {volunteerAccounts.map((vol) => {
+                  {pagedVolunteers.items.map((vol) => {
                     const countAsm = assessments.filter((a) => a.assessor.toLowerCase() === vol.email.toLowerCase()).length;
                     return (
                       <tr key={vol.id} className="hover:bg-gray-50/60">
@@ -986,6 +994,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </tbody>
               </table>
             </div>
+            <Pagination page={pagedVolunteers.page} pageCount={pagedVolunteers.pageCount} onPage={pagedVolunteers.setPage} label="tình nguyện viên" />
           </div>
 
           {/* Modal Thêm TNV mới */}
@@ -1713,8 +1722,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </p>
               ) : (
                 <div className="divide-y divide-gray-100 text-sm space-y-3">
-                  {lessonVersions
-                    .filter((v) => v.lesson === showVersionHistory)
+                  {pagedVersions.items
                     .map((ver) => (
                       <div key={ver.id} className="pt-3 space-y-1.5">
                         <div className="flex items-center justify-between font-semibold text-gray-800 flex-wrap gap-2">
@@ -1734,6 +1742,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         </div>
                       </div>
                     ))}
+                  <Pagination page={pagedVersions.page} pageCount={pagedVersions.pageCount} onPage={pagedVersions.setPage} label="lịch sử phiên bản" />
                 </div>
               )}
             </div>
@@ -1744,6 +1753,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* ================= TAB 4: BẢN TIN SƠN TRÀ & TỰ ĐỘNG CÀO DỮ LIỆU ================= */}
       {activeTab === 'news' && (
         <div className="space-y-6">
+          <PortalSyncPanel onNewsChanged={onReloadNews} />
           {/* Header & bộ điều khiển đồng bộ RSS/Atom */}
           <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">
