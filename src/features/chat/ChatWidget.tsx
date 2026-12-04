@@ -1,26 +1,29 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * "Hỏi trợ lý Sơn Trà Số": nút nổi góc phải và cửa sổ hỏi đáp (điện thoại: toàn màn hình). Cuộc trò chuyện chỉ
+ * "Hỏi trợ lý Sơn Trà Số": nút mở trên thanh hỗ trợ ở đáy và cửa sổ hỏi đáp (điện thoại: toàn màn hình). Cuộc trò chuyện chỉ
  * nằm trên trang đang mở. Ở chế độ Học từng bước, nút mở nằm trong thanh "Nhờ giúp" nên không có nút nổi.
  */
 
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircleQuestion, Send, X } from 'lucide-react';
 import { navigate, PATHS } from '../../shared/navigation';
+import { SupportDock } from '../support/SupportDock';
 import { ChatAnswerView, chatButton, HelpPhone, suggestionChip } from './ChatAnswerView';
 import { askAssistant, ChatAnswer, FALLBACK_QUESTIONS, loadSuggestions, maskSecrets, onOpenAssistant, saveCallbackDraft } from './chatModel';
 
 type Message = { id: number } & ({ from: 'me'; text: string; masked: boolean } | { from: 'bot'; answer: ChatAnswer });
 
 interface ChatWidgetProps {
-  /** Hiện nút nổi ở góc màn hình. */
+  /** Hiện thanh hỗ trợ (số hỗ trợ) ở đáy màn hình. */
+  dock: boolean;
+  /** Thanh hỗ trợ có nút mở trợ lý. */
   launcher: boolean;
   onOpenLesson: (lessonNo: number) => void;
   onOpenNews: (newsId: number) => void;
 }
 
-export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson, onOpenNews }) => {
+export const ChatWidget: React.FC<ChatWidgetProps> = ({ dock, launcher, onOpenLesson, onOpenNews }) => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
@@ -87,24 +90,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson, 
   const showQuick = !(last?.from === 'bot' && last.answer.suggestions.length > 0);
 
   if (!open) {
-    return launcher ? (
-      // Dải nền đặc ở đáy: chữ bài học cuộn khuất sau mép dải, không bị nút che giữa dòng.
-      <div className="chat-dock fixed inset-x-0 bottom-0 z-[45] bg-white border-t border-slate-200 px-3 py-2">
-        <div className="max-w-7xl mx-auto flex items-center justify-end gap-3">
-          <p className="hidden sm:block text-base text-gray-800">Cần hỏi thêm về bài học hay tin nhắn lạ?</p>
-          <button
-            type="button"
-            onClick={show}
-            aria-label="Hỏi trợ lý Sơn Trà Số"
-            className="min-h-[48px] px-4 rounded-full bg-ocean-800 hover:bg-ocean-900 text-white text-base font-bold inline-flex items-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
-          >
-            <MessageCircleQuestion className="w-6 h-6 shrink-0" aria-hidden="true" />
-            <span className="sm:hidden">Hỏi trợ lý</span>
-            <span className="hidden sm:inline">Hỏi trợ lý Sơn Trà Số</span>
-          </button>
-        </div>
-      </div>
-    ) : null;
+    return dock ? <SupportDock onAsk={launcher ? show : undefined} /> : null;
   }
 
   return (

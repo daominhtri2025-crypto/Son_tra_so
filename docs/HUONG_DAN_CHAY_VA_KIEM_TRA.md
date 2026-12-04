@@ -270,7 +270,7 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 
 ### A. Người dân, không cần đăng nhập
 
-- [ ] **A1. Trang chủ.** Nền sáng, màu xanh biển, nút kêu gọi màu cam. Đầu trang có: **Học từng bước**, **Tôi vừa bị lừa**, **Nhờ gọi lại**, **Quyền riêng tư**, khung **Số hỗ trợ: (0236) 1022 hoặc *1022** kèm nút **Sao chép số** (không còn liên kết gọi, không bật hộp thoại chọn ứng dụng); ba nút **A A A**. Cuối trang không còn dòng chủ website.
+- [ ] **A1. Trang chủ.** Đầu trang có hai nút cỡ chữ **Chữ to** / **Chữ rất to**, tên trang cùng nút **Đăng nhập** (hoặc cụm tài khoản) và menu chữ kèm biểu tượng không viền: **Trang chủ**, **Bài học**, **Học từng bước**, **Tin tức**, **Tôi vừa bị lừa**, **Nhờ gọi lại**. Thanh cố định ở đáy màn hình có **Số hỗ trợ: (0236) 1022 hoặc *1022**, nút **Sao chép số** (không có liên kết gọi) và nút **Hỏi trợ lý Sơn Trà Số**.
 - [ ] **A2. "Tôi là ai".** Khung "Bác/anh/chị là ai?" → bấm **Tôi là người cao tuổi**: hiện "Gợi ý cho: người cao tuổi" cùng tối đa 3 bài gợi ý và nút **Học theo từng bước (Chế độ dễ dùng)**. Nút **Chọn lại** đổi nhóm. Sau khi tải lại trang (F5) lựa chọn vẫn còn.
 - [ ] **A3. Cỡ chữ.** Đầu trang chỉ có hai nút **Chữ to** (115%, mặc định) và **Chữ rất to** (132%). Bấm **Chữ rất to**: **toàn bộ** chữ trên trang to lên; trang **không cuộn ngang** ở 360 px. Bấm **Chữ to** để về mặc định. Lựa chọn được nhớ sau F5; máy từng lưu mức 100% cũ tự chuyển sang Chữ to. Nhóm "Tôi nhìn kém" tự chuyển Chữ rất to.
 - [ ] **A4. Học không đăng nhập.** Chọn một bài (chỉ thấy 9 bài cũ lúc đầu), đọc, trả lời câu trắc nghiệm: có chấm đúng/sai, dòng "Đang học không cần tài khoản…". **F5**: tiến độ còn nguyên. Khung "An toàn số tối thiểu" cho biết phần còn lại **đang chờ thẩm định** (chưa mở).
@@ -282,7 +282,7 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 - [ ] **A6. Trang "Tôi vừa bị lừa" khi mất mạng.** Mở `http://localhost:8080/khan-cap` **khi còn mạng**, tải lại một lần (để Service Worker lưu trang). Bấm **F12 → Network → chọn "Offline"** (hoặc *Application → Service Workers → Offline*), bấm **F5**: trang vẫn mở, có thẻ số **113**, **(0236) 1022 / *1022** (tự bấm trên điện thoại), nút **Nhờ tình nguyện viên gọi lại** và ô "Số tổng đài ngân hàng của tôi" (lưu trên máy). *Chỉ hoạt động với bản đã `npm run build`, không phải `npm run dev`.* Sau khi thử, bỏ chọn Offline.
 - [ ] **A7. Nhờ gọi lại.** Bấm **Nhờ gọi lại** (`/nho-goi-lai`) → điền họ tên, số điện thoại (ví dụ `0905 111 222`), nội dung, tick đồng ý → **Gửi yêu cầu** → "Đã nhận yêu cầu". (Xem yêu cầu này ở mục 6.C, bước C7.)
 - [ ] **A8. Quyền riêng tư.** `/quyen-rieng-tu`: chính sách bằng lời dễ hiểu; khách chỉ thấy nút Đăng nhập.
-- [ ] **A9. Trợ lý hỏi đáp.** Cần đã chạy `php api\bin\migrate.php` và `npm run build`. Ở trang chủ bấm nút **Hỏi trợ lý Sơn Trà Số** ở góc phải dưới (điện thoại: **Hỏi trợ lý**; ở `/de` nút nằm trong khung **Nhờ giúp**).
+- [ ] **A9. Trợ lý hỏi đáp.** Cần đã chạy `php api\bin\migrate.php` và `npm run build`. Ở trang chủ bấm nút **Hỏi trợ lý Sơn Trà Số** trên thanh đáy, bên phải (điện thoại: **Hỏi trợ lý**; ở `/de` nút nằm trong khung **Nhờ giúp**).
   - Bấm câu hỏi nhanh **Cách quét mã QR an toàn**: có vài bước ngắn và nút **Mở bài: …** dẫn đúng bài.
   - Gõ `Tôi bị lừa chuyển tiền, mã OTP 123456`: số bị che thành **[số đã che]**, câu trả lời là **CẢNH BÁO** màu đỏ, có nút **Mở trang "Tôi vừa bị lừa"**, số **(0236) 1022 / *1022** để tự bấm kèm **Sao chép số**.
   - Gõ `Cài VNeID thế nào`: tóm tắt bài đang đăng (mục tiêu, các bước, lưu ý an toàn) và nút mở bài. Nếu bài chưa đăng, trợ lý nói trang chưa có bài và mời **Nhờ người gọi lại**.
@@ -350,7 +350,7 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 
 ### F. Hỗ trợ và lớp học (Quản trị)
 
-- [ ] **F1.** Tab **Hỗ trợ & Lớp học**: đặt "Số hỗ trợ chung" (ví dụ `0905123456`) → khung **Số hỗ trợ** trên đầu trang (F5) đổi sang số đó. Thêm một **ca trực** bao gồm giờ hiện tại → khung đổi sang số trong ca; xóa ca thì trở về số chung.
+- [ ] **F1.** Tab **Hỗ trợ & Lớp học**: đặt "Số hỗ trợ chung" (ví dụ `0905123456`) → **Số hỗ trợ** trên thanh đáy màn hình (F5) đổi sang số đó. Thêm một **ca trực** bao gồm giờ hiện tại → khung đổi sang số trong ca; xóa ca thì trở về số chung.
 - [ ] **F2.** Cùng tab: hàng đợi nhờ gọi lại (quản trị thấy mọi tổ) và lịch lớp mọi tổ.
 
 ### G. Tác vụ nền

@@ -19,15 +19,11 @@ import {
   Footprints,
   AlertTriangle,
   ShieldCheck,
-  Phone,
   PhoneIncoming,
   Home,
   BookOpen,
   Newspaper,
 } from 'lucide-react';
-import { useSupportInfo } from '../shared/support';
-import { describePhone } from '../shared/phone/phoneFormat';
-import { CopyButton, PhoneInline } from '../shared/phone/PhoneNumber';
 
 /** Trang học nằm trong phân hệ học viên nên nhân viên bấm vào thì chuyển về phân hệ đó. */
 const LEARNER_PAGES: string[] = [PATHS.home, PATHS.lessons];
@@ -45,13 +41,13 @@ const SHORTCUTS = [
 const shortcutClass = (active: boolean, danger: boolean): string => {
   const tone = danger
     ? active
-      ? 'bg-rose-700 text-white border-rose-700'
-      : 'bg-rose-50 text-rose-800 border-rose-200 hover:bg-rose-100'
+      ? 'bg-rose-700 text-white'
+      : 'bg-rose-50 text-rose-800 hover:bg-rose-100'
     : active
-      ? 'bg-ocean-100 text-ocean-900 border-ocean-300'
-      : 'bg-white text-gray-800 border-slate-200 hover:bg-ocean-50 hover:border-ocean-300';
-  // Sáu nút rộng bằng nhau: dưới 1024 px là lưới 3 cột (điện thoại để biểu tượng trên chữ), từ 1024 px nằm một hàng.
-  return `min-h-[56px] sm:min-h-[48px] px-1 sm:px-3 lg:px-1 py-1 text-center sm:text-left lg:text-center rounded-xl border font-bold text-sm leading-tight flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 lg:gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${tone}`;
+      ? 'bg-ocean-100 text-ocean-900'
+      : 'text-gray-800 hover:bg-slate-100 hover:text-ocean-900';
+  // Sáu mục rộng bằng nhau: dưới 1024 px là lưới 3 cột (điện thoại để biểu tượng trên chữ), từ 1024 px nằm một hàng.
+  return `min-h-[56px] sm:min-h-[48px] px-1 sm:px-3 lg:px-1 py-1 text-center sm:text-left lg:text-center rounded-full font-bold text-sm leading-tight flex flex-col sm:flex-row items-center justify-center gap-1 sm:gap-2 lg:gap-1.5 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${tone}`;
 };
 
 interface HeaderProps {
@@ -66,8 +62,6 @@ interface HeaderProps {
   path: string;
   /** Đang đứng ở trang làm việc của chính tài khoản. */
   portalOpen: boolean;
-  /** Chế độ Học từng bước đã có số ở khung cuối màn hình, không lặp lại trên đầu trang. */
-  hideSupportNumber?: boolean;
 }
 
 const ROLE_NAME: Record<Role, string> = {
@@ -120,9 +114,7 @@ export const Header: React.FC<HeaderProps> = ({
   onFontScale,
   portalOpen,
   path,
-  hideSupportNumber = false,
 }) => {
-  const { phone: supportPhone } = useSupportInfo();
   return (
     <>
       <header
@@ -154,7 +146,7 @@ export const Header: React.FC<HeaderProps> = ({
       </div>
 
       <div className="max-w-7xl mx-auto px-3 sm:px-4 py-3">
-        <div className="flex flex-col md:flex-row md:flex-wrap md:items-center md:justify-between gap-3">
+        <div className="flex flex-wrap items-center justify-between gap-3">
           {/* Logo & Title: bấm để về giao diện học viên (kể cả với quản trị viên, tình nguyện viên) */}
           <button
             type="button"
@@ -162,7 +154,7 @@ export const Header: React.FC<HeaderProps> = ({
               navigate(PATHS.home);
               onSelectRole('learner');
             }}
-            className="flex items-center gap-3 text-left rounded-xl md:flex-1 md:basis-64 focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-700"
+            className="flex flex-1 basis-52 items-center gap-3 text-left rounded-xl focus:outline-none focus-visible:ring-2 focus-visible:ring-ocean-700"
             title="Về giao diện học viên"
             aria-label="Về giao diện học viên"
           >
@@ -173,25 +165,9 @@ export const Header: React.FC<HeaderProps> = ({
             </span>
           </button>
 
-          {/* Thông tin phiên đăng nhập */}
-          {/* Đã đăng nhập thì cụm tài khoản rộng: màn hình lớn để số hỗ trợ lên cạnh logo, tài khoản xuống hàng dưới. */}
-          <div className={`flex flex-wrap items-center gap-2 md:ml-auto md:justify-end ${currentUser ? 'lg:contents' : ''}`}>
-          {/* Số hỗ trợ để người dân tự bấm trên điện thoại: khung gọn đúng theo nội dung, số và nút thẳng hàng */}
-          {!hideSupportNumber && (
-            <div className={`order-last ${currentUser ? 'md:order-first lg:order-none' : 'md:order-first'} flex flex-wrap items-center justify-between gap-x-3 gap-y-1 w-full md:w-auto rounded-xl bg-ocean-50 border border-ocean-200 py-1 pl-3 pr-1 text-sm text-gray-900`}>
-              <span className="flex items-center gap-2 flex-1 basis-[10rem] md:basis-auto">
-                <Phone className="w-4 h-4 shrink-0" aria-hidden="true" />
-                <span>
-                  <span className="block md:inline">Số hỗ trợ: </span>
-                  <PhoneInline phone={supportPhone} />
-                </span>
-              </span>
-              <CopyButton value={describePhone(supportPhone).copyValue} className="grow md:grow-0 whitespace-nowrap" />
-            </div>
-          )}
           {/* Thông tin tài khoản & Đăng nhập/Đăng xuất */}
           {currentUser ? (
-            <div className="flex flex-wrap items-center gap-2 lg:ml-auto bg-ocean-50 px-3 py-1.5 rounded-xl border border-ocean-200 text-sm">
+            <div className="flex flex-wrap items-center gap-2 ml-auto bg-ocean-50 px-3 py-1.5 rounded-xl text-sm">
               <div className="flex items-center gap-1.5">
                 <User className="w-3.5 h-3.5 text-ocean-800" />
                 <div className="leading-tight">
@@ -238,11 +214,10 @@ export const Header: React.FC<HeaderProps> = ({
               <span>Đăng nhập</span>
             </button>
           )}
-          </div>
         </div>
 
         {/* Menu chức năng: trang chủ, bài học, học từng bước, tin tức, khẩn cấp, nhờ gọi lại */}
-        <nav aria-label="Lối tắt" className="mt-3 grid grid-cols-3 lg:grid-cols-6 gap-2">
+        <nav aria-label="Lối tắt" className="mt-2 grid grid-cols-3 lg:grid-cols-6 gap-1">
           {SHORTCUTS.map(({ path: to, label, Icon, danger }) => {
             const active =
               to === PATHS.home

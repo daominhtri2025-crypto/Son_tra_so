@@ -580,7 +580,6 @@ export default function App() {
         fontScale={fontScale}
         onFontScale={setFontScale}
         portalOpen={!deniedAttempt && currentRole === currentUser?.role && !easyPath && !([PATHS.emergency, PATHS.privacy, PATHS.callback, PATHS.cardLogin, PATHS.schedule, PATHS.directory, PATHS.news] as string[]).includes(path)}
-        hideSupportNumber={easyPath}
       />
 
       {notice && (
@@ -814,13 +813,14 @@ export default function App() {
       )}
 
       <ChatWidget
+        dock={!easyPath}
         launcher={chatLauncher}
         onOpenLesson={openFromAssistant}
         onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
       />
 
-      {/* Chừa chỗ cho nút trợ lý để không che chân trang. */}
-      <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${chatLauncher ? 'pb-28' : ''}`}>
+      {/* Chừa chỗ cho thanh hỗ trợ để không che chân trang. */}
+      <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${easyPath ? '' : 'pb-40 md:pb-28'}`}>
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <p className="font-bold text-ocean-900">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</p>
           <div className="flex items-center gap-2 flex-wrap justify-center">

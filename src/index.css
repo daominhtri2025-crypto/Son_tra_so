@@ -91,7 +91,12 @@ body {
 
 /* Dải trợ lý ở đáy: ô đang chọn bằng bàn phím và chỗ cuộn tới không nằm khuất sau dải. */
 html:has(.chat-dock) {
-  scroll-padding-bottom: 6rem;
+  scroll-padding-bottom: 9rem;
+}
+@media (min-width: 768px) {
+  html:has(.chat-dock) {
+    scroll-padding-bottom: 6rem;
+  }
 }
 
 /* In thẻ học viên: chỉ in khung #print-card, đúng cỡ thẻ ngang. */
