@@ -78,7 +78,7 @@ export const PhoneCard: React.FC<{ label: string; phone: string; note?: string; 
 }) => {
   const { primary, alternative, copyValue } = describePhone(phone);
   return (
-    <div className={`rounded-2xl border-4 p-4 flex flex-col gap-2 ${TONES[tone]}`}>
+    <div className={`rounded-2xl border-2 p-4 flex flex-col gap-2 ${TONES[tone]}`}>
       <p className="text-lg font-bold text-gray-900 flex items-center gap-2">
         <Phone className="w-6 h-6 shrink-0" aria-hidden="true" /> {label}
       </p>
