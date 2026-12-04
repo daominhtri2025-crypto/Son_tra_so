@@ -17,6 +17,9 @@ import { ProfileSettingsModal } from './components/ProfileSettingsModal';
 import { HeroSlider } from './components/HeroSlider';
 import { HomeHero, VolunteerInvite } from './features/home/HomeHero';
 import { PathwayCards } from './features/home/PathwayCards';
+import { QuickLinks } from './features/home/QuickLinks';
+import { SchedulePage } from './features/portal/SchedulePage';
+import { DirectoryPage } from './features/portal/DirectoryPage';
 import { NewsDetailModal } from './components/NewsDetailModal';
 import { apiClient } from './services/apiClient';
 import { mergeProgress } from './utils/rules';
@@ -543,6 +546,11 @@ export default function App() {
     else throw new Error(res.body.error || 'Không đăng được bài viết.');
   };
 
+  const reloadNews = async () => {
+    const res = await apiClient.request<{ news: NewsItem[] }>({ method: 'GET', path: '/news' });
+    if (res.status === 200) setNews(res.body.news);
+  };
+
   const handleSyncNews = async () => {
     const res = await apiClient.request<{ items: NewsItem[]; message: string }>({ method: 'POST', path: '/admin/news/sync', body: {} });
     if (res.status === 200) {
@@ -565,7 +573,7 @@ export default function App() {
         onOpenProfileSettings={() => setIsProfileSettingsOpen(true)}
         fontScale={fontScale}
         onFontScale={setFontScale}
-        portalOpen={!deniedAttempt && currentRole === currentUser?.role && !easyPath && !([PATHS.emergency, PATHS.privacy, PATHS.callback, PATHS.cardLogin] as string[]).includes(path)}
+        portalOpen={!deniedAttempt && currentRole === currentUser?.role && !easyPath && !([PATHS.emergency, PATHS.privacy, PATHS.callback, PATHS.cardLogin, PATHS.schedule, PATHS.directory] as string[]).includes(path)}
         hideSupportNumber={easyPath}
       />
 
@@ -607,6 +615,10 @@ export default function App() {
               navigate(PATHS.home);
             }}
           />
+        ) : path === PATHS.schedule ? (
+          <SchedulePage />
+        ) : path === PATHS.directory ? (
+          <DirectoryPage />
         ) : path === PATHS.callback ? (
           <CallbackForm currentUser={currentUser} />
         ) : path === PATHS.cardLogin ? (
@@ -639,18 +651,14 @@ export default function App() {
             {currentRole === 'learner' && (
               <div className="space-y-6">
                 {showHome && (
-                  <HomeHero
-                    media={
-                      isGuest && heroSlides.length > 0 ? (
-                        <HeroSlider
-                          slides={heroSlides}
-                          onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
-                          onOpenLesson={openLesson}
-                        />
-                      ) : undefined
-                    }
+                  <HeroSlider
+                    slides={heroSlides}
+                    onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
+                    onOpenLesson={openLesson}
                   />
                 )}
+                {showHome && <QuickLinks />}
+                {showHome && <HomeHero />}
                 {showHome && <PathwayCards lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />}
                 {isGuest && (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl border border-gray-300 p-4">
@@ -754,6 +762,7 @@ export default function App() {
                 onAddNews={handleAddNews}
                 onToggleNewsVisibility={handleToggleNewsVisibility}
                 onSyncNews={handleSyncNews}
+                onReloadNews={reloadNews}
                 sessionToken={sessionToken}
                 learners={learners}
                 onLessonChanged={(lesson) => setLessons((prev) => upsertBy(prev, lesson, 'lesson'))}
@@ -815,9 +824,19 @@ export default function App() {
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
           <p className="font-bold text-ocean-900">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</p>
           <div className="flex items-center gap-2 flex-wrap justify-center">
-            <a href={PATHS.privacy} className="underline hover:text-ocean-800 min-h-[48px] inline-flex items-center">
-              Quyền riêng tư
-            </a>
+            {([[PATHS.schedule, 'Lịch công tác'], [PATHS.directory, 'Danh bạ điện thoại'], [PATHS.privacy, 'Quyền riêng tư']] as const).map(([href, label]) => (
+              <a
+                key={href}
+                href={href}
+                onClick={(e) => {
+                  e.preventDefault();
+                  navigate(href);
+                }}
+                className="underline hover:text-ocean-800 min-h-[48px] inline-flex items-center px-1"
+              >
+                {label}
+              </a>
+            ))}
             <span aria-hidden="true">·</span>
             <span>Đồng hành cùng người dân phường Sơn Trà</span>
             <Heart className="w-4 h-4 text-rose-600 fill-rose-600" aria-hidden="true" />

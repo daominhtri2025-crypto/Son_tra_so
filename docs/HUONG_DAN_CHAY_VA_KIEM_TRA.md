@@ -298,7 +298,12 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
   - Windows → *Settings → Ease of Access → Display → Show animations* = **Off**, tải lại trang: không còn chuyển động.
 
 - [ ] **A11. Chỉnh theo nhận xét.** Nút **Hỏi trợ lý** nằm trong dải riêng sát đáy, không đè chữ; bài chưa có video chỉ có một dòng ghi chú; đóng hộp thêm/sửa bài khi đã gõ thì hỏi lại; bấm lưu thì nút khóa và ghi "Đang lưu…".
-- [ ] **A12. Phê duyệt hàng loạt bài chưa đăng.** Xem trước (không đổi gì): `php apiinpprove_pending.php --admin=admin@sontra.local`. Phê duyệt và đăng: thêm `--yes` (sao lưu CSDL trước). Phần cơ quan chưa tự xác nhận được ghi **"Admin duyệt, chưa có xác nhận của cơ quan chuyên môn"** trong yêu cầu thẩm định và nhật ký. Bài khóa nòng cốt (#26–#29) chỉ tình nguyện viên, người thẩm định và Quản trị thấy.
+- [ ] **A12. Phê duyệt hàng loạt bài chưa đăng.** Xem trước (không đổi gì): `php api/bin/approve_pending.php --admin=admin@sontra.local`. Phê duyệt và đăng: thêm `--yes` (sao lưu CSDL trước). Phần cơ quan chưa tự xác nhận được ghi **"Admin duyệt, chưa có xác nhận của cơ quan chuyên môn"** trong yêu cầu thẩm định và nhật ký. Bài khóa nòng cốt (#26–#29) chỉ tình nguyện viên, người thẩm định và Quản trị thấy.
+- [ ] **A13. Ảnh trang chủ và lối tắt.** Trang chủ có khung 3 ảnh Sơn Trà (nút trước, sau, chấm, nút dừng; tự chuyển 7 giây, dừng khi rê chuột, không tự chuyển khi Windows tắt hiệu ứng) và 4 lối tắt: **Dịch vụ công trực tuyến**, **Thủ tục hành chính** (mở trang thành phố), **Lịch công tác**, **Danh bạ điện thoại**. Quản trị thay ảnh ở tab **Ảnh trang chủ**.
+- [ ] **A14. Lịch công tác, Danh bạ, Tin nổi bật.** `/lich-cong-tac` ghi nguồn, giờ cập nhật, nút **Mở tệp lịch** và **Bài gốc**. `/danh-ba` tìm không dấu ("cong an"), chỉ có **Sao chép số**. Mục **Tin nổi bật** cuối trang chủ: ảnh, ngày, nguồn UBND phường, **Đọc bài gốc**.
+- [ ] **A15. Lấy dữ liệu từ cổng phường.** Quản trị → **Bản tin Sơn Trà** → khung **Dữ liệu từ Cổng phường Sơn Trà** → **Lấy dữ liệu ngay**: hiện kết quả thật từng nguồn. Bỏ tick **Hiện số điện thoại di động** thì Danh bạ chỉ còn tên và chức vụ. Tin không muốn hiện thì bấm ẩn trong danh sách tin.
+  - Dòng lệnh: `php api/bin/portal_sync.php`. Muốn máy chủ tự lấy mỗi 6 giờ: đặt `PORTAL_SYNC_ENABLED=true` trong `api/.env` và chạy cron `api/bin/jobs.php`.
+  - Ảnh được thu nhỏ và nén WebP khi PHP bật extension `gd`; không bật thì giữ ảnh gốc.
 
 ### B. Học viên có thẻ QR hoặc số điện thoại
 
@@ -400,6 +405,8 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 **Giao diện theo Stitch và hiệu ứng tương tác** (CSDL mới 9 migration, Chrome tự động hóa): **433 kiểm thử API đạt**; 37 kiểm tra bố cục mới (1440, 1280, 768, 390 px, chữ 100% và 132%) và 36 kiểm tra hiệu ứng đạt, gồm chế độ giảm chuyển động; chạy lại 81, 99 và 42 kiểm tra của các phần trước đều đạt; axe-core **0 vi phạm**, không cuộn ngang. Chưa thử điện thoại thật, Firefox, Safari; chưa thử đồng bộ RSS với nguồn thật.
 
 **Phê duyệt dữ liệu Giai đoạn 1 và chỉnh giao diện theo nhận xét:** trên CSDL local của máy đã phê duyệt 24 bài bằng lệnh ở A12 (đã sao lưu trước), 33 bài đã đăng, người dân thấy 29. **436 kiểm thử API đạt**; 27 kiểm tra mới và các bộ trước (37, 36, 81, 99, 42) đạt; axe-core **0 vi phạm**. 24 bài này **chưa được cơ quan chuyên môn xác nhận**: trước khi đưa lên trang công khai cần Công an phường, ngân hàng, Trạm y tế rà soát, và 24 bài này chưa có ảnh Android.
+
+**Ảnh trang chủ, Lịch công tác, Danh bạ, Tin nổi bật** (migration 0010): **454 kiểm thử API đạt** (dùng cổng giả, không gọi mạng); lấy thật từ sontra.danang.gov.vn được 10 lịch, 20 người, 8 tin; 77 kiểm tra trình duyệt mới và các bộ trước đạt; axe-core **0 vi phạm**, không cuộn ngang. Cổng phường không có tệp robots.txt và không thấy điều khoản dùng lại nội dung, ảnh: **nên xin phường đồng ý bằng văn bản trước khi đưa lên trang công khai**. Cổng đổi bố cục thì việc lấy sẽ báo lỗi và giữ bản cũ.
 
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 

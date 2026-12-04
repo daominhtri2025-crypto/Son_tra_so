@@ -257,6 +257,7 @@ final class NewsService
             'content' => $row['content'],
             'source_url' => $row['source_url'],
             'image_url' => $row['image_url'],
+            'gallery' => json_decode((string) ($row['gallery_json'] ?? ''), true) ?: [],
             'source' => $row['source'],
             'status' => 'published',
             'crawled_at' => Clock::toIso($row['crawled_at'] ?? null),

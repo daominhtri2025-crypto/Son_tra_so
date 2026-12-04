@@ -8,6 +8,7 @@ declare(strict_types=1);
  */
 
 require __DIR__ . '/../bootstrap.php';
+require __DIR__ . '/portal_fixtures.php';
 
 use SonTra\Domain\Rules;
 use SonTra\Http\Container;
@@ -120,7 +121,7 @@ $pdo->exec('SET FOREIGN_KEY_CHECKS = 0');
 foreach (['password_resets', 'sessions', 'rate_limits', 'learner_progress', 'assessments', 'lesson_versions', 'lessons', 'news', 'hero_slides', 'site_settings',
     'login_cards', 'learner_profiles', 'volunteer_groups', 'audit_log', 'lesson_published', 'lesson_steps', 'lesson_variants',
     'review_requests', 'support_requests', 'support_shifts', 'class_registrations', 'class_sessions', 'confidence_ratings',
-    'competency_results', 'assessment_sessions', 'bundle_lessons', 'residential_groups', 'chat_questions', 'accounts'] as $t) {
+    'competency_results', 'assessment_sessions', 'bundle_lessons', 'residential_groups', 'chat_questions', 'portal_snapshots', 'accounts'] as $t) {
     $pdo->exec("TRUNCATE TABLE {$t}");
 }
 $pdo->exec('SET FOREIGN_KEY_CHECKS = 1');
@@ -137,6 +138,8 @@ $router = new Router();
 $container = new Container();
 $mailer = new FakeMailer();
 $container->override(Mailer::class, $mailer);
+$portal = new FakePortalFetcher();
+$container->override(\SonTra\Support\PageFetcher::class, $portal);
 // Không gọi mạng trong kiểm thử: mọi mật khẩu được coi là chưa bị rò rỉ, trừ khi kiểm thử nói khác.
 $breach = new PasswordBreachChecker(static fn(string $prefix): ?string => '');
 $container->override(PasswordBreachChecker::class, $breach);
@@ -455,6 +458,7 @@ require __DIR__ . '/community_privacy_test.php'; // B1, B2, B10
 require __DIR__ . '/editorial_support_test.php'; // Q3, hỗ trợ, lớp học, jobs
 require __DIR__ . '/pilot_phase1_test.php'; // Giai đoạn 1: khung năng lực, phiếu trước–sau, in thẻ hàng loạt, chỉ số a/b/c
 require __DIR__ . '/chat_test.php'; // Trợ lý hỏi đáp
+require __DIR__ . '/portal_test.php'; // Lịch công tác, danh bạ, tin từ cổng phường
 
 // ----------------------------------------------------------------- Kết quả
 echo "\n" . ($failures === [] ? "TẤT CẢ ĐẠT" : "CÓ LỖI") . ": {$passes} đạt, " . count($failures) . " lỗi.\n";

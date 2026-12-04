@@ -35,6 +35,7 @@ import { LessonContent } from '../features/learn/LessonSteps';
 import { useVideoState } from '../features/learn/videoAvailability';
 import { ShareLesson } from '../features/learn/ShareLesson';
 import { NewsDetailModal } from './NewsDetailModal';
+import { NewsCard } from '../features/news/NewsCard';
 import { ProgressBar } from '../shared/ui/ProgressBar';
 
 interface LearnerPortalProps {
@@ -62,6 +63,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const currentLearnerId = currentUser?.id || GUEST_LEARNER_ID;
 
   const [openNews, setOpenNews] = useState<NewsItem | null>(null);
+  const [newsLimit, setNewsLimit] = useState(6);
+  const visibleNews = news.filter((n) => n.hidden === 0);
   // Drawer danh sách bài trên điện thoại (không ảnh hưởng bố cục máy tính)
   const [drawerOpen, setDrawerOpen] = useState<boolean>(false);
   // Các miền đang mở (accordion); mặc định tất cả thu gọn
@@ -830,70 +833,19 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
-          {news
-            .filter((n) => n.hidden === 0)
-            .map((item) => (
-              <div
-                key={item.id}
-                className="rounded-3xl border border-gray-200 bg-white hover:border-ocean-300 transition shadow-sm flex flex-col justify-between overflow-hidden"
-              >
-                {item.image_url && (
-                  <div className="h-44 w-full bg-gray-100 overflow-hidden relative">
-                    <img
-                      src={item.image_url}
-                      alt={item.title}
-                      className="w-full h-full object-cover"
-                      onError={(e) => {
-                        (e.target as HTMLElement).style.display = 'none';
-                      }}
-                    />
-                    <div className="absolute top-2.5 left-2.5">
-                      <span className="bg-ocean-800/90 backdrop-blur-xs text-white text-sm font-bold px-2.5 py-1 rounded-lg">
-                        {item.source === 'sontra_gov' ? 'sontra.danang.gov.vn' : 'Bản tin chính thức'}
-                      </span>
-                    </div>
-                  </div>
-                )}
-
-                <div className="p-5 space-y-2.5 flex-1">
-                  {!item.image_url && (
-                    <span className="text-sm font-semibold text-ocean-800 bg-ocean-100 px-2.5 py-0.5 rounded-md inline-block">
-                      {item.source === 'sontra_gov' ? 'Cổng TTĐT Sơn Trà' : 'Thông báo chính thức'}
-                    </span>
-                  )}
-                  <h4 className="font-bold text-gray-900 text-base sm:text-lg leading-snug">
-                    {item.title}
-                  </h4>
-                  <p className="text-sm text-gray-600 line-clamp-3 leading-relaxed">
-                    {item.summary}
-                  </p>
-                </div>
-
-                <div className="p-5 pt-3 border-t border-gray-100 flex items-center justify-between text-sm text-gray-500">
-                  <span className="font-mono">Nguồn: UBND phường Sơn Trà</span>
-                  <div className="flex items-center gap-3">
-                    <button
-                      type="button"
-                      onClick={() => setOpenNews(item)}
-                      className="min-h-[44px] px-3 py-2 text-ocean-700 font-bold hover:underline flex items-center gap-1"
-                    >
-                      Đọc bài viết <ChevronRight className="w-3.5 h-3.5" />
-                    </button>
-                    {item.source_url && (
-                      <a
-                        href={item.source_url}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="text-sm text-gray-500 hover:underline min-h-[44px] flex items-center"
-                      >
-                        Trang nguồn
-                      </a>
-                    )}
-                  </div>
-                </div>
-              </div>
-            ))}
+          {visibleNews.slice(0, newsLimit).map((item) => (
+            <NewsCard key={item.id} item={item} onOpen={() => setOpenNews(item)} />
+          ))}
         </div>
+        {visibleNews.length > newsLimit && (
+          <button
+            type="button"
+            onClick={() => setNewsLimit((n) => n + 6)}
+            className="mx-auto min-h-[48px] px-5 rounded-xl border border-slate-300 bg-white hover:bg-ocean-50 text-gray-900 font-bold block"
+          >
+            Xem thêm tin ({visibleNews.length - newsLimit})
+          </button>
+        )}
         {openNews && <NewsDetailModal item={openNews} onClose={() => setOpenNews(null)} />}
       </section>
     </div>

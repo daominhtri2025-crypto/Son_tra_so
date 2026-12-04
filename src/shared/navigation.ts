@@ -40,6 +40,8 @@ export const PATHS = {
   privacy: '/quyen-rieng-tu',
   cardLogin: '/dang-nhap',
   callback: '/nho-goi-lai',
+  schedule: '/lich-cong-tac',
+  directory: '/danh-ba',
   /** Đường dẫn riêng của từng bài để chia sẻ vào nhóm Zalo: /bai/<số bài>. */
   lesson: '/bai',
 } as const;

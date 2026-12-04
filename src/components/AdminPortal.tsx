@@ -35,6 +35,7 @@ import { GroupsAdmin } from '../features/admin/GroupsAdmin';
 import { AdminShell, AdminTab } from '../features/admin/AdminShell';
 import { AdminOverview } from '../features/admin/AdminOverview';
 import { StatCard } from '../shared/ui/StatCard';
+import { PortalSyncPanel } from '../features/admin/PortalSyncPanel';
 import { FormSection } from '../shared/ui/FormSection';
 import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
 import { PilotDashboard } from '../features/pilot/PilotDashboard';
@@ -121,6 +122,7 @@ interface AdminPortalProps {
   onAddNews: (item: NewsItem) => Promise<void>;
   onToggleNewsVisibility: (id: number) => void;
   onSyncNews?: () => Promise<any>;
+  onReloadNews: () => void;
   sessionToken?: string | null;
   learners: Learner[];
   /** Bài vừa đổi trạng thái biên tập/thẩm định (cập nhật danh sách ở App). */
@@ -148,6 +150,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   onAddNews,
   onToggleNewsVisibility,
   onSyncNews,
+  onReloadNews,
   sessionToken,
   learners,
   onLessonChanged,
@@ -1744,6 +1747,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* ================= TAB 4: BẢN TIN SƠN TRÀ & TỰ ĐỘNG CÀO DỮ LIỆU ================= */}
       {activeTab === 'news' && (
         <div className="space-y-6">
+          <PortalSyncPanel onNewsChanged={onReloadNews} />
           {/* Header & bộ điều khiển đồng bộ RSS/Atom */}
           <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-5">
             <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-4">

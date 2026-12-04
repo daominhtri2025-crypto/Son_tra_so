@@ -175,6 +175,8 @@ export interface NewsItem {
   content: string;
   source_url?: string;
   image_url?: string;
+  /** Ảnh trong bài, lấy kèm tin từ cổng phường. */
+  gallery?: string[];
   source?: 'sontra_gov' | 'manual' | 'feed';
   status?: 'published' | 'pending' | 'draft';
   crawled_at?: string;

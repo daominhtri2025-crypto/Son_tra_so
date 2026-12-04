@@ -1,8 +1,7 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * Lời chào đầu trang chủ và hai lối đi chính của người dân. Ảnh bên cạnh là khung trình chiếu do quản trị đăng
- * (không có ảnh thì phần chữ chiếm cả hàng, không dùng ảnh minh họa giả).
+ * Lời chào đầu trang chủ và hai lối đi chính của người dân.
  */
 
 import React from 'react';
@@ -12,9 +11,9 @@ import { navigate, PATHS } from '../../shared/navigation';
 const action =
   'min-h-[52px] px-5 rounded-xl font-bold text-base inline-flex items-center justify-center gap-2 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400';
 
-export const HomeHero: React.FC<{ media?: React.ReactNode }> = ({ media }) => (
-  <section aria-labelledby="home-title" className={`rounded-3xl bg-white border border-slate-200 p-5 sm:p-8 grid gap-6 items-center ${media ? 'lg:grid-cols-2' : ''}`}>
-    <div className="space-y-4 max-w-2xl">
+export const HomeHero: React.FC = () => (
+  <section aria-labelledby="home-title" className="rounded-3xl bg-white border border-slate-200 p-5 sm:p-8">
+    <div className="space-y-4 max-w-3xl">
       <p className="inline-block rounded-full bg-ocean-100 text-ocean-900 text-sm font-bold px-3 py-1">Học kỹ năng số cùng phường Sơn Trà</p>
       <h2 id="home-title" className="text-3xl font-black leading-tight text-gray-900">
         Chuyển đổi số bắt đầu từ những điều nhỏ nhất
@@ -29,7 +28,6 @@ export const HomeHero: React.FC<{ media?: React.ReactNode }> = ({ media }) => (
         </button>
       </div>
     </div>
-    {media && <div className="min-w-0">{media}</div>}
   </section>
 );
 

@@ -5,6 +5,7 @@
  * trong miền đi từ cơ bản đến nâng cao; cùng một kiểu tìm kiếm (gõ có dấu hay không dấu đều được).
  */
 
+import { fold } from '../../shared/text';
 import { Lesson } from '../../types';
 import { AREAS, findArea, LEARNING_ORDER } from '../../data/areas';
 import { GROUPS_META } from '../../data/groups';
@@ -57,9 +58,6 @@ export function areaLabelOf(lesson: Lesson): string {
   if (area) return sectionLabel({ code: area.code, title: area.name });
   return GROUPS_META.find((g) => g.id === lesson.group_no)?.name ?? 'Bài học';
 }
-
-const fold = (text: string): string =>
-  text.toLowerCase().normalize('NFD').replace(/\p{M}/gu, '').replace(/đ/g, 'd');
 
 /** Mọi từ trong ô tìm đều phải có trong tên, nội dung hoặc mục tiêu của bài. */
 export function matchesQuery(lesson: Lesson, query: string): boolean {

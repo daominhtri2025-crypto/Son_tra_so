@@ -143,14 +143,14 @@ final class HeroService
         return $fields;
     }
 
-    /** Ảnh: đường dẫn tải lên (/uploads/media/...) hoặc http(s). */
+    /** Ảnh: đường dẫn tải lên (/uploads/media/...), ảnh đi kèm ứng dụng (/slides/...) hoặc http(s). */
     private function imageUrl(mixed $value): string
     {
         if (!is_string($value) || trim($value) === '') {
             throw new HttpException(400, 'Ảnh minh họa là bắt buộc. Hãy tải ảnh lên hoặc dán đường dẫn ảnh.');
         }
         $url = trim($value);
-        if (str_starts_with($url, '/uploads/media/')) {
+        if (str_starts_with($url, '/uploads/media/') || preg_match('#^/slides/[A-Za-z0-9._-]+$#', $url) === 1) {
             return mb_substr($url, 0, 500);
         }
         return Validator::httpUrl($url, 'Ảnh minh họa', true) ?? '';
