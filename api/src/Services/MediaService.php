@@ -41,7 +41,7 @@ final class MediaService
         $ext = self::detectExtension($kind, $head);
         if ($ext === null) {
             throw new HttpException(400, match ($kind) {
-                'image' => 'Định dạng ảnh không được hỗ trợ. Chỉ chấp nhận JPG, PNG hoặc WebP.',
+                'image' => 'Định dạng ảnh không được hỗ trợ. Chỉ chấp nhận JPG, PNG, WebP hoặc GIF.',
                 'evidence' => 'Minh chứng phải là ảnh (JPG, PNG, WebP) hoặc tệp PDF.',
                 default => 'Định dạng âm thanh không được hỗ trợ. Chỉ chấp nhận MP3, M4A, WAV hoặc OGG.',
             });
@@ -73,7 +73,8 @@ final class MediaService
     public static function detectExtension(string $kind, string $head): ?string
     {
         if ($kind === 'image') {
-            return self::detectImage($head);
+            // GIF chỉ nhận cho ảnh bài học (ảnh động minh họa thao tác); minh chứng thẩm định giữ ảnh tĩnh hoặc PDF.
+            return str_starts_with($head, 'GIF87a') || str_starts_with($head, 'GIF89a') ? 'gif' : self::detectImage($head);
         }
         if ($kind === 'evidence') {
             // Văn bản xác nhận của cơ quan thẩm định: ảnh chụp hoặc PDF.

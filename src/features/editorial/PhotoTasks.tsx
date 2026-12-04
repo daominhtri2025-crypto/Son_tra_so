@@ -130,7 +130,7 @@ export const PhotoTasks: React.FC = () => {
         </button>
       </div>
       <p className="text-sm text-gray-800">
-        Chụp trên điện thoại Android thật. Che tên, số điện thoại, số tài khoản, số căn cước trước khi tải lên. Ảnh tự nén WebP rộng tối đa 720 px.
+        Chụp trên điện thoại Android thật. Che tên, số điện thoại, số tài khoản, số căn cước trước khi tải lên. Ảnh tự nén WebP rộng tối đa 720 px; ảnh động GIF được giữ nguyên, tối đa 5 MB.
         Ghi mô tả ngắn cho người dùng trình đọc màn hình (để trống thì dùng nội dung cần chụp).
       </p>
       {message && (
