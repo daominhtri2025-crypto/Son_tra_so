@@ -15,6 +15,8 @@ import { LoginModal } from './components/LoginModal';
 import { ForcedChangePasswordModal } from './components/ForcedChangePasswordModal';
 import { ProfileSettingsModal } from './components/ProfileSettingsModal';
 import { HeroSlider } from './components/HeroSlider';
+import { HomeHero, VolunteerInvite } from './features/home/HomeHero';
+import { PathwayCards } from './features/home/PathwayCards';
 import { NewsDetailModal } from './components/NewsDetailModal';
 import { apiClient } from './services/apiClient';
 import { mergeProgress } from './utils/rules';
@@ -333,6 +335,8 @@ export default function App() {
   };
 
   const isGuest = !currentUser;
+  // Lời chào và lộ trình chỉ nằm ở trang chủ của người dân; mở thẳng một bài thì vào bài ngay.
+  const showHome = path === PATHS.home && (!currentUser || currentUser.role === 'learner');
   const learnerProgress = isGuest ? guestProgress : progress;
   const onLearnerProgress = (updated: LearnerProgress) =>
     isGuest ? updateGuest(updated.lesson, { read: updated.read, done: updated.done }) : handleUpdateProgress(updated);
@@ -548,6 +552,7 @@ export default function App() {
   return (
     <div className="min-h-screen bg-sand-50 flex flex-col font-sans text-base">
       <Header
+        path={path}
         currentUser={currentUser}
         onSelectRole={handleSelectRole}
         onOpenLogin={() => setIsLoginModalOpen(true)}
@@ -628,13 +633,20 @@ export default function App() {
           <Suspense fallback={<p className="text-center text-gray-700 py-16">Đang tải…</p>}>
             {currentRole === 'learner' && (
               <div className="space-y-6">
-                {isGuest && heroSlides.length > 0 && (
-                  <HeroSlider
-                    slides={heroSlides}
-                    onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
-                    onOpenLesson={openLesson}
+                {showHome && (
+                  <HomeHero
+                    media={
+                      isGuest && heroSlides.length > 0 ? (
+                        <HeroSlider
+                          slides={heroSlides}
+                          onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
+                          onOpenLesson={openLesson}
+                        />
+                      ) : undefined
+                    }
                   />
                 )}
+                {showHome && <PathwayCards lessons={learnerLessons} progress={learnerProgress} onOpenLesson={openLesson} />}
                 {isGuest && (
                   <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 bg-white rounded-3xl border border-gray-300 p-4">
                     <p className="text-base text-gray-800">
@@ -665,6 +677,7 @@ export default function App() {
                   focusLessonNo={focusLessonNo}
                   onAskHelp={(no) => navigate(`${PATHS.callback}?bai=${no}`)}
                 />
+                {showHome && <VolunteerInvite />}
               </div>
             )}
             {currentRole === 'volunteer' && (
@@ -793,18 +806,16 @@ export default function App() {
       <ChatWidget launcher={chatLauncher} onOpenLesson={openFromAssistant} />
 
       {/* Chừa chỗ cho nút trợ lý để không che chân trang. */}
-      <footer className={`bg-ocean-950 text-ocean-100 py-6 border-t-4 border-amber-400 mt-12 text-sm ${chatLauncher ? 'pb-24' : ''}`}>
+      <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${chatLauncher ? 'pb-24' : ''}`}>
         <div className="max-w-7xl mx-auto px-4 flex flex-col sm:flex-row items-center justify-between gap-3 text-center sm:text-left">
-          <div>
-            <div className="font-bold text-white">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</div>
-          </div>
+          <p className="font-bold text-ocean-900">Dự án Sơn Trà Số — Nền tảng Chuyển đổi số & An toàn An ninh Thông tin</p>
           <div className="flex items-center gap-2 flex-wrap justify-center">
-            <a href={PATHS.privacy} className="underline hover:text-white">
+            <a href={PATHS.privacy} className="underline hover:text-ocean-800 min-h-[48px] inline-flex items-center">
               Quyền riêng tư
             </a>
             <span aria-hidden="true">·</span>
             <span>Đồng hành cùng người dân phường Sơn Trà</span>
-            <Heart className="w-4 h-4 text-rose-500 fill-rose-500" />
+            <Heart className="w-4 h-4 text-rose-600 fill-rose-600" aria-hidden="true" />
           </div>
         </div>
       </footer>

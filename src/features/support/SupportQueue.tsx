@@ -8,6 +8,7 @@
 import React, { useEffect, useState } from 'react';
 import { apiClient } from '../../services/apiClient';
 import { CopyButton } from '../../shared/phone/PhoneNumber';
+import { StatCard } from '../../shared/ui/StatCard';
 import { RefreshCw } from 'lucide-react';
 
 export interface SupportRequest {
@@ -35,7 +36,7 @@ const STATUS_LABEL: Record<SupportRequest['status'], string> = {
 
 const ACTIONS: { status: SupportRequest['status']; label: string; tone: string }[] = [
   { status: 'assigned', label: 'Tôi nhận', tone: 'border-2 border-ocean-800 text-ocean-900 bg-white' },
-  { status: 'contacted', label: 'Đã gọi', tone: 'border-2 border-sky-700 text-sky-900 bg-white' },
+  { status: 'contacted', label: 'Đã gọi', tone: 'border-2 border-marine-700 text-marine-900 bg-white' },
   { status: 'unreachable', label: 'Không nghe máy', tone: 'border-2 border-amber-700 text-amber-900 bg-white' },
   { status: 'resolved', label: 'Đã giải quyết', tone: 'bg-ocean-800 text-white' },
 ];
@@ -79,6 +80,13 @@ export const SupportQueue: React.FC = () => {
           <RefreshCw className="w-4 h-4" aria-hidden="true" /> Tải lại
         </button>
       </div>
+      {items.length > 0 && (
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <StatCard label="Mới, chưa ai nhận" value={items.filter((r) => r.status === 'new').length} />
+          <StatCard label="Đã có người nhận" value={items.filter((r) => r.status === 'assigned' || r.status === 'contacted').length} />
+          <StatCard label="Không liên lạc được" value={items.filter((r) => r.status === 'unreachable').length} />
+        </div>
+      )}
       {error && (
         <p role="alert" className="font-bold text-rose-800">
           {error}
@@ -89,7 +97,7 @@ export const SupportQueue: React.FC = () => {
       ) : (
         <ul className="space-y-3">
           {items.map((r) => (
-            <li key={r.id} className="bg-white rounded-2xl border-2 border-gray-300 p-4 space-y-3">
+            <li key={r.id} className="bg-white rounded-2xl border border-slate-200 p-4 space-y-3">
               <div className="flex flex-wrap items-start justify-between gap-2">
                 <div>
                   <p className="font-black text-gray-900">

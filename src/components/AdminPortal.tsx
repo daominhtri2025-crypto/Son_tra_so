@@ -32,6 +32,10 @@ import { GROUPS_META } from '../data/groups';
 import { lessonState, LessonState } from '../shared/lessonState';
 import { AreaBadge, AreaFilter, AreaSelect, LessonStateBadge } from '../features/editorial/LessonLabels';
 import { GroupsAdmin } from '../features/admin/GroupsAdmin';
+import { AdminShell, AdminTab } from '../features/admin/AdminShell';
+import { AdminOverview } from '../features/admin/AdminOverview';
+import { StatCard } from '../shared/ui/StatCard';
+import { FormSection } from '../shared/ui/FormSection';
 import { EditorialAdmin } from '../features/editorial/EditorialAdmin';
 import { PilotDashboard } from '../features/pilot/PilotDashboard';
 import { SupportAdmin } from '../features/support/SupportAdmin';
@@ -145,7 +149,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   learners,
   onLessonChanged,
 }) => {
-  const [activeTab, setActiveTab] = useState<'reports' | 'volunteers' | 'groups' | 'lessons' | 'editorial' | 'support' | 'pilot' | 'news' | 'hero'>('reports');
+  const [activeTab, setActiveTab] = useState<AdminTab>('reports');
   const [reportSubTab, setReportSubTab] = useState<'prepost' | 'groups' | 'learners'>('prepost');
 
   // Modal / Form thêm tình nguyện viên mới
@@ -588,123 +592,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const volunteerAccounts = accounts.filter((a) => a.role === 'volunteer');
 
   return (
-    <div className={`space-y-6 text-base`}>
-      {/* Tab Switcher */}
-      <div className="bg-white rounded-3xl border border-gray-200 p-2 shadow-sm flex flex-wrap items-center gap-2">
-        <button
-          type="button"
-          onClick={() => setActiveTab('reports')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'reports'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <BarChart3 className="w-4 h-4" />
-          Thống kê & Báo cáo Chuyên sâu
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('volunteers')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'volunteers'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          Quản lý Tình nguyện viên ({volunteerAccounts.length})
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('groups')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'groups'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          Tổ dân phố & Thẻ học viên
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('lessons')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'lessons'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          Quản lý Bài học & Xóa mềm
-        </button>
-
-        <button
-          type="button"
-          onClick={() => setActiveTab('news')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'news'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <Newspaper className="w-4 h-4" />
-          Bản tin Sơn Trà
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('hero')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'hero'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <Newspaper className="w-4 h-4" />
-          Ảnh trang chủ
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('editorial')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'editorial'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <BookOpen className="w-4 h-4" />
-          Biên tập & Thẩm định
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('support')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'support'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <Users className="w-4 h-4" />
-          Hỗ trợ & Lớp học
-        </button>
-        <button
-          type="button"
-          onClick={() => setActiveTab('pilot')}
-          className={`min-h-[44px] px-4 py-2 rounded-2xl text-sm font-bold flex items-center gap-2 max-w-full text-left sm:shrink-0 sm:whitespace-nowrap transition ${
-            activeTab === 'pilot'
-              ? 'bg-marine-700 text-white shadow-sm'
-              : 'text-gray-700 hover:bg-gray-100'
-          }`}
-        >
-          <BarChart3 className="w-4 h-4" />
-          Chỉ số Giai đoạn 1
-        </button>
-      </div>
-
+    <div className="text-base">
+      <AdminShell active={activeTab} onSelect={setActiveTab} counts={{ volunteers: volunteerAccounts.length }}>
       {activeTab === 'hero' && <HeroSlidesAdmin />}
       {activeTab === 'groups' && <GroupsAdmin accounts={accounts} />}
       {activeTab === 'pilot' && <PilotDashboard />}
@@ -721,6 +610,14 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* ================= TAB 1: THỐNG KÊ & BÁO CÁO CHUYÊN SÂU ================= */}
       {activeTab === 'reports' && (
         <div className="space-y-6">
+          <AdminOverview
+            lessons={lessons}
+            progress={progress}
+            accounts={accounts}
+            learnerCount={learners.length}
+            onOpenEditorial={() => setActiveTab('editorial')}
+          />
+
           {/* Sub-tab selection */}
           <div className="flex flex-wrap items-center gap-2 bg-gray-100 p-1.5 rounded-2xl max-w-xl">
             <button
@@ -745,7 +642,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   : 'text-gray-600 hover:text-gray-900'
               }`}
             >
-              <Layers className="w-4 h-4 text-blue-600" />
+              <Layers className="w-4 h-4 text-marine-600" />
               <span>Báo cáo 5 Nhóm bài</span>
             </button>
 
@@ -837,7 +734,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         </div>
                         <div>
                           <div className="text-sm text-gray-500">Tăng trưởng</div>
-                          <div className="text-base font-black text-blue-700">+{st.diff}</div>
+                          <div className="text-base font-black text-marine-700">+{st.diff}</div>
                         </div>
                       </div>
                     </div>
@@ -865,7 +762,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 {groupStats.map((grp) => (
                   <div key={grp.groupNo} className="p-5 rounded-2xl border border-gray-200 bg-gray-50/80 space-y-3">
                     <div className="flex items-center justify-between">
-                      <span className="text-sm font-bold px-2 py-0.5 rounded bg-blue-100 text-blue-800">
+                      <span className="text-sm font-bold px-2 py-0.5 rounded bg-marine-100 text-marine-800">
                         Nhóm {grp.groupNo}
                       </span>
                       <span className="text-sm text-gray-500 font-mono">{grp.totalLessons} bài học</span>
@@ -937,7 +834,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           <span
                             className={`px-2 py-0.5 rounded text-sm font-bold ${
                               l.provider === 'google'
-                                ? 'bg-blue-100 text-blue-900'
+                                ? 'bg-marine-100 text-marine-900'
                                 : 'bg-gray-100 text-gray-800'
                             }`}
                           >
@@ -1300,7 +1197,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   return (
                     <div
                       key={l.lesson}
-                      className={`p-4 sm:p-5 rounded-2xl border-2 transition flex flex-col xl:flex-row xl:items-center justify-between gap-4 ${
+                      className={`p-4 sm:p-5 rounded-2xl border-2 transition flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 ${
                         isSoftDeleted
                           ? 'bg-rose-50/60 border-rose-300'
                           : l.hidden === 1
@@ -1320,8 +1217,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                           {/* Huy hiệu Video */}
                           {l.video_url && (
-                            <span className="text-sm font-semibold px-2 py-0.5 rounded bg-blue-100 text-blue-900 border border-blue-200 flex items-center gap-1">
-                              {l.video_type === 'file' ? <FileVideo className="w-3 h-3 text-blue-700" /> : <Video className="w-3 h-3 text-blue-700" />}
+                            <span className="text-sm font-semibold px-2 py-0.5 rounded bg-marine-100 text-marine-900 border border-marine-200 flex items-center gap-1">
+                              {l.video_type === 'file' ? <FileVideo className="w-3 h-3 text-marine-700" /> : <Video className="w-3 h-3 text-marine-700" />}
                               <span>Video URL</span>
                             </span>
                           )}
@@ -1353,7 +1250,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                       </div>
 
                       {/* Cột thao tác */}
-                      <div className="flex items-center gap-2 flex-wrap self-start xl:self-center shrink-0">
+                      <div className="flex items-center gap-2 flex-wrap self-start 2xl:self-center max-w-full">
                         {!isSoftDeleted ? (
                           <>
                             {l.status && l.status !== 'published' && (
@@ -1449,115 +1346,123 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               <form onSubmit={handleSaveLessonEdit} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="sm:col-span-2">
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Tiêu đề bài học</label>
-                    <input
-                      type="text"
-                      aria-label="Tiêu đề bài học"
-                      value={editingLesson.title}
-                      onChange={(e) => setEditingLesson({ ...editingLesson, title: e.target.value })}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500 font-bold"
-                      required
+                <FormSection step={1} title="Thông tin chung">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Tiêu đề bài học</label>
+                      <input
+                        type="text"
+                        aria-label="Tiêu đề bài học"
+                        value={editingLesson.title}
+                        onChange={(e) => setEditingLesson({ ...editingLesson, title: e.target.value })}
+                        className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500 font-bold"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm thẩm định (cơ quan duyệt):</label>
+                      <select
+                        aria-label="Nhóm thẩm định"
+                        value={editingLesson.group_no}
+                        onChange={(e) => setEditingLesson({ ...editingLesson, group_no: Number(e.target.value) })}
+                        className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500 font-semibold"
+                      >
+                        {GROUPS_META.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            Nhóm {g.id}: {g.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <AreaSelect value={editingLesson.area_code ?? ''} onChange={(code) => setEditingLesson({ ...editingLesson, area_code: code || null })} />
+                  </div>
+                </FormSection>
+
+                <FormSection step={2} title="Hướng dẫn từng bước">
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-bold text-gray-900 mb-1">Nội dung bài học theo từng bước</legend>
+                    <VariantsForm
+                      key={editingLesson.lesson}
+                      variants={editedSteps ?? editableVariants(editingLesson)}
+                      onChange={(next) => setEditedSteps((prev) => (typeof next === 'function' ? next(prev ?? editableVariants(editingLesson)) : next))}
+                      body={editingLesson.body}
+                      lessonNo={editingLesson.lesson}
+                      initialLevel="full"
                     />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm thẩm định (cơ quan duyệt):</label>
-                    <select
-                      aria-label="Nhóm thẩm định"
-                      value={editingLesson.group_no}
-                      onChange={(e) => setEditingLesson({ ...editingLesson, group_no: Number(e.target.value) })}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500 font-semibold"
-                    >
-                      {GROUPS_META.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          Nhóm {g.id}: {g.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <AreaSelect value={editingLesson.area_code ?? ''} onChange={(code) => setEditingLesson({ ...editingLesson, area_code: code || null })} />
-                </div>
+                  </fieldset>
+                </FormSection>
 
-                <fieldset className="space-y-2">
-                  <legend className="text-sm font-bold text-gray-900 mb-1">Nội dung bài học theo từng bước</legend>
-                  <VariantsForm
-                    key={editingLesson.lesson}
-                    variants={editedSteps ?? editableVariants(editingLesson)}
-                    onChange={(next) => setEditedSteps((prev) => (typeof next === 'function' ? next(prev ?? editableVariants(editingLesson)) : next))}
-                    body={editingLesson.body}
-                    lessonNo={editingLesson.lesson}
-                    initialLevel="full"
-                  />
-                </fieldset>
+                <FormSection step={3} title="Video và âm thanh">
+                  {/* Quản lý Video cho bài học đang sửa */}
+                  <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
+                    <div className="flex items-center justify-between">
+                      <label className="text-sm font-bold text-gray-800 flex items-center gap-1.5 uppercase tracking-wide">
+                        <Video className="w-4 h-4 text-marine-600" />
+                        Video Bài học (liên kết YouTube hoặc URL)
+                      </label>
+                      {editingLesson.video_url && (
+                        <button
+                          type="button"
+                          onClick={() =>
+                            setEditingLesson({
+                              ...editingLesson,
+                              video_url: undefined,
+                              video_type: undefined,
+                              video_filename: undefined,
+                            })
+                          }
+                          className="text-sm text-rose-700 hover:underline font-bold"
+                        >
+                          Gỡ bỏ video
+                        </button>
+                      )}
+                    </div>
 
-                {/* Quản lý Video cho bài học đang sửa */}
-                <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                  <div className="flex items-center justify-between">
-                    <label className="text-sm font-bold text-gray-800 flex items-center gap-1.5 uppercase tracking-wide">
-                      <Video className="w-4 h-4 text-blue-600" />
-                      Video Bài học (liên kết YouTube hoặc URL)
-                    </label>
-                    {editingLesson.video_url && (
-                      <button
-                        type="button"
-                        onClick={() =>
+                    <div>
+                      <span className="block text-sm font-semibold text-gray-600 mb-1">
+                        Dán liên kết YouTube (khuyến nghị) hoặc URL video. Không tải tệp video lên hosting.
+                      </span>
+                      <input
+                        type="url"
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        value={editingLesson.video_url || ''}
+                        onChange={(e) =>
                           setEditingLesson({
                             ...editingLesson,
-                            video_url: undefined,
-                            video_type: undefined,
+                            video_url: e.target.value,
+                            video_type: 'url',
                             video_filename: undefined,
                           })
                         }
-                        className="text-sm text-rose-700 hover:underline font-bold"
-                      >
-                        Gỡ bỏ video
-                      </button>
+                        className="w-full text-sm p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500"
+                      />
+                    </div>
+
+                    {editingLesson.video_url && (
+                      <div className="text-sm text-ocean-800 font-semibold bg-ocean-50 p-2 rounded-lg flex items-center gap-2">
+                        <CheckCircle className="w-4 h-4 text-ocean-700" />
+                        <span>
+                          Nguồn hiện tại: {editingLesson.video_url}
+                        </span>
+                      </div>
                     )}
                   </div>
 
+                  <LessonAudioInput value={editingLesson} onChange={(audio) => setEditingLesson({ ...editingLesson, ...audio })} />
+                </FormSection>
+
+                <FormSection step={4} title="Thực hành sau bài học">
                   <div>
-                    <span className="block text-sm font-semibold text-gray-600 mb-1">
-                      Dán liên kết YouTube (khuyến nghị) hoặc URL video. Không tải tệp video lên hosting.
-                    </span>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Thực hành ngay sau bài học (next_step)</label>
                     <input
-                      type="url"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      value={editingLesson.video_url || ''}
-                      onChange={(e) =>
-                        setEditingLesson({
-                          ...editingLesson,
-                          video_url: e.target.value,
-                          video_type: 'url',
-                          video_filename: undefined,
-                        })
-                      }
-                      className="w-full text-sm p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-blue-500"
+                      type="text"
+                      value={editingLesson.next_step || ''}
+                      onChange={(e) => setEditingLesson({ ...editingLesson, next_step: e.target.value })}
+                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
+                      placeholder="Gợi ý hành động thực tế..."
                     />
                   </div>
-
-                  {editingLesson.video_url && (
-                    <div className="text-sm text-ocean-800 font-semibold bg-ocean-50 p-2 rounded-lg flex items-center gap-2">
-                      <CheckCircle className="w-4 h-4 text-ocean-700" />
-                      <span>
-                        Nguồn hiện tại: {editingLesson.video_url}
-                      </span>
-                    </div>
-                  )}
-                </div>
-
-                <LessonAudioInput value={editingLesson} onChange={(audio) => setEditingLesson({ ...editingLesson, ...audio })} />
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Thực hành ngay sau bài học (next_step)</label>
-                  <input
-                    type="text"
-                    value={editingLesson.next_step || ''}
-                    onChange={(e) => setEditingLesson({ ...editingLesson, next_step: e.target.value })}
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
-                    placeholder="Gợi ý hành động thực tế..."
-                  />
-                </div>
+                </FormSection>
 
                 {formError && (
                   <p role="alert" className="font-bold text-rose-800">
@@ -1606,123 +1511,131 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               <form onSubmit={handleCreateLesson} className="space-y-4">
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                  <div className="sm:col-span-2">
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Tiêu đề bài:</label>
-                    <input
-                      type="text"
-                      aria-label="Tiêu đề bài mới"
-                      value={newLessonTitle}
-                      onChange={(e) => setNewLessonTitle(e.target.value)}
-                      placeholder="Ví dụ: Cách cài đặt mã PIN bảo vệ SIM..."
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-marine-500"
-                      required
-                    />
-                  </div>
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm thẩm định (cơ quan duyệt):</label>
-                    <select
-                      aria-label="Nhóm thẩm định"
-                      value={newLessonGroup}
-                      onChange={(e) => setNewLessonGroup(Number(e.target.value))}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-marine-500"
-                    >
-                      {GROUPS_META.map((g) => (
-                        <option key={g.id} value={g.id}>
-                          Nhóm {g.id}: {g.name}
-                        </option>
-                      ))}
-                    </select>
-                  </div>
-                  <AreaSelect value={newLessonArea} onChange={setNewLessonArea} />
-                </div>
-
-                <fieldset className="space-y-2">
-                  <legend className="text-sm font-bold text-gray-900 mb-1">Nội dung bài học theo từng bước</legend>
-                  <VariantsForm variants={newLessonSteps} onChange={setNewLessonSteps} body="" initialLevel="full" />
-                </fieldset>
-
-                {/* Phần Quản lý Video bài học mới */}
-                <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
-                  <label className="text-sm font-bold text-gray-800 flex items-center gap-1.5 uppercase tracking-wide">
-                    <Video className="w-4 h-4 text-blue-600" />
-                    Video Bài học (Upload tệp hoặc Nhập liên kết URL)
-                  </label>
-
-                  <div className="flex items-center gap-4 text-sm font-semibold">
-                    <label className="flex items-center gap-1.5 cursor-pointer">
+                <FormSection step={1} title="Thông tin chung">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div className="sm:col-span-2">
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Tiêu đề bài:</label>
                       <input
-                        type="radio"
-                        name="newVideoMode"
-                        checked={newLessonVideoMode === 'url'}
-                        onChange={() => setNewLessonVideoMode('url')}
-                        className="text-marine-700"
+                        type="text"
+                        aria-label="Tiêu đề bài mới"
+                        value={newLessonTitle}
+                        onChange={(e) => setNewLessonTitle(e.target.value)}
+                        placeholder="Ví dụ: Cách cài đặt mã PIN bảo vệ SIM..."
+                        className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-bold focus:ring-2 focus:ring-marine-500"
+                        required
                       />
-                      <span>Đường dẫn URL (YouTube, Drive...)</span>
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Nhóm thẩm định (cơ quan duyệt):</label>
+                      <select
+                        aria-label="Nhóm thẩm định"
+                        value={newLessonGroup}
+                        onChange={(e) => setNewLessonGroup(Number(e.target.value))}
+                        className="w-full p-2.5 border border-gray-300 rounded-xl text-sm font-semibold focus:ring-2 focus:ring-marine-500"
+                      >
+                        {GROUPS_META.map((g) => (
+                          <option key={g.id} value={g.id}>
+                            Nhóm {g.id}: {g.name}
+                          </option>
+                        ))}
+                      </select>
+                    </div>
+                    <AreaSelect value={newLessonArea} onChange={setNewLessonArea} />
+                  </div>
+                </FormSection>
+
+                <FormSection step={2} title="Hướng dẫn từng bước">
+                  <fieldset className="space-y-2">
+                    <legend className="text-sm font-bold text-gray-900 mb-1">Nội dung bài học theo từng bước</legend>
+                    <VariantsForm variants={newLessonSteps} onChange={setNewLessonSteps} body="" initialLevel="full" />
+                  </fieldset>
+                </FormSection>
+
+                <FormSection step={3} title="Video và âm thanh">
+                  {/* Phần Quản lý Video bài học mới */}
+                  <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 space-y-3">
+                    <label className="text-sm font-bold text-gray-800 flex items-center gap-1.5 uppercase tracking-wide">
+                      <Video className="w-4 h-4 text-marine-600" />
+                      Video Bài học (Upload tệp hoặc Nhập liên kết URL)
                     </label>
-                    <label className="flex items-center gap-1.5 cursor-pointer">
+
+                    <div className="flex items-center gap-4 text-sm font-semibold">
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="newVideoMode"
+                          checked={newLessonVideoMode === 'url'}
+                          onChange={() => setNewLessonVideoMode('url')}
+                          className="text-marine-700"
+                        />
+                        <span>Đường dẫn URL (YouTube, Drive...)</span>
+                      </label>
+                      <label className="flex items-center gap-1.5 cursor-pointer">
+                        <input
+                          type="radio"
+                          name="newVideoMode"
+                          checked={newLessonVideoMode === 'none'}
+                          onChange={() => setNewLessonVideoMode('none')}
+                          className="text-marine-700"
+                        />
+                        <span>Không dùng video</span>
+                      </label>
+                    </div>
+
+                    {newLessonVideoMode === 'url' && (
                       <input
-                        type="radio"
-                        name="newVideoMode"
-                        checked={newLessonVideoMode === 'none'}
-                        onChange={() => setNewLessonVideoMode('none')}
-                        className="text-marine-700"
+                        type="url"
+                        placeholder="https://www.youtube.com/watch?v=..."
+                        value={newLessonVideoUrl}
+                        onChange={(e) => setNewLessonVideoUrl(e.target.value)}
+                        className="w-full text-sm p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500 font-mono"
                       />
-                      <span>Không dùng video</span>
-                    </label>
+                    )}
+
                   </div>
 
-                  {newLessonVideoMode === 'url' && (
-                    <input
-                      type="url"
-                      placeholder="https://www.youtube.com/watch?v=..."
-                      value={newLessonVideoUrl}
-                      onChange={(e) => setNewLessonVideoUrl(e.target.value)}
-                      className="w-full text-sm p-2.5 border border-gray-300 rounded-xl bg-white focus:ring-2 focus:ring-marine-500 font-mono"
-                    />
-                  )}
+                  <LessonAudioInput value={newLessonAudio} onChange={setNewLessonAudio} />
+                </FormSection>
 
-                </div>
+                <FormSection step={4} title="Câu hỏi và thực hành">
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Câu hỏi trắc nghiệm:</label>
+                      <input
+                        type="text"
+                        aria-label="Câu hỏi trắc nghiệm"
+                        value={newLessonQuestion}
+                        onChange={(e) => setNewLessonQuestion(e.target.value)}
+                        placeholder="Nội dung câu hỏi trắc nghiệm..."
+                        className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
+                        required
+                      />
+                    </div>
+                    <div>
+                      <label className="block text-sm font-bold text-gray-700 mb-1">Các lựa chọn (ngăn cách bằng dấu phẩy):</label>
+                      <input
+                        type="text"
+                        aria-label="Các lựa chọn, ngăn cách bằng dấu phẩy"
+                        value={newLessonOptions}
+                        onChange={(e) => setNewLessonOptions(e.target.value)}
+                        className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
+                        required
+                      />
+                    </div>
+                  </div>
 
-                <LessonAudioInput value={newLessonAudio} onChange={setNewLessonAudio} />
-
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Câu hỏi trắc nghiệm:</label>
+                    <label className="block text-sm font-bold text-gray-700 mb-1">Thực hành ngay sau bài học (next_step):</label>
                     <input
                       type="text"
-                      aria-label="Câu hỏi trắc nghiệm"
-                      value={newLessonQuestion}
-                      onChange={(e) => setNewLessonQuestion(e.target.value)}
-                      placeholder="Nội dung câu hỏi trắc nghiệm..."
+                      aria-label="Thực hành ngay sau bài học"
+                      value={newLessonNextStep}
+                      onChange={(e) => setNewLessonNextStep(e.target.value)}
+                      placeholder="Ví dụ: Bác hãy thử mở phần Cài đặt và kéo cỡ chữ to hơn..."
                       className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
-                      required
                     />
                   </div>
-                  <div>
-                    <label className="block text-sm font-bold text-gray-700 mb-1">Các lựa chọn (ngăn cách bằng dấu phẩy):</label>
-                    <input
-                      type="text"
-                      aria-label="Các lựa chọn, ngăn cách bằng dấu phẩy"
-                      value={newLessonOptions}
-                      onChange={(e) => setNewLessonOptions(e.target.value)}
-                      className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
-                      required
-                    />
-                  </div>
-                </div>
-
-                <div>
-                  <label className="block text-sm font-bold text-gray-700 mb-1">Thực hành ngay sau bài học (next_step):</label>
-                  <input
-                    type="text"
-                    aria-label="Thực hành ngay sau bài học"
-                    value={newLessonNextStep}
-                    onChange={(e) => setNewLessonNextStep(e.target.value)}
-                    placeholder="Ví dụ: Bác hãy thử mở phần Cài đặt và kéo cỡ chữ to hơn..."
-                    className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
-                  />
-                </div>
+                </FormSection>
 
                 {formError && (
                   <p role="alert" className="font-bold text-rose-800">
@@ -1826,7 +1739,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
               </div>
 
               {/* Nút hành động */}
-              <div className="flex flex-wrap items-center gap-2.5 shrink-0">
+              <div className="flex flex-wrap items-center gap-2.5 max-w-full">
                 <button
                   type="button"
                   onClick={() => handleTriggerSync()}
@@ -1856,13 +1769,13 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <strong>Tiến trình Tự động (Cron / Scheduled Task):</strong> Tự động cào dữ liệu theo chu kỳ mà không cần quản trị viên bấm thủ công.
                 </span>
               </div>
-              <div className="flex items-center gap-2 shrink-0">
+              <div className="flex flex-wrap items-center gap-2 max-w-full">
                 <label className="font-semibold text-gray-600">Chu kỳ chạy:</label>
                 <select
                   aria-label="Chu kỳ tự đồng bộ tin"
                   value={scheduledInterval}
                   onChange={(e) => handleScheduleChange(Number(e.target.value))}
-                  className="p-1.5 px-3 bg-white border border-gray-300 rounded-lg text-sm font-bold text-gray-800 focus:ring-2 focus:ring-marine-500"
+                  className="max-w-full min-h-[44px] p-1.5 px-3 bg-white border border-gray-300 rounded-lg text-sm font-bold text-gray-800 focus:ring-2 focus:ring-marine-500"
                 >
                   <option value={0}>Thủ công (Tắt tự động)</option>
                   <option value={15}>Mỗi 15 phút</option>
@@ -1920,47 +1833,30 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           </div>
 
           {/* Thống kê nhanh & Thanh tìm kiếm / Bộ lọc */}
-          <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-              <span className="text-sm text-gray-500 font-semibold">Tổng số bài viết</span>
-              <div className="text-2xl font-black text-gray-900 mt-1">{news.length}</div>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-              <span className="text-sm text-ocean-700 font-semibold">Từ Cổng Sơn Trà</span>
-              <div className="text-2xl font-black text-ocean-700 mt-1">
-                {news.filter((n) => n.source === 'sontra_gov').length}
-              </div>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-              <span className="text-sm text-marine-700 font-semibold">Tạo thủ công</span>
-              <div className="text-2xl font-black text-marine-700 mt-1">
-                {news.filter((n) => n.source === 'manual').length}
-              </div>
-            </div>
-            <div className="bg-white p-4 rounded-2xl border border-gray-200 shadow-sm">
-              <span className="text-sm text-blue-700 font-semibold">Đang hiển thị</span>
-              <div className="text-2xl font-black text-blue-700 mt-1">
-                {news.filter((n) => n.hidden === 0).length}
-              </div>
-            </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3">
+            <StatCard label="Tổng số bài viết" value={news.length} Icon={Newspaper} />
+            <StatCard label="Đang hiển thị" value={news.filter((n) => n.hidden === 0).length} Icon={Eye} />
+            <StatCard label="Từ Cổng Sơn Trà" value={news.filter((n) => n.source === 'sontra_gov').length} Icon={Globe} tone="secondary" />
+            <StatCard label="Tạo thủ công" value={news.filter((n) => n.source === 'manual').length} Icon={Edit} tone="warning" />
           </div>
 
           {/* Thanh công cụ lọc */}
-          <div className="bg-white rounded-3xl border border-gray-200 p-4 shadow-sm flex flex-col md:flex-row items-stretch md:items-center justify-between gap-3">
-            <div className="relative flex-1 max-w-md">
+          <div className="bg-white rounded-3xl border border-gray-200 p-4 shadow-sm flex flex-col md:flex-row md:flex-wrap items-stretch md:items-center justify-between gap-3">
+            <div className="relative flex-1 min-w-0 md:basis-full">
               <Search className="w-4 h-4 text-gray-600 absolute left-3.5 top-1/2 -translate-y-1/2" />
               <input
                 type="text"
                 value={newsFilterSearch}
                 onChange={(e) => setNewsFilterSearch(e.target.value)}
                 placeholder="Tìm bài viết theo tiêu đề hoặc tóm tắt..."
+                aria-label="Tìm bài viết"
                 className="w-full pl-10 pr-4 py-2 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500 focus:border-marine-500"
               />
             </div>
 
             <div className="flex flex-wrap items-center gap-2 text-sm">
               {/* Lọc nguồn */}
-              <div className="flex items-center bg-gray-100 p-1 rounded-xl">
+              <div className="flex flex-wrap items-center max-w-full bg-gray-100 p-1 rounded-xl">
                 <button
                   type="button"
                   onClick={() => setNewsFilterSource('all')}
@@ -1992,7 +1888,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   type="button"
                   onClick={() => setNewsFilterSource('feed')}
                   className={`px-3 py-1.5 rounded-lg font-bold transition ${
-                    newsFilterSource === 'feed' ? 'bg-white shadow-xs text-blue-800' : 'text-gray-600 hover:text-gray-900'
+                    newsFilterSource === 'feed' ? 'bg-white shadow-xs text-marine-800' : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   Nguồn RSS
@@ -2014,7 +1910,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   type="button"
                   onClick={() => setNewsFilterStatus('visible')}
                   className={`px-3 py-1.5 rounded-lg font-bold transition ${
-                    newsFilterStatus === 'visible' ? 'bg-white shadow-xs text-blue-800' : 'text-gray-600 hover:text-gray-900'
+                    newsFilterStatus === 'visible' ? 'bg-white shadow-xs text-marine-800' : 'text-gray-600 hover:text-gray-900'
                   }`}
                 >
                   Đang hiện ({news.filter((n) => n.hidden === 0).length})
@@ -2271,6 +2167,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
           <Pager page={newsCurrentPage} pageCount={newsPageCount} total={newsFiltered.length} onChange={setNewsPage} />
         </div>
       )}
+      </AdminShell>
     </div>
   );
 };
