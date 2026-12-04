@@ -285,10 +285,13 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
 - [ ] **A9. Trợ lý hỏi đáp.** Cần đã chạy `php api\bin\migrate.php` và `npm run build`. Ở trang chủ bấm nút **Hỏi trợ lý Sơn Trà Số** ở góc phải dưới (điện thoại: **Hỏi trợ lý**; ở `/de` nút nằm trong khung **Nhờ giúp**).
   - Bấm câu hỏi nhanh **Cách quét mã QR an toàn**: có vài bước ngắn và nút **Mở bài: …** dẫn đúng bài.
   - Gõ `Tôi bị lừa chuyển tiền, mã OTP 123456`: số bị che thành **[số đã che]**, câu trả lời là **CẢNH BÁO** màu đỏ, có nút **Mở trang "Tôi vừa bị lừa"**, số **(0236) 1022 / *1022** để tự bấm kèm **Sao chép số**.
-  - Gõ `Cài VNeID thế nào`: bài này còn nháp nên trợ lý báo đang chờ duyệt và mời **Nhờ người gọi lại**.
-  - Gõ câu ngoài phạm vi, ví dụ `Trồng lan rừng ra hoa` → **Nhờ người gọi lại**: trang Nhờ gọi lại điền sẵn nội dung câu hỏi.
+  - Gõ `Cài VNeID thế nào`: tóm tắt bài đang đăng (mục tiêu, các bước, lưu ý an toàn) và nút mở bài. Nếu bài chưa đăng, trợ lý nói trang chưa có bài và mời **Nhờ người gọi lại**.
+  - Thử cách nói đời thường, có dấu hay không dấu: `chữ nhỏ quá`, `quét QR ở chợ`, `đóng tiền điện nước`, `gọi tổng đài`, `bị gọi điện dọa công an` (cảnh báo, có **1022** và **113**), `lộ mã OTP` (khẩn cấp).
+  - `xem tin phường` → tin mới nhất, chạm vào để đọc; `lịch công tác tuần này` → nút **Mở Lịch công tác**; `số điện thoại công an phường` → nút **Mở Danh bạ**; `học cái gì trước` → 8 miền M0–M7 kèm số bài đang đăng.
+  - Gõ câu ngoài phạm vi, ví dụ `Trồng lan rừng ra hoa` → có câu hỏi gợi ý và **Nhờ người gọi lại** (trang Nhờ gọi lại điền sẵn nội dung câu hỏi).
+  - Đồng bộ dữ liệu: ẩn một bài hoặc một tin ở trang quản trị rồi hỏi lại, trợ lý không còn nhắc tới. Bài sửa chỉ đổi câu trả lời sau khi được duyệt và đăng.
   - Quản trị → tab **Hỗ trợ & Lớp học** → khối **Người dân hỏi trợ lý (30 ngày)**: có số lượt theo chủ đề và câu chưa trả lời được.
-  - Thêm hoặc sửa từ khóa, chủ đề, lời cảnh báo tại `api\knowledge\chat_topics.php` (không cần build lại).
+  - Thêm hoặc sửa cách nói đời thường, chủ đề, lời cảnh báo tại `api\knowledge\chat_topics.php` (không cần build lại). Nội dung trả lời lấy từ dữ liệu website; bài mới được tìm theo tên và nội dung, không cần khai.
 
 - [ ] **A10. Giao diện mới và hiệu ứng.** Cần đã `npm run build`, rồi tải lại bằng **Ctrl+F5**.
   - Trang chủ có lời chào, các thẻ lộ trình theo miền kèm tiến độ; rê chuột thì thẻ nhấc nhẹ.

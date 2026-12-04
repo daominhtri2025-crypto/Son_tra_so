@@ -54,6 +54,7 @@ use SonTra\Services\ClassService;
 use SonTra\Services\EditorialService;
 use SonTra\Services\LessonMediaService;
 use SonTra\Services\JobsService;
+use SonTra\Services\Assistant\SiteKnowledge;
 use SonTra\Services\ChatService;
 use SonTra\Services\SupportService;
 use SonTra\Repositories\ChatRepository;
@@ -183,9 +184,15 @@ final class Container
                 $this->get(UserRepository::class),
                 $this->get(RateLimitRepository::class),
             ),
-            ChatService::class => new ChatService(
+            SiteKnowledge::class => new SiteKnowledge(
                 $this->get(LessonService::class),
+                $this->get(CompetencyRepository::class),
+                $this->get(NewsService::class),
+                $this->get(PortalService::class),
                 $this->get(SupportService::class),
+            ),
+            ChatService::class => new ChatService(
+                $this->get(SiteKnowledge::class),
                 $this->get(ChatRepository::class),
                 $this->get(RateLimitRepository::class),
             ),

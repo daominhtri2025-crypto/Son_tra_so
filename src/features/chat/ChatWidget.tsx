@@ -8,8 +8,8 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { MessageCircleQuestion, Send, X } from 'lucide-react';
 import { navigate, PATHS } from '../../shared/navigation';
-import { ChatAnswerView, chatButton, HelpPhone } from './ChatAnswerView';
-import { askAssistant, ChatAnswer, maskSecrets, onOpenAssistant, QUICK_QUESTIONS, saveCallbackDraft } from './chatModel';
+import { ChatAnswerView, chatButton, HelpPhone, suggestionChip } from './ChatAnswerView';
+import { askAssistant, ChatAnswer, FALLBACK_QUESTIONS, loadSuggestions, maskSecrets, onOpenAssistant, saveCallbackDraft } from './chatModel';
 
 type Message = { id: number } & ({ from: 'me'; text: string; masked: boolean } | { from: 'bot'; answer: ChatAnswer });
 
@@ -17,13 +17,15 @@ interface ChatWidgetProps {
   /** Hiện nút nổi ở góc màn hình. */
   launcher: boolean;
   onOpenLesson: (lessonNo: number) => void;
+  onOpenNews: (newsId: number) => void;
 }
 
-export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }) => {
+export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson, onOpenNews }) => {
   const [open, setOpen] = useState(false);
   const [messages, setMessages] = useState<Message[]>([]);
   const [text, setText] = useState('');
   const [busy, setBusy] = useState(false);
+  const [quickQuestions, setQuickQuestions] = useState(FALLBACK_QUESTIONS);
   const nextId = useRef(1);
   const dialog = useRef<HTMLDivElement>(null);
   const log = useRef<HTMLDivElement>(null);
@@ -36,7 +38,10 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }
   useEffect(() => onOpenAssistant(show), []);
 
   useEffect(() => {
-    if (open) dialog.current?.focus();
+    if (!open) return;
+    dialog.current?.focus();
+    // Lấy lại mỗi lần mở: bài, tin vừa đăng hay vừa ẩn thì gợi ý đổi theo.
+    void loadSuggestions().then(setQuickQuestions);
   }, [open]);
 
   // Câu hỏi mới nhất nằm đầu khung, để đọc câu trả lời từ trên xuống.
@@ -77,6 +82,10 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }
     return '';
   };
 
+  // Câu trả lời cuối đã kèm gợi ý thì không lặp lại nhóm câu hỏi hay gặp bên dưới.
+  const last = messages[messages.length - 1];
+  const showQuick = !(last?.from === 'bot' && last.answer.suggestions.length > 0);
+
   if (!open) {
     return launcher ? (
       // Dải nền đặc ở đáy: chữ bài học cuộn khuất sau mép dải, không bị nút che giữa dòng.
@@ -114,7 +123,7 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }
             Trợ lý Sơn Trà Số
           </h2>
           <p className="text-sm text-ocean-50">
-            Trả lời tự động<span className="hidden sm:inline"> theo bài học đã đăng</span>
+            Trả lời tự động<span className="hidden sm:inline"> theo nội dung đang có trên trang</span>
           </p>
         </div>
         <button type="button" onClick={close} aria-label="Đóng trợ lý" className={`${chatButton} min-w-[48px] !px-0 bg-white text-ocean-900`}>
@@ -138,6 +147,9 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }
                 key={m.id}
                 answer={m.answer}
                 onOpenLesson={(no) => leave(() => onOpenLesson(no))}
+                onOpenNews={(id) => leave(() => onOpenNews(id))}
+                onOpenPage={(path) => leave(() => navigate(path))}
+                onAsk={(q) => void send(q, true)}
                 onEmergency={() => leave(() => navigate(PATHS.emergency))}
                 onCallback={() =>
                   leave(() => {
@@ -150,19 +162,15 @@ export const ChatWidget: React.FC<ChatWidgetProps> = ({ launcher, onOpenLesson }
           )}
           {busy && <p className="text-base text-slate-700">Đang tìm câu trả lời…</p>}
         </div>
-        <div role="group" aria-label="Câu hỏi hay gặp" className="flex flex-wrap gap-2 pt-1">
-          {QUICK_QUESTIONS.map((q) => (
-            <button
-              key={q}
-              type="button"
-              disabled={busy}
-              onClick={() => send(q, true)}
-              className={`${chatButton} !justify-start text-left py-2 !rounded-full bg-slate-100 border border-slate-200 text-slate-900 hover:bg-ocean-50 hover:border-ocean-300`}
-            >
-              {q}
-            </button>
-          ))}
-        </div>
+        {showQuick && (
+          <div role="group" aria-label="Câu hỏi hay gặp" className="flex flex-wrap gap-2 pt-1">
+            {quickQuestions.map((q) => (
+              <button key={q} type="button" disabled={busy} onClick={() => send(q, true)} className={suggestionChip}>
+                {q}
+              </button>
+            ))}
+          </div>
+        )}
       </div>
 
       <div className="border-t border-slate-200 bg-white p-3 space-y-2">

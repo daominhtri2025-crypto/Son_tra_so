@@ -813,7 +813,11 @@ export default function App() {
         />
       )}
 
-      <ChatWidget launcher={chatLauncher} onOpenLesson={openFromAssistant} />
+      <ChatWidget
+        launcher={chatLauncher}
+        onOpenLesson={openFromAssistant}
+        onOpenNews={(id) => setOpenHeroNews(news.find((n) => n.id === id) ?? null)}
+      />
 
       {/* Chừa chỗ cho nút trợ lý để không che chân trang. */}
       <footer className={`bg-white text-gray-800 py-6 border-t border-slate-200 mt-12 text-sm ${chatLauncher ? 'pb-28' : ''}`}>

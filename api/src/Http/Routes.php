@@ -67,6 +67,7 @@ final class Routes
 
         // Trợ lý hỏi đáp: công khai; thống kê cho Quản trị viên
         $router->add('POST', '/chat/ask', [$chat, 'ask']);
+        $router->add('GET', '/chat/suggestions', [$chat, 'suggestions']);
         $router->add('GET', '/admin/chat/stats', [$chat, 'stats']);
 
         // Hỗ trợ: công khai (gọi hỗ trợ, nhờ gọi lại)

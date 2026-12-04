@@ -79,6 +79,60 @@ $pdo->exec("INSERT INTO chat_questions (asked_at, intent, matched, question) VAL
 (new \SonTra\Http\Container())->get(\SonTra\Services\JobsService::class)->run('test');
 check((int) $pdo->query("SELECT COUNT(*) FROM chat_questions WHERE asked_at < '2021-01-01'")->fetchColumn() === 0, 'Tác vụ nền xóa số liệu quá 90 ngày');
 
+echo "[Tích hợp] Trợ lý: cách nói đời thường\n";
+$everyday = ['chữ nhỏ quá' => 'chu_to', 'chu nho qua' => 'chu_to', 'quét QR ở chợ' => 'qr', 'đóng tiền điện nước' => 'hoa_don', 'xem tin phường' => 'tin_tuc',
+    'gọi tổng đài' => 'lien_he', 'làm căn cước online' => 'vneid', 'lịch công tác tuần này' => 'lich', 'số điện thoại công an phường' => 'danh_ba',
+    'học cái gì trước' => 'mien', 'học gì để dùng zalo' => 'zalo', 'thông tin về VNeID' => 'vneid', 'mất điện thoại' => 'mat_may', 'xóa bớt cho máy nhẹ' => 'bo_nho'];
+foreach ($everyday as $q => $intent) {
+    $got = $ask($q)->body['answer']['intent'];
+    check($got === $intent, "\"{$q}\" → {$intent}" . ($got === $intent ? '' : " (đang ra {$got})"));
+}
+foreach (['bị gọi điện dọa công an' => 'warning', 'công an gọi bảo tôi rửa tiền' => 'warning', 'con gái gọi video xin tiền' => 'warning', 'lộ mã OTP' => 'emergency', 'lo ma otp' => 'emergency'] as $q => $kind) {
+    $a = $ask($q)->body['answer'];
+    check($a['kind'] === $kind && $a['offerCallback'] && str_contains(implode(' ', $a['steps']), '113'), "\"{$q}\" → {$kind}, có số 113 và nút nhờ gọi lại");
+}
+check(!str_contains(json_encode($ask('lộ mã OTP')->body), 'tel:'), 'Câu trả lời không chứa liên kết tel:');
+
+echo "[Tích hợp] Trợ lý: miền năng lực, gợi ý, câu chưa có bài\n";
+$visible = array_column(call($router, 'GET', '/lessons', [], null, [], '10.9.9.4')->body['lessons'], null, 'lesson');
+$a = $ask('M0')->body['answer'];
+$inArea = array_filter($visible, static fn(array $l): bool => $l['area_code'] === 'M0');
+check($a['intent'] === 'mien' && array_filter($a['lessons'], static fn(array $c): bool => $c['area'] !== 'M0') === [] && ($inArea === []) === ($a['lessons'] === []), 'Hỏi "M0": chỉ gắn bài đang đăng của miền M0');
+$a = $ask('nên học bài nào trước')->body['answer'];
+check(count($a['steps']) === 8 && str_starts_with($a['steps'][0], 'M0 ') && str_starts_with($a['steps'][7], 'M7 '), 'Lộ trình liệt kê đủ 8 miền M0–M7');
+$a = $ask('trồng lan rừng ra hoa')->body['answer'];
+check($a['kind'] === 'fallback' && $a['offerCallback'] && count($a['suggestions']) >= 2 && !str_contains($a['text'], 'không rõ'), 'Chưa có bài: gợi ý câu hỏi khác và nhờ gọi lại');
+$r = call($router, 'GET', '/chat/suggestions', [], null, [], '10.9.9.5');
+$deadEnds = array_filter($r->body['suggestions'], static fn(string $q): bool => $ask($q)->body['answer']['kind'] === 'fallback');
+check($r->status === 200 && count($r->body['suggestions']) >= 2 && $deadEnds === [], 'Mọi câu gợi ý đều trả lời được');
+
+echo "[Tích hợp] Trợ lý: đổi theo dữ liệu website\n";
+$no = (int) array_key_first($visible);
+$newTitle = 'Trồng nấm rơm trong thùng xốp';
+$found = static fn(): array => $numbers($ask('trồng nấm rơm'));
+call($router, 'PUT', "/admin/lessons/{$no}", ['title' => $newTitle], $adminCookie, [], '10.9.6.1');
+check($found() === [], 'Bản sửa chưa duyệt: trợ lý chưa nhắc tới');
+$r = call($router, 'POST', "/admin/lessons/{$no}/approve-publish", [], $adminCookie, [], '10.9.6.2');
+$a = $ask('trồng nấm rơm')->body['answer'];
+check($r->status === 200 && ($a['lessons'][0]['title'] ?? '') === $newTitle && str_contains($a['text'], $newTitle), 'Đăng bản mới: trợ lý trả lời theo tên mới ngay');
+$pdo->exec("UPDATE lessons SET hidden = 1 WHERE lesson_no = {$no}");
+check($found() === [], 'Ẩn bài: trợ lý không nhắc nữa');
+$pdo->exec("UPDATE lessons SET hidden = 0 WHERE lesson_no = {$no}");
+// Bài chưa chủ đề nào nhận (bài mới) mang đúng cụm từ trong tên: được gắn thêm vào chủ đề.
+$free = array_values(array_diff(array_keys($visible), array_merge(...array_values(array_map(static fn(array $t): array => $t['lessons'] ?? [], (require __DIR__ . '/../knowledge/chat_topics.php')['topics'])))));
+if ($free !== []) {
+    call($router, 'PUT', "/admin/lessons/{$free[0]}", ['title' => 'Gửi ảnh cho cháu qua Zalo'], $adminCookie, [], '10.9.6.5');
+    call($router, 'POST', "/admin/lessons/{$free[0]}/approve-publish", [], $adminCookie, [], '10.9.6.6');
+    check(in_array($free[0], $numbers($ask('zalo')), true), 'Bài mới về Zalo được gắn vào câu trả lời mà không cần khai từ khóa');
+}
+$r = call($router, 'POST', '/admin/news', ['title' => 'Ngày hội đổi rác lấy cây xanh', 'summary' => 'Tổ chức tại nhà văn hóa.'], $adminCookie, [], '10.9.6.3');
+$newsId = $r->body['news']['id'] ?? 0;
+$a = $ask('có tin gì mới')->body['answer'];
+check($r->status === 201 && ($a['news'][0]['id'] ?? 0) === $newsId && $a['links'][0]['path'] === '/tin-tuc', 'Đăng tin mới: đứng đầu câu trả lời, kèm trang Tin tức');
+check(array_column($ask('tin về đổi rác lấy cây')->body['answer']['news'], 'id') === [$newsId], 'Hỏi tin theo nội dung: ra đúng tin');
+call($router, 'POST', "/admin/news/{$newsId}/toggle", [], $adminCookie, [], '10.9.6.4');
+check(!in_array($newsId, array_column($ask('có tin gì mới')->body['answer']['news'], 'id'), true), 'Ẩn tin: trợ lý không nhắc nữa');
+
 echo "[Tích hợp] Trợ lý: giới hạn và lỗi\n";
 check($ask('')->status === 400 && $ask(str_repeat('a', 301))->status === 400, 'Câu hỏi trống hoặc quá 300 ký tự bị từ chối');
 $last = null;
