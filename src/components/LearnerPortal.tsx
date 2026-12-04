@@ -35,6 +35,7 @@ import { LessonContent } from '../features/learn/LessonSteps';
 import { useVideoState } from '../features/learn/videoAvailability';
 import { ShareLesson } from '../features/learn/ShareLesson';
 import { NewsDetailModal } from './NewsDetailModal';
+import { ProgressBar } from '../shared/ui/ProgressBar';
 
 interface LearnerPortalProps {
   currentUser?: UserContext | null;
@@ -84,6 +85,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string; explanation: string } | null>(null);
 
+  // Chỉ chúc mừng ngay sau lúc bấm hoàn thành, mở lại bài cũ thì không.
+  const [justCompleted, setJustCompleted] = useState<number | null>(null);
   const lessonViewerRef = useRef<HTMLDivElement | null>(null);
 
   // Helper chuyển đổi URL YouTube sang link Embed an toàn
@@ -233,6 +236,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
       done: 1,
     });
     onUpdateProgress(updated);
+    if (current?.done !== 1) setJustCompleted(activeLesson.lesson);
   };
 
   // Nộp câu hỏi trắc nghiệm: máy chủ chấm và ghi điểm (Quy tắc 4.1, 4.17)
@@ -685,6 +689,27 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 (Tiến độ được tự động lưu trữ và đồng bộ hóa)
               </span>
             </div>
+
+            {justCompleted === activeLesson.lesson && activeProgress?.done === 1 && (
+              <div role="status" className="fade-up rounded-2xl border-2 border-ocean-700 bg-ocean-50 p-5 space-y-3">
+                <p className="text-xl font-black text-ocean-900 flex items-center gap-3">
+                  <CheckCircle2 className="pop w-10 h-10 shrink-0" aria-hidden="true" /> Bác đã học xong bài này. Giỏi lắm!
+                </p>
+                <ProgressBar value={completedLessonCount} max={visibleLessons.length} label="Số bài đã hoàn thành" complete={completedLessonCount === visibleLessons.length} />
+                <p className="text-base text-gray-900">
+                  Bác đã hoàn thành {completedLessonCount}/{visibleLessons.length} bài.
+                </p>
+                {nextLesson && (
+                  <button
+                    type="button"
+                    onClick={() => handleSelectLesson(nextLesson.lesson, true)}
+                    className="min-h-[52px] px-5 rounded-xl bg-ocean-800 hover:bg-ocean-900 text-white font-bold flex items-center gap-2 text-left focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+                  >
+                    Học bài kế tiếp: {nextLesson.title} <ChevronRight className="w-5 h-5 shrink-0" aria-hidden="true" />
+                  </button>
+                )}
+              </div>
+            )}
 
             {/* 6. ĐIỀU HƯỚNG LIỀN MẠCH BÀI TRƯỚC / BÀI TIẾP THEO (UX THÂN THIỆN) */}
             <div className="bg-gray-50 p-4 rounded-2xl border border-gray-200 flex flex-col sm:flex-row items-center justify-between gap-3">

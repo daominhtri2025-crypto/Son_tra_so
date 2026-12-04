@@ -12,7 +12,7 @@ import { navigate, PATHS } from '../../shared/navigation';
 import { useSupportInfo } from '../../shared/support';
 import { PhoneCard } from '../../shared/phone/PhoneNumber';
 import { readCallbackDraft, saveCallbackDraft } from '../chat/chatModel';
-import { CheckCircle2, PhoneIncoming } from 'lucide-react';
+import { CheckCircle2, PhoneIncoming, Loader2 } from 'lucide-react';
 
 function newClientId(): string {
   return typeof crypto !== 'undefined' && 'randomUUID' in crypto ? crypto.randomUUID() : `cb-${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
@@ -116,6 +116,7 @@ export const CallbackForm: React.FC<{ currentUser: UserContext | null }> = ({ cu
           <span>Tôi đồng ý để tình nguyện viên dùng số điện thoại này gọi lại cho tôi.</span>
         </label>
         <button type="submit" disabled={busy} className="w-full min-h-[64px] rounded-2xl bg-rose-700 hover:bg-rose-800 text-white text-xl font-black">
+          {busy && <Loader2 className="inline w-6 h-6 mr-2 align-[-0.2em] motion-safe:animate-spin" aria-hidden="true" />}
           {busy ? 'Đang gửi…' : 'Gửi yêu cầu'}
         </button>
         {error && (

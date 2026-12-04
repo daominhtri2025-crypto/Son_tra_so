@@ -12,6 +12,7 @@ import { PhoneCard } from '../../shared/phone/PhoneNumber';
 import { readJson, writeJson } from '../../shared/storage';
 import { navigate, PATHS } from '../../shared/navigation';
 import { AlertTriangle, Save, Home, PhoneIncoming } from 'lucide-react';
+import { ChecklistProgress, CheckToggle, useChecklist } from '../../shared/ui/checklist';
 
 const BANK_KEY = 'st.myBankHotline';
 
@@ -40,6 +41,7 @@ export const Emergency: React.FC = () => {
   const [bank, setBank] = useState<{ name: string; phone: string }>(() => readJson(BANK_KEY, { name: '', phone: '' }));
   const [draft, setDraft] = useState(bank);
   const [saved, setSaved] = useState(false);
+  const check = useChecklist(STEPS.length);
 
   const saveBank = (e: React.FormEvent) => {
     e.preventDefault();
@@ -77,10 +79,12 @@ export const Emergency: React.FC = () => {
         <h3 id="steps-title" className="text-2xl font-black text-gray-900">
           Làm theo thứ tự
         </h3>
+        <p className="text-base text-gray-800">Làm xong bước nào thì đánh dấu để khỏi sót. Đánh dấu chỉ hiện trên màn hình này, không gửi trình báo cho ai.</p>
+        <ChecklistProgress count={check.count} total={check.total} label="Các bước đã đánh dấu" />
         <ol className="space-y-3">
           {STEPS.map((step, i) => (
-            <li key={step.title} className="rounded-2xl bg-white border border-slate-200 p-4 sm:p-5 flex flex-col sm:flex-row gap-4 sm:items-center">
-              <div className="flex gap-4 flex-1">
+            <li key={step.title} className={`nav-item rounded-2xl border p-4 sm:p-5 flex flex-col sm:flex-row sm:flex-wrap gap-4 sm:items-center ${check.isDone(i) ? 'bg-ocean-50 border-ocean-300' : 'bg-white border-slate-200'}`}>
+              <div className="flex gap-4 flex-1 sm:basis-80">
                 <span className={`w-12 h-12 rounded-full text-white text-2xl font-black flex items-center justify-center shrink-0 ${i < 2 ? 'bg-rose-700' : 'bg-ocean-800'}`}>
                   {i + 1}
                 </span>
@@ -100,6 +104,7 @@ export const Emergency: React.FC = () => {
                   {ACTION_LABEL[step.action]}
                 </button>
               )}
+              <CheckToggle step={i + 1} checked={check.isDone(i)} onToggle={() => check.toggle(i)} />
             </li>
           ))}
         </ol>

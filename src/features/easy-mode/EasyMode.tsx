@@ -16,6 +16,7 @@ import { CopyButton, PhoneInline } from '../../shared/phone/PhoneNumber';
 import { EasyLessonList } from './EasyLessonList';
 import { openAssistant } from '../chat/chatModel';
 import { ArrowLeft, Check, CheckCircle2, MessageCircleQuestion, PhoneIncoming, XCircle } from 'lucide-react';
+import { inLearningOrder } from '../learn/lessonCatalog';
 
 interface EasyModeProps {
   path: string;
@@ -42,6 +43,7 @@ export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, lea
           done={progress.some((p) => p.learner === learnerId && p.lesson === lesson.lesson && p.done === 1)}
           onMarkProgress={onMarkProgress}
           onSubmitAnswer={onSubmitAnswer}
+          nextLesson={nextAfter(lessons, lesson.lesson)}
         />
       ) : (
         <EasyLessonList lessons={lessons} progress={progress} learnerId={learnerId} />
@@ -50,6 +52,12 @@ export const EasyMode: React.FC<EasyModeProps> = ({ path, lessons, progress, lea
     </div>
   );
 };
+
+/** Bài đứng sau theo thứ tự học, chỉ trong số bài đang hiện. */
+function nextAfter(lessons: Lesson[], lessonNo: number): Lesson | undefined {
+  const ordered = inLearningOrder(lessons.filter((l) => l.hidden !== 1 && !l.deleted_at));
+  return ordered[ordered.findIndex((l) => l.lesson === lessonNo) + 1];
+}
 
 /** Thanh cố định cuối màn hình: số để tự bấm trên điện thoại, hoặc nhờ tình nguyện viên gọi lại. */
 const HelpBar: React.FC<{ phone: string }> = ({ phone }) => {
@@ -99,7 +107,8 @@ const EasyLesson: React.FC<{
   done: boolean;
   onMarkProgress: EasyModeProps['onMarkProgress'];
   onSubmitAnswer: EasyModeProps['onSubmitAnswer'];
-}> = ({ lesson, done, onMarkProgress, onSubmitAnswer }) => {
+  nextLesson?: Lesson;
+}> = ({ lesson, done, onMarkProgress, onSubmitAnswer, nextLesson }) => {
   const [answer, setAnswer] = useState<AnswerResult | null>(null);
   const [busy, setBusy] = useState(false);
   const hasQuiz = lesson.quiz.options.length > 1;
@@ -165,9 +174,14 @@ const EasyLesson: React.FC<{
       {done ? (
         <div className="space-y-4">
           <p role="status" className="text-2xl font-black text-ocean-900 flex items-center gap-3">
-            <CheckCircle2 className="w-10 h-10 shrink-0" aria-hidden="true" /> Bác đã học xong bài này. Giỏi lắm!
+            <CheckCircle2 className="pop w-10 h-10 shrink-0" aria-hidden="true" /> Bác đã học xong bài này. Giỏi lắm!
           </p>
-          <BigButton onClick={() => navigate(PATHS.easy)}>
+          {nextLesson && (
+            <BigButton onClick={() => navigate(`${PATHS.easy}/bai/${nextLesson.lesson}`)} className="py-3">
+              Học bài kế tiếp: {nextLesson.title}
+            </BigButton>
+          )}
+          <BigButton tone={nextLesson ? 'secondary' : 'primary'} onClick={() => navigate(PATHS.easy)}>
             <Check className="w-7 h-7" aria-hidden="true" /> Học bài khác
           </BigButton>
         </div>

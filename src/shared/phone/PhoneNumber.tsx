@@ -7,6 +7,7 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Copy, Phone } from 'lucide-react';
 import { describePhone } from './phoneFormat';
+import { createPortal } from 'react-dom';
 
 /** Bộ nhớ tạm hiện đại cần https hoặc localhost; nơi khác dùng cách chép cũ. */
 async function copyText(value: string): Promise<boolean> {
@@ -36,6 +37,15 @@ export const CopyButton: React.FC<{ value: string; className?: string }> = ({ va
   }, [state]);
 
   return (
+    <>
+    {state === 'copied' &&
+      createPortal(
+        // Chỉ để nhìn: trình đọc màn hình đã nghe "Đã chép" ở chính nút.
+        <p aria-hidden="true" className="copy-toast fade-up fixed top-3 inset-x-3 z-[60] mx-auto w-fit max-w-full rounded-xl bg-gray-900 text-white px-4 py-3 text-lg font-bold flex items-center gap-2 shadow-lg pointer-events-none">
+          <Check className="pop w-5 h-5 shrink-0" /> Đã chép số {value}
+        </p>,
+        document.body,
+      )}
     <button
       type="button"
       onClick={async () => setState((await copyText(value)) ? 'copied' : 'failed')}
@@ -44,6 +54,7 @@ export const CopyButton: React.FC<{ value: string; className?: string }> = ({ va
       {state === 'copied' ? <Check className="w-4 h-4" aria-hidden="true" /> : <Copy className="w-4 h-4" aria-hidden="true" />}
       <span aria-live="polite">{state === 'copied' ? 'Đã chép' : state === 'failed' ? 'Chưa chép được' : 'Sao chép số'}</span>
     </button>
+    </>
   );
 };
 

@@ -9,6 +9,7 @@ import React, { useState } from 'react';
 import { apiClient } from '../services/apiClient';
 import { UserContext } from '../types';
 import { Lock, ShieldAlert, CheckCircle2, AlertCircle } from 'lucide-react';
+import { PasswordInput } from '../shared/ui/PasswordInput';
 
 interface ForcedChangePasswordModalProps {
   user: UserContext;
@@ -95,8 +96,7 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
-              <input
-                type="password"
+              <PasswordInput
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Tối thiểu 10 ký tự an toàn"
@@ -114,8 +114,7 @@ export const ForcedChangePasswordModal: React.FC<ForcedChangePasswordModalProps>
             </label>
             <div className="relative">
               <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
-              <input
-                type="password"
+              <PasswordInput
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại chính xác mật khẩu trên"

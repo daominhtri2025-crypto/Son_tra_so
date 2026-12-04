@@ -13,6 +13,7 @@ import { AudioPlayer } from '../../shared/media/AudioPlayer';
 import { levelsOf, outlineFor } from './lessonOutline';
 import { StepPhoto } from './StepPhoto';
 import { AlertTriangle, Apple, Hand, Smartphone, Target } from 'lucide-react';
+import { ChecklistProgress, CheckToggle, useChecklist } from '../../shared/ui/checklist';
 
 type Platform = 'android' | 'ios';
 
@@ -36,6 +37,7 @@ export const LessonContent: React.FC<{ lesson: Lesson; large?: boolean; fixedLev
   const outline = outlineFor(lesson, level);
   const showLevels = !fixedLevel && levels.length > 1;
   const hasIosNotes = outline.steps.some((s) => s.ios_note);
+  const check = useChecklist(outline.steps.length, `${lesson.lesson}-${level}`);
   const body = large ? 'text-xl' : 'text-base sm:text-lg';
   const heading = `${large ? 'text-2xl' : 'text-xl'} font-black text-gray-900 flex items-center gap-2`;
 
@@ -109,9 +111,15 @@ export const LessonContent: React.FC<{ lesson: Lesson; large?: boolean; fixedLev
         </section>
       )}
 
+      {outline.steps.length > 1 && <ChecklistProgress count={check.count} total={check.total} label="Các bước đã làm theo" />}
+
       <ol className="rounded-3xl border border-gray-300 bg-white px-4 sm:px-6 divide-y divide-gray-200" aria-label="Các bước thực hiện">
         {outline.steps.map((step, i) => (
-          <li key={`${level}-${i}`} className="py-6 space-y-3">
+          <li
+            key={`${level}-${i}`}
+            aria-current={check.count > 0 && check.current === i ? 'step' : undefined}
+            className={`nav-item py-6 space-y-3 -mx-4 sm:-mx-6 px-4 sm:px-6 ${check.count > 0 && check.current === i ? 'bg-ocean-50' : ''}`}
+          >
             <h3 className={`${large ? 'text-2xl' : 'text-xl'} font-black text-ocean-900`}>Bước {i + 1}</h3>
             <p className={`${large ? 'text-2xl' : 'text-lg'} text-gray-900 leading-relaxed whitespace-pre-line`}>{step.text}</p>
             {platform === 'ios' && step.ios_note && (
@@ -125,6 +133,7 @@ export const LessonContent: React.FC<{ lesson: Lesson; large?: boolean; fixedLev
             )}
             <StepPhoto step={step} number={i + 1} lessonNo={lesson.lesson} />
             {step.audio_url && <AudioPlayer key={step.audio_url} src={step.audio_url} label={`Nghe bước ${i + 1}`} large={large} />}
+            {outline.steps.length > 1 && <CheckToggle step={i + 1} checked={check.isDone(i)} onToggle={() => check.toggle(i)} />}
           </li>
         ))}
       </ol>

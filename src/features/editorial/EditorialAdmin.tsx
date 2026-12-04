@@ -16,6 +16,7 @@ import { MediaHub } from './MediaHub';
 import { UnconfirmedNotice } from './UnconfirmedNotice';
 import { useLessonStatusRefresh } from './useLessonStatusRefresh';
 import { FileCheck2, FlaskConical, Send, ShieldCheck, RefreshCw, Upload, UserPlus } from 'lucide-react';
+import { PasswordInput } from '../../shared/ui/PasswordInput';
 
 interface EditorialAdminProps {
   lessons: Lesson[];
@@ -360,10 +361,9 @@ const ReviewerAccountForm: React.FC = () => {
       <div className="grid grid-cols-1 md:grid-cols-4 gap-3">
         <input className={field} placeholder="Họ tên" required value={form.fullName} onChange={(e) => setForm({ ...form, fullName: e.target.value })} />
         <input className={field} placeholder="Email" type="email" required value={form.email} onChange={(e) => setForm({ ...form, email: e.target.value })} />
-        <input
+        <PasswordInput
           className={field}
           placeholder="Mật khẩu tạm (≥ 10 ký tự)"
-          type="password"
           required
           minLength={10}
           value={form.initialPassword}

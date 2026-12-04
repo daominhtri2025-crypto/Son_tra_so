@@ -24,6 +24,7 @@ import {
   X,
   ShieldAlert,
 } from 'lucide-react';
+import { PasswordInput } from '../shared/ui/PasswordInput';
 
 interface ProfileSettingsModalProps {
   isOpen: boolean;
@@ -317,8 +318,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             {/* Mật khẩu hiện tại */}
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu hiện tại:</label>
-              <input
-                type="password"
+              <PasswordInput
                 value={currentPassword}
                 onChange={(e) => setCurrentPassword(e.target.value)}
                 placeholder="Nhập mật khẩu bạn đang sử dụng"
@@ -332,8 +332,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
               <label className="block text-sm font-bold text-gray-700 mb-1">
                 Mật khẩu mới (10 - 200 ký tự):
               </label>
-              <input
-                type="password"
+              <PasswordInput
                 value={newPassword}
                 onChange={(e) => setNewPassword(e.target.value)}
                 placeholder="Tối thiểu 10 ký tự an toàn"
@@ -347,8 +346,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
             {/* Xác nhận mật khẩu mới */}
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-1">Xác nhận mật khẩu mới:</label>
-              <input
-                type="password"
+              <PasswordInput
                 value={confirmPassword}
                 onChange={(e) => setConfirmPassword(e.target.value)}
                 placeholder="Nhập lại chính xác mật khẩu mới"

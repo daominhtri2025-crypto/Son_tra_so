@@ -89,6 +89,7 @@ import { Variants, VariantsForm } from '../features/editorial/VariantEditor';
 import { orgNames, UnconfirmedNotice } from '../features/editorial/UnconfirmedNotice';
 import { ADMIN_APPROVAL_NOTE } from '../features/editorial/model';
 import { bodyFromVariant, completeVariants, editableVariants } from '../features/learn/lessonOutline';
+import { PasswordInput } from '../shared/ui/PasswordInput';
 
 /** Số mục mỗi trang khi phân trang bài học và bản tin. */
 const PAGE_SIZE = 10;
@@ -1018,8 +1019,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                     <label className="block text-sm font-bold text-gray-700 mb-1">
                       Mật khẩu tạm thời (10 - 200 ký tự):
                     </label>
-                    <input
-                      type="password"
+                    <PasswordInput
                       value={volPassword}
                       onChange={(e) => setVolPassword(e.target.value)}
                       minLength={10}
@@ -1288,7 +1288,9 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                             <button
                               type="button"
-                              onClick={() => onSoftDeleteLesson(l.lesson)}
+                              onClick={() => {
+                                if (window.confirm(`Xóa mềm bài #${l.lesson} “${l.title}”? Người học sẽ không còn thấy bài; có thể khôi phục lại sau.`)) onSoftDeleteLesson(l.lesson);
+                              }}
                               className="min-h-[42px] px-3.5 py-1.5 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 hover:bg-rose-100 text-sm font-bold flex items-center gap-1.5 transition cursor-pointer"
                               title="Xóa mềm bảo vệ toàn vẹn tham chiếu"
                             >
@@ -1747,7 +1749,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   className="min-h-[44px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-sm rounded-xl shadow-sm flex items-center gap-2 transition cursor-pointer"
                 >
                   <RefreshCw className={`w-4 h-4 ${isSyncing ? 'animate-spin' : ''}`} />
-                  {isSyncing ? 'Đang cào dữ liệu...' : 'Đồng bộ từ nguồn RSS đã cấu hình'}
+                  {isSyncing ? 'Đang đồng bộ, vui lòng chờ…' : 'Đồng bộ từ nguồn RSS đã cấu hình'}
                 </button>
 
                 <button
@@ -1792,7 +1794,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             {/* Thông báo kết quả đồng bộ chi tiết (Sync Result Banner) */}
             {syncStatusMsg && (
               <div
-                className={`p-4 rounded-2xl border ${
+                role={syncStatusMsg.type === 'error' ? 'alert' : 'status'}
+                className={`fade-up p-4 rounded-2xl border ${
                   syncStatusMsg.type === 'success'
                     ? 'bg-ocean-50 border-ocean-200 text-ocean-900'
                     : syncStatusMsg.type === 'error'
@@ -1823,7 +1826,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   <button
                     type="button"
                     onClick={() => setSyncStatusMsg(null)}
-                    className="text-sm font-bold opacity-60 hover:opacity-100"
+                    className="min-h-[44px] px-2 text-sm font-bold underline"
                   >
                     Đóng
                   </button>
@@ -2035,6 +2038,12 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
           )}
 
+          {(newsFilterSearch.trim() || newsFilterStatus !== 'all' || newsFilterSource !== 'all') && (
+            <p role="status" className="fade-up text-base font-bold text-gray-900">
+              Tìm thấy {newsFiltered.length} bài viết
+            </p>
+          )}
+
           {/* Danh sách thẻ bài viết dạng Lưới Responsive */}
           {newsFiltered.length === 0 ? (
             <div className="bg-white rounded-3xl border border-gray-200 p-12 text-center text-gray-500 space-y-3">
@@ -2058,7 +2067,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 .map((item) => (
                   <div
                     key={item.id}
-                    className={`bg-white rounded-3xl border p-5 shadow-sm transition flex flex-col justify-between space-y-4 hover:shadow-md ${
+                    className={`fade-up bg-white rounded-3xl border p-5 shadow-sm transition flex flex-col justify-between space-y-4 hover:shadow-md ${
                       item.hidden === 1 ? 'border-gray-200 bg-gray-50/70 opacity-80' : 'border-gray-200'
                     }`}
                   >

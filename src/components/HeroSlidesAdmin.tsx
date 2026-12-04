@@ -9,6 +9,7 @@ import React, { useEffect, useMemo, useState } from 'react';
 import { ArrowDown, ArrowUp, Eye, EyeOff, Pencil, Plus, Trash2 } from 'lucide-react';
 import { apiClient } from '../services/apiClient';
 import { HeroMode, HeroSlide, Lesson, NewsItem } from '../types';
+import { Skeleton } from '../shared/ui/Skeleton';
 
 const MAX_VISIBLE = 5;
 const ACCEPTED_IMAGES = 'image/jpeg,image/png,image/webp';
@@ -297,7 +298,7 @@ export const HeroSlidesAdmin: React.FC = () => {
       </div>
 
       {loading ? (
-        <p className="text-sm text-gray-500">Đang tải...</p>
+        <Skeleton label="Đang tải..." />
       ) : slides.length === 0 ? (
         <div className="bg-white rounded-3xl border border-dashed border-gray-300 p-10 text-center text-gray-500 text-sm">
           Chưa có slide nào. Trang chủ sẽ hiển thị nội dung giới thiệu mặc định.

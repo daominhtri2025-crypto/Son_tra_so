@@ -28,6 +28,7 @@ import {
   UserPlus,
   CheckCircle,
 } from 'lucide-react';
+import { PasswordInput } from '../shared/ui/PasswordInput';
 
 interface LoginModalProps {
   isOpen: boolean;
@@ -314,9 +315,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 </div>
                 <div>
                   <label htmlFor="login-password" className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu</label>
-                  <input
+                  <PasswordInput
                     id="login-password"
-                    type="password"
                     autoComplete="current-password"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -369,8 +369,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <label className="block text-sm font-bold text-gray-700 mb-1">
                     Mật khẩu (ít nhất 10 ký tự):
                   </label>
-                  <input
-                    type="password"
+                  <PasswordInput
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     placeholder="Tối thiểu 10 ký tự an toàn"
@@ -437,8 +436,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                 <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu:</label>
                 <div className="relative">
                   <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
-                  <input
-                    type="password"
+                  <PasswordInput
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
@@ -480,8 +478,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <label className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu Quản trị:</label>
               <div className="relative">
                 <Lock className="w-4 h-4 absolute left-3 top-3.5 text-gray-600" />
-                <input
-                  type="password"
+                <PasswordInput
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"

@@ -290,6 +290,13 @@ Mẹo: bấm **F12** → biểu tượng điện thoại (*Toggle device toolbar
   - Quản trị → tab **Hỗ trợ & Lớp học** → khối **Người dân hỏi trợ lý (30 ngày)**: có số lượt theo chủ đề và câu chưa trả lời được.
   - Thêm hoặc sửa từ khóa, chủ đề, lời cảnh báo tại `api\knowledge\chat_topics.php` (không cần build lại).
 
+- [ ] **A10. Giao diện mới và hiệu ứng.** Cần đã `npm run build`, rồi tải lại bằng **Ctrl+F5**.
+  - Trang chủ có lời chào, các thẻ lộ trình theo miền kèm tiến độ; rê chuột thì thẻ nhấc nhẹ.
+  - Mở một bài: bấm **Đánh dấu đã làm** ở từng bước (chỉ nhớ trên màn hình đang mở); bấm **Đã hiểu, hoàn thành bài học** thì hiện lời khen và nút **Học bài kế tiếp**.
+  - `/khan-cap`: đánh dấu các bước đã làm (không gửi trình báo cho ai); bấm **Sao chép số** thì có thông báo ghi đúng số vừa chép.
+  - Đăng nhập: nút hình con mắt xem lại mật khẩu đang gõ. Quản trị: số ở thẻ thống kê đếm lên một lần; **Xóa mềm** và xóa bước đã có nội dung đều hỏi lại.
+  - Windows → *Settings → Ease of Access → Display → Show animations* = **Off**, tải lại trang: không còn chuyển động.
+
 ### B. Học viên có thẻ QR hoặc số điện thoại
 
 - [ ] **B1.** `http://localhost:8080/dang-nhap`: nhập số điện thoại của học viên thử (ví dụ `0905 000 001`) và PIN 6 số do `seed_demo.php` in ra → **Vào học**: vào trang chủ, thấy "Mã học viên: ST-HV-…". Nhập sai PIN 5 lần liên tiếp bị khóa 15 phút (thông báo 423).
@@ -386,6 +393,8 @@ Thanh tab: **Phiếu trước – sau**, **Cấp thẻ học viên**, **In thẻ
 **Bản vá lần 3** (CSDL mới 8 migration, Chrome tự động hóa): **402 kiểm thử API đạt**; 9 bài công khai ở 360 px và 1280 px chỉ hiện ảnh thật, căn giữa, ảnh tải được, một khối liền, không có khung video lỗi; sửa bài bằng trình soạn từng bước, tải ảnh, đăng ngay từ danh sách rồi khách thấy đúng; người thẩm định Công an đăng được bài của mình; video YouTube không tồn tại bị ẩn, video còn sống vẫn hiện; axe-core **0 vi phạm**, không cuộn ngang qua 30 lượt quét (kể cả chữ 132%); xóa ảnh kho và ảnh tải lên; trang chọn bài xếp M0 → M7, tìm, lọc, thu gọn. Ảnh trong kho phần lớn là máy Android giao diện tiếng Anh, biểu tượng trên máy người học có thể khác.
 
 **Trợ lý hỏi đáp** (CSDL mới 9 migration, Chrome tự động hóa): **433 kiểm thử API đạt**; 99 kiểm tra giao diện trợ lý đạt ở 360 px và máy tính, chữ 100% và 132%; chạy lại 81 kiểm tra giao diện của phần trước và 42 kiểm tra phần đầu trang đều đạt; axe-core **0 vi phạm**, không cuộn ngang. Trợ lý trả lời theo từ khóa trên máy chủ, **không dùng dịch vụ AI bên ngoài** nên câu hỏi diễn đạt lạ có thể không hiểu. Không lưu tài khoản, địa chỉ mạng hay phiên của người hỏi; chỉ lưu chữ của câu chưa trả lời được (đã che số, mật khẩu, thư điện tử và tên tự xưng kiểu "tôi tên là …"; tên người viết kiểu khác vẫn có thể còn) và xóa sau 90 ngày. Lời hướng dẫn khẩn cấp cần Công an phường rà soát.
+
+**Giao diện theo Stitch và hiệu ứng tương tác** (CSDL mới 9 migration, Chrome tự động hóa): **433 kiểm thử API đạt**; 37 kiểm tra bố cục mới (1440, 1280, 768, 390 px, chữ 100% và 132%) và 36 kiểm tra hiệu ứng đạt, gồm chế độ giảm chuyển động; chạy lại 81, 99 và 42 kiểm tra của các phần trước đều đạt; axe-core **0 vi phạm**, không cuộn ngang. Chưa thử điện thoại thật, Firefox, Safari; chưa thử đồng bộ RSS với nguồn thật.
 
 **Chưa kiểm chứng, anh lưu ý khi thử:**
 
