@@ -4,7 +4,7 @@
  * Hộp thoại đọc toàn bộ bài viết tin tức (nội dung đầy đủ, không phải tóm tắt).
  */
 
-import React, { useEffect } from 'react';
+import React, { useEffect, useState } from 'react';
 import { X, ExternalLink } from 'lucide-react';
 import { NewsItem } from '../types';
 import { shortDate } from '../features/portal/usePortal';
@@ -18,6 +18,11 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
     window.addEventListener('keydown', onKey);
     return () => window.removeEventListener('keydown', onKey);
   }, [onClose]);
+
+  // Ảnh không tải được (tệp mất trên máy chủ, mạng chập chờn) thì ẩn hẳn, không để khung ảnh hỏng.
+  const [broken, setBroken] = useState<ReadonlySet<string>>(() => new Set());
+  const hide = (src: string) => setBroken((prev) => new Set(prev).add(src));
+  const gallery = (item.gallery ?? []).filter((src) => !broken.has(src));
 
   const fullText = item.content?.trim() ?? '';
   // Nếu có nội dung đầy đủ thì hiện tóm tắt như đoạn dẫn; nếu không thì chỉ hiện tóm tắt một lần.
@@ -43,8 +48,8 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
           <X className="w-5 h-5" />
         </button>
 
-        {item.image_url && (
-          <img src={item.image_url} alt="" className="w-full max-h-80 object-cover rounded-2xl" />
+        {item.image_url && !broken.has(item.image_url) && (
+          <img src={item.image_url} alt="" onError={() => hide(item.image_url!)} className="w-full max-h-80 object-cover rounded-2xl" />
         )}
 
         <p className="text-base text-gray-700">
@@ -71,11 +76,11 @@ export const NewsDetailModal: React.FC<{ item: NewsItem; onClose: () => void }> 
           ))
         )}
 
-        {item.gallery && item.gallery.length > 0 && (
+        {gallery.length > 0 && (
           <ul aria-label="Ảnh trong bài" className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-            {item.gallery.map((src, i) => (
+            {gallery.map((src, i) => (
               <li key={src}>
-                <img src={src} alt={`Ảnh ${i + 1} trong bài`} loading="lazy" className="w-full h-44 object-cover rounded-2xl bg-gray-100" />
+                <img src={src} alt={`Ảnh ${i + 1} trong bài`} loading="lazy" onError={() => hide(src)} className="w-full h-44 object-cover rounded-2xl bg-gray-100" />
               </li>
             ))}
           </ul>

@@ -61,6 +61,40 @@ $r = call($router, 'GET', '/portal/directory', [], null, [], '10.7.0.14');
 check($r->body['showPhones'] === false && !str_contains(json_encode($r->body), '0900'), 'Ẩn số: máy chủ không gửi số điện thoại nào');
 call($router, 'PUT', '/admin/portal/settings', ['showPhones' => true], $adminCookie, [], '10.7.0.15');
 
+echo "[Tích hợp] Ảnh tin bị mất trên máy chủ (deploy/chuyển host) được tải lại\n";
+call($router, 'POST', "/admin/news/{$row['id']}/toggle", [], $adminCookie, [], '10.7.0.16'); // hiện lại tin
+$mediaFile = static fn(string $p): string => \SonTra\Services\MediaService::directory() . '/' . basename($p);
+$oldPaths = [$row['image_url'], ...json_decode((string) $row['gallery_json'], true)];
+foreach ($oldPaths as $path) {
+    @unlink($mediaFile((string) $path));
+}
+$r = call($router, 'GET', '/news', [], null, [], '10.7.0.17');
+$item = array_values(array_filter($r->body['news'], static fn(array $n): bool => $n['source'] === 'sontra_gov'))[0] ?? null;
+check($item !== null && $item['image_url'] === null && $item['gallery'] === [], 'Tệp ảnh mất: /news không gửi đường dẫn ảnh hỏng');
+check((string) $pdo->query("SELECT image_url FROM news WHERE id = " . (int) $row['id'])->fetchColumn() === $row['image_url'],
+    'Tệp ảnh mất: CSDL vẫn giữ đường dẫn để tải lại');
+$r = call($router, 'POST', '/admin/portal/sync', ['feed' => 'news'], $adminCookie, [], '10.7.0.18');
+check($r->body['results'][0]['ok'] === true && $r->body['results'][0]['added'] === 0
+    && str_contains($r->body['results'][0]['message'], 'tải lại ảnh'), 'Lấy tin lại: báo đã tải lại ảnh, không tạo tin trùng');
+check(array_filter($oldPaths, static fn($p): bool => !is_file($mediaFile((string) $p))) === [], 'Ảnh được ghi lại đúng tên tệp cũ');
+$r = call($router, 'GET', '/news', [], null, [], '10.7.0.19');
+$item = array_values(array_filter($r->body['news'], static fn(array $n): bool => $n['source'] === 'sontra_gov'))[0] ?? null;
+check($item !== null && $item['image_url'] === $row['image_url'] && count($item['gallery']) === 1, '/news hiện lại ảnh đại diện và ảnh trong bài');
+$r = call($router, 'POST', '/admin/portal/sync', ['feed' => 'news'], $adminCookie, [], '10.7.0.20');
+check(!str_contains($r->body['results'][0]['message'], 'tải lại ảnh'), 'Ảnh đủ thì lượt sau không tải lại');
+
+// Tin cũ đã rời khung tin nổi bật: vẫn được tải lại ảnh từ bài gốc, bỏ đường dẫn không khôi phục được.
+$pdo->prepare("INSERT INTO news (title, summary, source_url, source_hash, image_url, gallery_json, source, hidden, published_at, created_by, created_at, updated_at)
+    VALUES ('Tin cũ thử', 'Tóm tắt', ?, ?, '/uploads/media/image-portal-khong-con.webp', '[\"/uploads/media/image-portal-khong-con-2.webp\"]', 'sontra_gov', 0, '2026-01-01 05:00:00', 'UBND phường Sơn Trà', NOW(), NOW())")
+    ->execute([$row['source_url'], hash('sha256', 'tin-cu-thu')]);
+$oldId = (int) $pdo->lastInsertId();
+$r = call($router, 'POST', '/admin/portal/sync', ['feed' => 'news'], $adminCookie, [], '10.7.0.21');
+$old = $pdo->query("SELECT image_url, gallery_json FROM news WHERE id = {$oldId}")->fetch(PDO::FETCH_ASSOC);
+check(str_contains($r->body['results'][0]['message'], 'ảnh bị thiếu cho 1 tin')
+    && $old['image_url'] === json_decode((string) $row['gallery_json'], true)[0] && $old['gallery_json'] === null,
+    'Tin cũ ngoài khung nổi bật: tải lại ảnh từ bài gốc, bỏ đường dẫn hỏng');
+$pdo->exec("DELETE FROM news WHERE id = {$oldId}");
+
 // Dọn tệp ảnh giả do kiểm thử tạo ra.
 foreach ([$row['image_url'], ...json_decode((string) $row['gallery_json'], true)] as $path) {
     @unlink(\SonTra\Services\MediaService::directory() . '/' . basename((string) $path));
