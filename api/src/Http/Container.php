@@ -115,7 +115,7 @@ final class Container
             LoginCardRepository::class, AuditRepository::class, LessonContentRepository::class, ReviewRepository::class,
             SupportRepository::class, ClassRepository::class, SettingsRepository::class, MaintenanceRepository::class, CompetencyRepository::class, ObservationRepository::class,
             PilotRepository::class, ChatRepository::class => new $class(),
-            GoogleTokenVerifier::class, MediaService::class => new $class(),
+            GoogleTokenVerifier::class, MediaService::class, \SonTra\Controllers\HealthController::class => new $class(),
             PasswordBreachChecker::class => new PasswordBreachChecker(),
             Mailer::class => $this->mailer(),
             PasswordPolicy::class => new PasswordPolicy($this->get(PasswordBreachChecker::class)),

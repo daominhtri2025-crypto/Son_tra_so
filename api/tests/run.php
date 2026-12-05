@@ -464,6 +464,7 @@ require __DIR__ . '/pilot_phase1_test.php'; // Giai đoạn 1: khung năng lực
 require __DIR__ . '/chat_test.php'; // Trợ lý hỏi đáp
 require __DIR__ . '/portal_test.php'; // Lịch công tác, danh bạ, tin từ cổng phường
 require __DIR__ . '/session_news_edit_test.php'; // Phiên an toàn khi quên đăng xuất, sửa ảnh tin
+require __DIR__ . '/schema_fallback_test.php'; // CSDL chưa chạy migration 0012: đăng nhập không sập
 
 // ----------------------------------------------------------------- Kết quả
 echo "\n" . ($failures === [] ? "TẤT CẢ ĐẠT" : "CÓ LỖI") . ": {$passes} đạt, " . count($failures) . " lỗi.\n";

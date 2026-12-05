@@ -11,6 +11,7 @@ use SonTra\Controllers\ChatController;
 use SonTra\Controllers\CommunityController;
 use SonTra\Controllers\EditorialController;
 use SonTra\Controllers\ContentController;
+use SonTra\Controllers\HealthController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
 use SonTra\Controllers\LessonMediaController;
@@ -38,6 +39,9 @@ final class Routes
         $pilot = $c->get(PilotController::class);
         $chat = $c->get(ChatController::class);
         $portal = $c->get(PortalController::class);
+
+        // Kiểm tra sau deploy: CSDL và migration chưa chạy
+        $router->add('GET', '/health', [$c->get(HealthController::class), 'show']);
 
         // Xác thực và hồ sơ
         $router->add('GET', '/me', [$auth, 'me']);

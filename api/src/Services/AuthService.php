@@ -205,17 +205,21 @@ final class AuthService
         $now = time();
         $created = self::ts($account['session_created_at']);
         $lastActive = $account['session_last_active_at'] !== null ? self::ts($account['session_last_active_at']) : $created;
-        if ($now - $lastActive >= SessionPolicy::idleSeconds($role) || $now - $created >= SessionPolicy::ABSOLUTE_SECONDS) {
+        // CSDL chưa chạy migration 0012 (session_idle_tracked = 0): bỏ kiểm tra rảnh, vẫn giữ cửa sổ "còn mở trang"
+        // và hạn tuyệt đối 12 giờ, để đăng nhập không hỏng vì một bước deploy bị quên.
+        $idleTracked = (int) ($account['session_idle_tracked'] ?? 1) === 1;
+        $idleExpired = $idleTracked && $now - $lastActive >= SessionPolicy::idleSeconds($role);
+        if ($idleExpired || $now - $created >= SessionPolicy::ABSOLUTE_SECONDS) {
             $this->sessions->delete($hash);
             return null;
         }
         $expires = min($now + SessionPolicy::aliveSeconds($role), $created + SessionPolicy::ABSOLUTE_SECONDS);
         $moveExpiry = $expires - self::ts($account['session_expires_at']) > SessionPolicy::WRITE_SLACK_SECONDS;
-        $moveActive = $activity && $now - $lastActive > SessionPolicy::WRITE_SLACK_SECONDS;
+        $moveActive = $idleTracked && $activity && $now - $lastActive > SessionPolicy::WRITE_SLACK_SECONDS;
         if ($moveExpiry || $moveActive) {
             $this->sessions->touch($hash, gmdate('Y-m-d H:i:s', $expires), $moveActive ? gmdate('Y-m-d H:i:s', $now) : null);
         }
-        foreach (['session_expires_at', 'session_created_at', 'session_last_active_at'] as $key) {
+        foreach (['session_expires_at', 'session_created_at', 'session_last_active_at', 'session_idle_tracked'] as $key) {
             unset($account[$key]);
         }
         return $account;
