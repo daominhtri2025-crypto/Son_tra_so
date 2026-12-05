@@ -300,6 +300,8 @@ final class LessonService
         if (!$withAnswer) {
             $quiz = ['question' => $quiz['question'], 'options' => $quiz['options']];
         }
+        // Dạng không kèm đáp án là dạng gửi trang học; dạng kèm đáp án là dạng quản trị.
+        $public = !$withAnswer;
         return [
             'lesson' => (int) $row['lesson_no'],
             'title' => $row['title'],
@@ -310,14 +312,15 @@ final class LessonService
             'video_url' => $row['video_url'],
             'video_type' => $row['video_type'],
             'video_filename' => $row['video_filename'],
-            'audio_url' => $row['audio_url'],
+            // Tệp không còn trên máy chủ: trang học bỏ đường dẫn (không hiện khung hỏng), quản trị được gắn cờ thiếu tệp.
+            'audio_url' => $public ? MediaIntegrity::publicUrl($row['audio_url']) : $row['audio_url'],
             'audio_type' => $row['audio_type'],
             'audio_filename' => $row['audio_filename'],
             'hidden' => (int) $row['hidden'],
             'deleted_at' => Clock::toIso($row['deleted_at']),
             'created' => Clock::toIso($row['created_at']),
             'updated' => Clock::toIso($row['updated_at']),
-            'variants' => $row['variants'] ?? [],
+            'variants' => MediaIntegrity::variants($row['variants'] ?? [], !$public),
             'area_code' => $row['area_code'] ?? null,
             'audience' => $row['audience'] ?? 'learner',
         ];

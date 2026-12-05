@@ -31,7 +31,7 @@ import {
 } from '../utils/rules';
 import { GROUPS_META } from '../data/groups';
 import { lessonState, LessonState } from '../shared/lessonState';
-import { AreaBadge, AreaFilter, AreaSelect, LessonStateBadge } from '../features/editorial/LessonLabels';
+import { AreaBadge, AreaFilter, AreaSelect, LessonStateBadge, MissingMediaBadge } from '../features/editorial/LessonLabels';
 import { GroupsAdmin } from '../features/admin/GroupsAdmin';
 import { AdminShell, AdminTab } from '../features/admin/AdminShell';
 import { AdminOverview } from '../features/admin/AdminOverview';
@@ -1103,7 +1103,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
       {/* ================= TAB 3: QUẢN LÝ BÀI HỌC & XÓA MỀM ================= */}
       {activeTab === 'lessons' && (
         <div className="space-y-6">
-          <div className="bg-white rounded-3xl border border-gray-200 p-6 shadow-sm space-y-5">
+          <div className="bg-white rounded-3xl border border-gray-200 p-3 sm:p-6 shadow-sm space-y-5">
             {/* Header Tab */}
             <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-gray-100 pb-4">
               <div>
@@ -1127,7 +1127,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   draft.reset();
                   setIsCreateLessonOpen(true);
                 }}
-                className="min-h-[46px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto cursor-pointer"
+                className="min-h-[46px] px-5 py-2.5 bg-ocean-700 hover:bg-ocean-800 text-white font-bold text-sm rounded-xl flex items-center gap-2 transition shadow-sm self-start sm:self-auto cursor-pointer whitespace-nowrap shrink-0"
               >
                 <Plus className="w-4 h-4" />
                 Thêm bài học mới
@@ -1135,10 +1135,10 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
             </div>
 
             {/* Thanh công cụ định vị nhanh & Lọc bài học (Khắc phục cuộn chuột dài) */}
-            <div className="bg-gray-50/80 p-4 rounded-2xl border border-gray-200 space-y-3">
-              <div className="flex flex-col xl:flex-row items-stretch xl:items-center justify-between gap-3">
-                {/* Ô tìm kiếm */}
-                <div className="relative flex-1 xl:max-w-md">
+            <div className="bg-gray-50/80 p-3 sm:p-4 rounded-2xl border border-gray-200 space-y-3">
+              <div className="flex flex-wrap items-center gap-3">
+                {/* Ô tìm kiếm: tối thiểu đủ đọc gợi ý; không đủ chỗ thì bộ lọc trạng thái xuống dòng */}
+                <div className="relative flex-1 basis-72 min-w-0">
                   <Search className="w-4 h-4 absolute left-3.5 top-3.5 text-gray-600" />
                   <input
                     type="text"
@@ -1159,7 +1159,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                 </div>
 
                 {/* Bộ lọc trạng thái bài */}
-                <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-gray-200 text-sm font-semibold">
+                <div className="flex flex-wrap items-center gap-1 bg-white p-1 rounded-xl border border-gray-200 text-sm font-semibold max-w-full">
                   <button
                     type="button"
                     onClick={() => setLessonFilterStatus('all')}
@@ -1229,7 +1229,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                   return (
                     <div
                       key={l.lesson}
-                      className={`p-4 sm:p-5 rounded-2xl border-2 transition flex flex-col 2xl:flex-row 2xl:items-center justify-between gap-4 ${
+                      className={`p-3 sm:p-5 rounded-2xl border-2 transition flex flex-col gap-3 ${
                         isSoftDeleted
                           ? 'bg-rose-50/60 border-rose-300'
                           : l.hidden === 1
@@ -1239,8 +1239,8 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           : 'bg-white border-gray-200 hover:border-ocean-300 shadow-2xs'
                       }`}
                     >
-                      {/* Cột thông tin bài */}
-                      <div className="space-y-2 flex-1 min-w-0">
+                      {/* Thông tin bài: chiếm trọn bề ngang thẻ, không bị cụm nút ép hẹp */}
+                      <div className="space-y-2 min-w-0">
                         <div className="flex items-center gap-2 flex-wrap">
                           <span className="font-mono font-bold text-sm bg-gray-100 text-gray-800 px-2 py-0.5 rounded">
                             #{l.lesson}
@@ -1265,6 +1265,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                           {/* Trạng thái vòng đời */}
                           <LessonStateBadge lesson={l} />
+                          <MissingMediaBadge lesson={l} />
                         </div>
 
                         <h4 className="font-bold text-base sm:text-lg text-gray-900 leading-snug">
@@ -1274,15 +1275,20 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
 
                         <UnconfirmedNotice lesson={l} />
 
-                        <div className="flex items-center gap-3 text-sm text-gray-600 font-mono pt-1">
+                        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm text-gray-600 font-mono pt-1">
                           <span>Tạo: {formatUtcPlus7(l.created)}</span>
-                          <span>•</span>
+                          <span aria-hidden="true" className="hidden sm:inline">•</span>
                           <span>Sửa: {formatUtcPlus7(l.updated)}</span>
                         </div>
                       </div>
 
-                      {/* Cột thao tác */}
-                      <div className="flex items-center gap-2 flex-wrap self-start 2xl:self-center max-w-full">
+                      {/* Hàng thao tác: dưới thông tin bài, xuống dòng gọn khi màn hình hẹp */}
+                      {l.status && l.status !== 'published' && l.published_version_id && !isSoftDeleted && (
+                        <p className="text-sm text-amber-900">
+                          Người học đang thấy bản đã đăng. Thay đổi mới (kể cả ảnh vừa tải) chỉ tới người học sau khi bấm <strong>Phê duyệt &amp; Đăng bài</strong>.
+                        </p>
+                      )}
+                      <div className="flex items-center gap-2 flex-wrap pt-3 border-t border-gray-200">
                         {!isSoftDeleted ? (
                           <>
                             {l.status && l.status !== 'published' && (

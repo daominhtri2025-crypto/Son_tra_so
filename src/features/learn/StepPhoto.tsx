@@ -5,14 +5,16 @@
  * kho (stepPhotoLibrary). Bước chưa có ảnh thật thì không hiện gì.
  */
 
-import React from 'react';
+import React, { useState } from 'react';
 import { LessonStep } from '../../types';
 import { stockPhotoOf } from './stepPhotoLibrary';
 
 export const StepPhoto: React.FC<{ step: LessonStep; number: number; lessonNo: number }> = ({ step, number, lessonNo }) => {
   const stored = stockPhotoOf(lessonNo, step);
   const src = step.image_url || stored?.src;
-  if (!src) return null;
+  // Tệp không tải được (đã bị xóa trên máy chủ, mất mạng): ẩn cả khung, không để người học thấy ảnh hỏng.
+  const [failed, setFailed] = useState<string | null>(null);
+  if (!src || failed === src) return null;
 
   return (
     <figure className="mx-auto w-full max-w-sm space-y-2 text-center">
@@ -20,6 +22,7 @@ export const StepPhoto: React.FC<{ step: LessonStep; number: number; lessonNo: n
         src={src}
         alt={stored?.alt ?? step.image_alt ?? ''}
         loading="lazy"
+        onError={() => setFailed(src)}
         className="mx-auto block max-h-[32rem] w-auto max-w-full rounded-2xl border border-gray-300"
       />
       <figcaption className="text-base text-gray-800">

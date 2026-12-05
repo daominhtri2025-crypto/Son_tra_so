@@ -89,7 +89,7 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
     setBusy(false);
     if (res.status === 201) {
       patchLevel((current) => ({
-        steps: current.steps.map((s, j) => (j === i ? { ...s, image_url: res.body.url, image_alt: s.image_alt || DEFAULT_IMAGE_ALT } : s)),
+        steps: current.steps.map((s, j) => (j === i ? { ...s, image_url: res.body.url, image_alt: s.image_alt || DEFAULT_IMAGE_ALT, image_missing: false } : s)),
       }));
     }
     else setError(res.body.error || 'Tải ảnh lên thất bại.');
@@ -175,7 +175,11 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
               <textarea className={field} rows={2} value={step.text} onChange={(e) => updateStep(i, { text: e.target.value })} />
             </label>
             <div className="flex flex-col sm:flex-row gap-3 items-start">
-              {step.image_url || stored(step) ? (
+              {step.image_url && step.image_missing ? (
+                <div role="alert" className="w-32 min-h-20 p-2 rounded-xl border-2 border-rose-700 bg-rose-50 flex items-center justify-center text-center text-sm font-bold text-rose-900">
+                  Tệp ảnh không còn trên máy chủ
+                </div>
+              ) : step.image_url || stored(step) ? (
                 <img src={step.image_url || stored(step)!.src} alt={step.image_alt || stored(step)?.alt || ''} className="w-32 rounded-xl border" />
               ) : (
                 <div className="w-32 h-20 rounded-xl border-2 border-dashed border-gray-400 flex items-center justify-center text-sm text-gray-700">Chưa có ảnh</div>
@@ -208,6 +212,11 @@ export const VariantsForm: React.FC<VariantsFormProps> = ({ variants: value, onC
                   </p>
                 )}
                 {stored(step) && <p className="text-sm text-gray-800">Đang dùng ảnh có sẵn trong kho. Tải ảnh khác lên để thay.</p>}
+                {step.image_url && step.image_missing && (
+                  <p className="text-sm text-rose-900 bg-rose-50 border border-rose-700 rounded-xl p-2">
+                    Cơ sở dữ liệu còn ghi ảnh <code className="break-all">{step.image_url.split('/').pop()}</code> nhưng tệp không có trên máy chủ, nên người học thấy khung ảnh hỏng. Bấm <strong>Đổi ảnh</strong> để tải lại, lưu bài rồi <strong>Phê duyệt &amp; Đăng bài</strong>.
+                  </p>
+                )}
                 {step.photo_brief && !step.image_url && (
                   <p className="text-sm text-gray-900 bg-amber-50 border border-amber-600 rounded-xl p-2">
                     <strong>Cần chụp: </strong>

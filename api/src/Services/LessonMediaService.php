@@ -43,7 +43,8 @@ final class LessonMediaService
         $tasks = [];
         $done = 0;
         foreach ($steps as $s) {
-            if ($s['image_url'] !== null) {
+            // Ảnh có đường dẫn nhưng tệp không còn trên máy chủ thì vẫn là việc cần chụp lại.
+            if ($s['image_url'] !== null && !MediaService::isMissing($s['image_url'])) {
                 $done++;
                 continue;
             }
@@ -79,6 +80,8 @@ final class LessonMediaService
                         'text' => $step['text'],
                         'imageUrl' => $step['image_url'],
                         'audioUrl' => $step['audio_url'],
+                        'imageMissing' => is_string($step['image_url']) && MediaService::isMissing($step['image_url']),
+                        'audioMissing' => is_string($step['audio_url']) && MediaService::isMissing($step['audio_url']),
                         'brief' => $step['photo_brief'],
                     ];
                 }

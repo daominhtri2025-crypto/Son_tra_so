@@ -310,6 +310,15 @@ check($r->status === 200 && $r->body['total'] > 40 && array_unique(array_column(
 
 $img1 = \SonTra\Services\MediaService::publicPrefix() . '/image-aaaaaaaaaaaaaaaaaaaa.webp';
 $img2 = \SonTra\Services\MediaService::publicPrefix() . '/image-bbbbbbbbbbbbbbbbbbbb.webp';
+// Đường dẫn trong CSDL phải có tệp thật trên đĩa thì trang học mới hiện (MediaIntegrity): tạo tệp giả cho kiểm thử.
+$placeMedia = static function (string ...$urls): void {
+    $dir = \SonTra\Services\MediaService::directory();
+    is_dir($dir) || mkdir($dir, 0755, true);
+    foreach ($urls as $u) {
+        file_put_contents($dir . '/' . basename($u), 'kiem-thu');
+    }
+};
+$placeMedia($img1, $img2);
 $r = call($router, 'PUT', '/photo-tasks/9/easy/1', ['imageUrl' => 'https://ngoai.example/a.jpg', 'imageAlt' => 'Màn hình chính Android'], $volCookie, [], '10.9.1.1');
 check($r->status === 400, 'Ảnh phải là ảnh đã tải lên hệ thống');
 $r = call($router, 'PUT', '/photo-tasks/9/easy/1', ['imageUrl' => $img1, 'imageAlt' => ''], $volCookie, [], '10.9.1.2');
@@ -340,6 +349,7 @@ check(($l9['variants']['easy']['steps'][1]['photo_brief'] ?? '') !== '' && $l9['
 echo "[Tích hợp] Âm thanh ghi âm/tải lên cho từng bài, từng bước (bản vá lần 2)\n";
 $aud1 = \SonTra\Services\MediaService::publicPrefix() . '/audio-aaaaaaaaaaaaaaaaaaaa.m4a';
 $aud2 = \SonTra\Services\MediaService::publicPrefix() . '/audio-bbbbbbbbbbbbbbbbbbbb.wav';
+$placeMedia($aud1, $aud2);
 foreach (['M4A ', 'mp41', 'mp42', 'isom', 'iso2', 'iso5', 'iso6'] as $brand) {
     $ok = \SonTra\Services\MediaService::detectExtension('audio', "\0\0\0\x1cftyp" . $brand . "\0\0\0\0") === 'm4a';
     check($ok, "Âm thanh MP4/M4A nhãn '{$brand}' (kể cả bản ghi từ trình duyệt) được nhận");
@@ -467,6 +477,43 @@ call($router, 'POST', "/admin/lessons/{$no}/approve-publish", [], $adminCookie, 
 $pub = array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], '10.9.9.7')->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
 check($pub !== null && $pub['variants']['full']['steps'][0]['hide_stock_photo'] === true && $pub['variants']['full']['steps'][1]['hide_stock_photo'] === false, 'Lựa chọn bỏ ảnh kho được lưu và tới trang học sau khi đăng');
 check((int) $pdo->query("SELECT COUNT(*) FROM audit_log WHERE action = 'lesson.step_image_remove'")->fetchColumn() === 1, 'Xóa ảnh có ghi audit_log');
+
+echo "[Tích hợp] Ảnh bài học: CSDL trỏ tới tệp không có trên máy chủ (sự cố 05/12/2026)\n";
+// Tái hiện: ảnh được tải lên ở MÁY KHÁC (XAMPP) nhưng ghi đường dẫn vào CSDL của host, nên host không có tệp.
+$lost = \SonTra\Services\MediaService::publicPrefix() . '/image-57defdc911568ed1825e.gif';
+$fresh = \SonTra\Services\MediaService::publicPrefix() . '/image-cccccccccccccccccccc.gif';
+$placeMedia($lost, $fresh);
+$lostStep = ['image_url' => $lost, 'image_alt' => 'Hình 1: Minh họa thao tác tăng cỡ chữ'] + $step('Tăng cỡ chữ');
+$r = call($router, 'POST', '/admin/lessons', ['title' => 'Bài có ảnh bị mất', 'group_no' => 1, 'body' => 'Bài kiểm thử ảnh',
+    'quiz' => ['question' => 'Câu hỏi?', 'options' => ['A', 'B'], 'correctChoice' => 0, 'explanation' => 'Vì A.'],
+    'variants' => ['full' => ['goal' => 'Chữ to', 'steps' => [$lostStep]]]], $adminCookie, [], '10.9.9.30');
+$lostNo = $r->body['lesson']['lesson'];
+call($router, 'POST', "/admin/lessons/{$lostNo}/approve-publish", [], $adminCookie, [], '10.9.9.31');
+@unlink(\SonTra\Services\MediaService::directory() . '/' . basename($lost));
+$publicOf = static function (int $no, string $ip) use ($router): ?array {
+    return array_values(array_filter(call($router, 'GET', '/lessons', [], null, [], $ip)->body['lessons'], static fn(array $l): bool => $l['lesson'] === $no))[0] ?? null;
+};
+$pub = $publicOf($lostNo, '10.9.9.32');
+check($pub !== null && $pub['variants']['full']['steps'][0]['image_url'] === null && $pub['variants']['full']['steps'][0]['text'] === 'Tăng cỡ chữ',
+    'Tệp ảnh không còn trên máy chủ: trang học không nhận đường dẫn hỏng, bước vẫn hiện chữ');
+$adm = $admin1($lostNo)['variants']['full']['steps'][0];
+check($adm['image_url'] === $lost && ($adm['image_missing'] ?? false) === true, 'Quản trị vẫn thấy đường dẫn cũ kèm cờ thiếu tệp để tải lại');
+$h = call($router, 'GET', '/health', [], null, [], '10.9.9.33')->body['media'];
+check($h['ok'] === false && in_array(basename($lost), array_column($h['missing'], 'file'), true)
+    && str_contains(implode(' ', array_column($h['missing'], 'where')), "Bài #{$lostNo}, bản đang đăng"),
+    '/health liệt kê tệp thiếu và chỉ rõ bài, bản đang đăng');
+// Tải lại ảnh khác vào bước: bản nháp có ảnh, người học CHƯA thấy cho tới khi Phê duyệt & Đăng bài.
+$r = call($router, 'PUT', "/photo-tasks/{$lostNo}/full/1", ['imageUrl' => $fresh, 'imageAlt' => 'Ảnh minh họa thao tác'], $adminCookie, [], '10.9.9.34');
+check($r->status === 200 && $publicOf($lostNo, '10.9.9.35')['variants']['full']['steps'][0]['image_url'] === null, 'Ảnh mới gắn vào bản nháp: người học chưa thấy khi chưa đăng lại');
+call($router, 'POST', "/admin/lessons/{$lostNo}/approve-publish", [], $adminCookie, [], '10.9.9.36');
+check($publicOf($lostNo, '10.9.9.37')['variants']['full']['steps'][0]['image_url'] === $fresh, 'Sau Phê duyệt & Đăng bài: người học thấy ảnh mới, tệp có thật');
+// Khôi phục bằng cách chép tệp cũ vào thư mục media: không cần sửa CSDL.
+$placeMedia($lost);
+check(!in_array(basename($lost), array_column(call($router, 'GET', '/health', [], null, [], '10.9.9.38')->body['media']['missing'], 'file'), true),
+    'Chép lại tệp đúng tên vào uploads/media là khôi phục xong');
+$dir = \SonTra\Services\MediaService::directory();
+@unlink($dir . '/' . basename($lost));
+@unlink($dir . '/' . basename($fresh));
 
 echo "[Tích hợp] Bài khóa nòng cốt chỉ dành cho tình nguyện viên
 ";
