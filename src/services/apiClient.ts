@@ -20,6 +20,16 @@ export interface ApiRequest {
 
 const API_BASE = '/api';
 
+/** Sự kiện phát ra khi máy chủ báo phiên đã hết hạn giữa chừng (401) để giao diện đưa về màn hình đăng nhập. */
+export const SESSION_EXPIRED_EVENT = 'st:session-expired';
+
+/** 401 của các yêu cầu đăng nhập/đổi mật khẩu là "sai thông tin", không phải hết phiên. */
+function signalExpired(path: string, status: number): void {
+  if (status === 401 && !path.startsWith('/auth/') && path !== '/me' && typeof window !== 'undefined') {
+    window.dispatchEvent(new Event(SESSION_EXPIRED_EVENT));
+  }
+}
+
 async function request<T = any>({ method, path, body }: ApiRequest): Promise<ApiResult<T>> {
   try {
     // Máy chủ bắt buộc Content-Type: application/json cho mọi yêu cầu ghi (POST/PUT/DELETE),
@@ -42,6 +52,7 @@ async function request<T = any>({ method, path, body }: ApiRequest): Promise<Api
         parsed = { error: 'Máy chủ trả về dữ liệu không hợp lệ.' };
       }
     }
+    signalExpired(path, response.status);
     return { status: response.status, body: parsed };
   } catch {
     return { status: 0, body: { error: 'Không kết nối được máy chủ. Vui lòng kiểm tra mạng và thử lại.' } as any };
@@ -62,6 +73,7 @@ async function uploadMedia(kind: 'video' | 'audio' | 'image' | 'evidence', file:
       body: form,
     });
     const parsed = await response.json().catch(() => ({ error: 'Máy chủ trả về dữ liệu không hợp lệ.' }));
+    signalExpired('/admin/media', response.status);
     return { status: response.status, body: parsed };
   } catch {
     return { status: 0, body: { error: 'Tải tệp lên thất bại do lỗi mạng.' } as any };

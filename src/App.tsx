@@ -47,6 +47,8 @@ import { CallbackForm } from './features/support/CallbackForm';
 import { ChatWidget } from './features/chat/ChatWidget';
 import { Heart, AlertCircle, CheckCircle2, X } from 'lucide-react';
 import { Skeleton } from './shared/ui/Skeleton';
+import { SessionEndReason, useSessionGuard } from './shared/session/useSessionGuard';
+import type { NewsEditInput } from './features/admin/NewsEditModal';
 import { usePageTransition } from './shared/motion/motion';
 
 // Phần dành cho tình nguyện viên, người thẩm định, quản trị: tải riêng khi cần để gói đầu tiên của người học nhẹ (B11).
@@ -313,6 +315,24 @@ export default function App() {
     setCurrentRole('learner');
   };
 
+  // Quên đăng xuất: rảnh quá lâu, đóng trình duyệt hoặc phiên hết hạn thì giao diện về trạng thái chưa đăng nhập.
+  const endSession = useCallback(
+    (reason: SessionEndReason) => {
+      setCurrentUser(null);
+      setDeniedAttempt(null);
+      clearPrivateData();
+      setCurrentRole('learner');
+      flash(
+        'error',
+        reason === 'idle'
+          ? 'Đã tự đăng xuất vì lâu không thao tác. Vui lòng đăng nhập lại bằng mật khẩu.'
+          : 'Phiên đăng nhập đã hết hạn. Vui lòng đăng nhập lại bằng mật khẩu.'
+      );
+    },
+    [flash]
+  );
+  useSessionGuard(currentUser, endSession);
+
   // ---------------------------------------------------------------- Khách (B1)
   const updateGuest = (lessonNo: number, change: Partial<GuestProgress>) => {
     setGuestProgress((prev) => {
@@ -536,6 +556,14 @@ export default function App() {
     else flash('error', res.body.error || 'Không đổi được trạng thái bài viết.');
   };
 
+  const handleUpdateNews = async (id: number, input: NewsEditInput) => {
+    const res = await apiClient.request<{ news: NewsItem }>({ method: 'PUT', path: `/admin/news/${id}`, body: input });
+    if (res.status === 200) {
+      setNews((prev) => upsertBy(prev, res.body.news, 'id'));
+      flash('success', 'Đã lưu tin và ảnh.');
+    } else throw new Error(res.body.error || 'Không lưu được tin.');
+  };
+
   const handleAddNews = async (item: NewsItem) => {
     const res = await apiClient.request<{ news: NewsItem }>({
       method: 'POST',
@@ -756,6 +784,7 @@ export default function App() {
                 news={news}
                 onAddNews={handleAddNews}
                 onToggleNewsVisibility={handleToggleNewsVisibility}
+                onUpdateNews={handleUpdateNews}
                 onSyncNews={handleSyncNews}
                 onReloadNews={reloadNews}
                 sessionToken={sessionToken}

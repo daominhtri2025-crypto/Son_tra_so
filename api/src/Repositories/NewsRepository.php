@@ -68,6 +68,15 @@ final class NewsRepository
         return $stmt->fetchAll();
     }
 
+    /** @param array<string, mixed> $fields cột => giá trị (tên cột do mã gọi đặt, không lấy từ người dùng) */
+    public function update(int $id, array $fields): void
+    {
+        $fields['updated_at'] = \SonTra\Support\Clock::nowUtc();
+        $set = implode(', ', array_map(static fn(string $c): string => "{$c} = ?", array_keys($fields)));
+        Database::connection()->prepare("UPDATE news SET {$set} WHERE id = ?")
+            ->execute([...array_values($fields), $id]);
+    }
+
     public function updateImages(int $id, ?string $imageUrl, ?string $galleryJson): void
     {
         Database::connection()->prepare('UPDATE news SET image_url = ?, gallery_json = ?, updated_at = ? WHERE id = ?')

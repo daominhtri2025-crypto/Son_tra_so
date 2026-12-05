@@ -47,6 +47,7 @@ final class Routes
         $router->add('POST', '/auth/card', [$auth, 'cardLogin']);
         $router->add('POST', '/auth/phone', [$auth, 'phoneLogin']);
         $router->add('POST', '/auth/logout', [$auth, 'logout']);
+        $router->add('POST', '/auth/heartbeat', [$auth, 'heartbeat']);
         $router->add('POST', '/auth/forgot-password', [$auth, 'forgotPassword']);
         $router->add('POST', '/auth/reset-password', [$auth, 'resetPassword']);
         $router->add('POST', '/auth/change-password', [$auth, 'forcedPasswordChange']);
@@ -160,6 +161,7 @@ final class Routes
         $router->add('DELETE', '/admin/hero-slides/{id}', [$hero, 'delete']);
         $router->add('POST', '/admin/hero-slides/order', [$hero, 'reorder']);
         $router->add('POST', '/admin/news', [$content, 'createNews']);
+        $router->add('PUT', '/admin/news/{id}', [$content, 'updateNews']);
         $router->add('POST', '/admin/news/{id}/toggle', [$content, 'toggleNews']);
         $router->add('POST', '/admin/news/sync', [$content, 'syncNews']);
         $router->add('GET', '/admin/portal', [$portal, 'status']);

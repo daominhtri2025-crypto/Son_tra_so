@@ -21,6 +21,8 @@ final class NewsService
     private const SYNC_TIMEOUT_SECONDS = 8;
     private const MAX_SYNC_ITEMS = 20;
     private const MAX_FEED_BYTES = 2 * 1024 * 1024;
+    /** Số ảnh trong bài tối đa khi Quản trị sửa tin (ngoài ảnh đại diện). */
+    private const MAX_GALLERY = 6;
 
     public function __construct(private readonly NewsRepository $news)
     {
@@ -62,6 +64,94 @@ final class NewsService
         }
         $id = $this->news->insert($row);
         return $this->view($this->news->find($id));
+    }
+
+    /**
+     * Sửa tin đã đăng (mọi nguồn): tiêu đề, tóm tắt, nội dung và ảnh. Đổi ảnh thì đánh dấu images_edited_at
+     * để lần lấy tin tự động sau không ghi đè hay "tải lại" ảnh do Quản trị đã chọn.
+     *
+     * @param array<string, mixed> $admin
+     * @param array<string, mixed> $input {title?, summary?, content?, imageUrl?, gallery?}
+     */
+    public function update(array $admin, int $id, array $input): array
+    {
+        $this->assertAdmin($admin);
+        $row = $this->news->find($id);
+        if ($row === null) {
+            throw new HttpException(404, 'Không tìm thấy bài viết.');
+        }
+        $fields = [];
+        if (array_key_exists('title', $input)) {
+            $fields['title'] = Validator::text($input['title'], 'Tiêu đề bài viết', 5, 500);
+        }
+        if (array_key_exists('summary', $input)) {
+            $fields['summary'] = Validator::text($input['summary'], 'Tóm tắt', 5, 1000);
+        }
+        if (array_key_exists('content', $input)) {
+            $fields['content'] = Validator::optionalText($input['content'], 20000);
+        }
+        if (array_key_exists('imageUrl', $input) || array_key_exists('gallery', $input)) {
+            $image = array_key_exists('imageUrl', $input) ? $this->imagePath($input['imageUrl']) : ($row['image_url'] ?? null);
+            $gallery = array_key_exists('gallery', $input) ? $this->galleryPaths($input['gallery']) : $this->storedGallery($row);
+            // Ảnh đại diện không trùng ảnh trong bài; bỏ trống ảnh đại diện thì ảnh đầu của bài lên thay.
+            $gallery = array_values(array_filter($gallery, static fn(string $p): bool => $p !== $image));
+            if ($image === null && $gallery !== []) {
+                $image = array_shift($gallery);
+            }
+            $fields['image_url'] = $image;
+            $fields['gallery_json'] = $gallery === [] ? null : json_encode($gallery, JSON_UNESCAPED_SLASHES);
+            $fields['images_edited_at'] = Clock::nowUtc();
+        }
+        if ($fields === []) {
+            throw new HttpException(400, 'Không có thay đổi nào để lưu.');
+        }
+        $this->news->update($id, $fields);
+        return $this->view($this->news->find($id));
+    }
+
+    /** Ảnh tin: tệp đã tải lên máy chủ (/uploads/media/...) hoặc địa chỉ http(s). Rỗng = bỏ ảnh. */
+    private function imagePath(mixed $value): ?string
+    {
+        if ($value === null || (is_string($value) && trim($value) === '')) {
+            return null;
+        }
+        if (!is_string($value)) {
+            throw new HttpException(400, 'Ảnh minh họa không hợp lệ.');
+        }
+        $url = trim($value);
+        if (str_starts_with($url, MediaService::publicPrefix() . '/')) {
+            if (preg_match('#^' . preg_quote(MediaService::publicPrefix(), '#') . '/[A-Za-z0-9._-]+\.(webp|jpg|png|gif)$#', $url) !== 1) {
+                throw new HttpException(400, 'Đường dẫn ảnh trên máy chủ không hợp lệ.');
+            }
+            if (MediaService::isMissing($url)) {
+                throw new HttpException(400, 'Tệp ảnh không còn trên máy chủ. Hãy tải ảnh lên lại.');
+            }
+            return $url;
+        }
+        return Validator::httpUrl($url, 'Ảnh minh họa', true);
+    }
+
+    /** @return list<string> */
+    private function galleryPaths(mixed $value): array
+    {
+        if ($value === null) {
+            return [];
+        }
+        if (!is_array($value) || !array_is_list($value)) {
+            throw new HttpException(400, 'Danh sách ảnh trong bài không hợp lệ.');
+        }
+        $paths = array_values(array_unique(array_filter(array_map([$this, 'imagePath'], $value))));
+        if (count($paths) > self::MAX_GALLERY) {
+            throw new HttpException(400, 'Mỗi tin có tối đa ' . self::MAX_GALLERY . ' ảnh trong bài.');
+        }
+        return $paths;
+    }
+
+    /** @param array<string, mixed> $row @return list<string> */
+    private function storedGallery(array $row): array
+    {
+        $gallery = json_decode((string) ($row['gallery_json'] ?? ''), true);
+        return array_values(array_filter(is_array($gallery) ? $gallery : [], 'is_string'));
     }
 
     public function toggle(array $admin, int $id): array
@@ -269,6 +359,8 @@ final class NewsService
             'status' => 'published',
             'crawled_at' => Clock::toIso($row['crawled_at'] ?? null),
             'hidden' => (int) $row['hidden'],
+            // Quản trị đã tự chọn ảnh: lấy tin tự động không thay ảnh của tin này.
+            'images_edited' => ($row['images_edited_at'] ?? null) !== null,
             'published_at' => Clock::toIso($row['published_at']),
             'created_by' => $row['created_by'],
             'created' => Clock::toIso($row['created_at']),

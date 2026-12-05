@@ -28,6 +28,11 @@ final class UserView
             'phone' => $row['phone'] ?? null,
             'organization' => $row['organization'] ?? null,
             'reviewerOrg' => $row['reviewer_org'] ?? null,
+            // Giao diện dùng để tự đăng xuất khi rảnh và gửi tín hiệu duy trì trang (SessionPolicy).
+            'session' => [
+                'idleMinutes' => intdiv(SessionPolicy::idleSeconds((string) $row['role']), 60),
+                'heartbeatSeconds' => SessionPolicy::HEARTBEAT_SECONDS,
+            ],
         ];
     }
 

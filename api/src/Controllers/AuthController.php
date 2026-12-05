@@ -37,6 +37,16 @@ final class AuthController
         return Response::json(200, ['authenticated' => true, 'user' => UserView::context($account)]);
     }
 
+    /** POST /auth/heartbeat — giao diện gọi định kỳ khi trang còn mở; phiên hết hạn hoặc rảnh quá lâu thì trả 401. */
+    public function heartbeat(Request $req, array $params): Response
+    {
+        if ($this->authenticator->heartbeat($req) === null) {
+            return Response::json(401, ['authenticated' => false, 'error' => 'Phiên làm việc đã hết hạn. Vui lòng đăng nhập lại.'],
+                ['Set-Cookie' => SessionCookie::clear()]);
+        }
+        return Response::json(200, ['authenticated' => true]);
+    }
+
     public function register(Request $req, array $params): Response
     {
         $result = $this->auth->register(
