@@ -44,7 +44,7 @@ export const ForgotPasswordForm: React.FC<{ onBack: () => void }> = ({ onBack })
             <input
               id="forgot-email"
               type="email"
-              autoComplete="username"
+              autoComplete="off"
               value={email}
               onChange={(e) => setEmail(e.target.value)}
               className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
@@ -108,11 +108,11 @@ export const PasswordResetModal: React.FC<{
         <form onSubmit={submit} className="space-y-3">
           <div>
             <label htmlFor="reset-new" className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu mới (10–200 ký tự)</label>
-            <PasswordInput id="reset-new" autoComplete="new-password" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500" required minLength={10} maxLength={200} />
+            <PasswordInput id="reset-new" autoComplete="off" value={newPassword} onChange={(e) => setNewPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500" required minLength={10} maxLength={200} />
           </div>
           <div>
             <label htmlFor="reset-confirm" className="block text-sm font-bold text-gray-700 mb-1">Nhập lại mật khẩu mới</label>
-            <PasswordInput id="reset-confirm" autoComplete="new-password" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500" required minLength={10} maxLength={200} />
+            <PasswordInput id="reset-confirm" autoComplete="off" value={confirmPassword} onChange={(e) => setConfirmPassword(e.target.value)} className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500" required minLength={10} maxLength={200} />
           </div>
           {error && (
             <p className="text-sm text-rose-800 bg-rose-50 border border-rose-200 rounded-xl p-3 flex gap-2">

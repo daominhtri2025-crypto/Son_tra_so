@@ -45,6 +45,7 @@ import { ChatInsights } from '../features/chat/ChatInsights';
 import { SupportQueue } from '../features/support/SupportQueue';
 import { ClassesPanel } from '../features/classes/ClassesPanel';
 import { HeroSlidesAdmin } from './HeroSlidesAdmin';
+import { NewsEditInput, NewsEditModal } from '../features/admin/NewsEditModal';
 import {
   BarChart3,
   BookOpen,
@@ -122,6 +123,7 @@ interface AdminPortalProps {
   news: NewsItem[];
   onAddNews: (item: NewsItem) => Promise<void>;
   onToggleNewsVisibility: (id: number) => void;
+  onUpdateNews: (id: number, input: NewsEditInput) => Promise<void>;
   onSyncNews?: () => Promise<any>;
   onReloadNews: () => void;
   sessionToken?: string | null;
@@ -150,6 +152,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   news,
   onAddNews,
   onToggleNewsVisibility,
+  onUpdateNews,
   onSyncNews,
   onReloadNews,
   sessionToken,
@@ -208,6 +211,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
   const [newsFilterStatus, setNewsFilterStatus] = useState<'all' | 'visible' | 'hidden'>('all');
   const [newsFilterSource, setNewsFilterSource] = useState<'all' | 'sontra_gov' | 'manual' | 'feed'>('all');
   const [isAddNewsOpen, setIsAddNewsOpen] = useState<boolean>(false);
+  const [editingNews, setEditingNews] = useState<NewsItem | null>(null);
   const [newNewsTitle, setNewNewsTitle] = useState<string>('');
   const [newNewsSummary, setNewNewsSummary] = useState<string>('');
   const [newNewsContent, setNewNewsContent] = useState<string>('');
@@ -2176,7 +2180,7 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         )}
                       </div>
 
-                      <div className="flex items-center justify-between gap-2 pt-1">
+                      <div className="flex flex-wrap items-center justify-between gap-2 pt-1">
                         {item.source_url ? (
                           <a
                             href={item.source_url}
@@ -2191,6 +2195,16 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                           <div />
                         )}
 
+                        <div className="flex flex-wrap items-center gap-2">
+                        <button
+                          type="button"
+                          onClick={() => setEditingNews(item)}
+                          aria-label={`Sửa tin và ảnh: ${item.title}`}
+                          className="min-h-[44px] px-3.5 py-2 rounded-xl text-sm font-bold shrink-0 border border-marine-300 text-marine-800 hover:bg-marine-50 flex items-center gap-1.5 transition cursor-pointer"
+                        >
+                          <Edit className="w-4 h-4" />
+                          Sửa / đổi ảnh
+                        </button>
                         <button
                           type="button"
                           onClick={() => onToggleNewsVisibility(item.id)}
@@ -2202,13 +2216,18 @@ export const AdminPortal: React.FC<AdminPortalProps> = ({
                         >
                           {item.hidden === 1 ? 'Hiện lại' : 'Ẩn tin'}
                         </button>
+                        </div>
                       </div>
+                      {item.images_edited && (
+                        <p className="text-sm text-marine-800">Ảnh do Quản trị chọn, lấy tin tự động không thay.</p>
+                      )}
                     </div>
                   </div>
                 ))}
             </div>
           )}
           <Pager page={newsCurrentPage} pageCount={newsPageCount} total={newsFiltered.length} onChange={setNewsPage} />
+          {editingNews && <NewsEditModal item={editingNews} onClose={() => setEditingNews(null)} onSave={onUpdateNews} />}
         </div>
       )}
       </AdminShell>

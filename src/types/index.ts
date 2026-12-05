@@ -181,6 +181,8 @@ export interface NewsItem {
   status?: 'published' | 'pending' | 'draft';
   crawled_at?: string;
   hidden: number;
+  /** Quản trị đã tự chọn ảnh: lần lấy tin tự động không thay ảnh. */
+  images_edited?: boolean;
   published_at: string;
   created_by?: string;
   created: string;
@@ -202,6 +204,8 @@ export interface UserContext {
   organization?: string | null;
   /** Cơ quan của người thẩm định (police, bank, ward, health). */
   reviewerOrg?: string | null;
+  /** Chính sách phiên do máy chủ quyết định: tự đăng xuất khi rảnh, chu kỳ tín hiệu duy trì trang. */
+  session?: { idleMinutes: number; heartbeatSeconds: number };
 }
 
 /** Kết quả chấm câu trắc nghiệm do máy chủ trả về. */

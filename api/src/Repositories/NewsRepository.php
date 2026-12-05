@@ -68,6 +68,28 @@ final class NewsRepository
         return $stmt->fetchAll();
     }
 
+    /** @param array<string, mixed> $fields cột => giá trị (tên cột do mã gọi đặt, không lấy từ người dùng) */
+    public function update(int $id, array $fields): void
+    {
+        $fields['updated_at'] = \SonTra\Support\Clock::nowUtc();
+        if (\SonTra\Support\SchemaFallback::knownMissing('news', 'images_edited_at')) {
+            unset($fields['images_edited_at']);
+        }
+        $set = implode(', ', array_map(static fn(string $c): string => "{$c} = ?", array_keys($fields)));
+        try {
+            Database::connection()->prepare("UPDATE news SET {$set} WHERE id = ?")
+                ->execute([...array_values($fields), $id]);
+        } catch (\PDOException $e) {
+            // CSDL chưa chạy migration 0012: vẫn lưu tin, chỉ thiếu dấu "ảnh do Quản trị chọn".
+            if (!array_key_exists('images_edited_at', $fields) || !\SonTra\Support\SchemaFallback::isUnknownColumn($e, 'images_edited_at')) {
+                throw $e;
+            }
+            \SonTra\Support\SchemaFallback::markMissing('news', 'images_edited_at', '0012_phien_ranh_va_anh_tin',
+                'Sửa tin vẫn lưu, nhưng lần lấy tin tự động có thể ghi đè ảnh Quản trị đã chọn.');
+            $this->update($id, $fields);
+        }
+    }
+
     public function updateImages(int $id, ?string $imageUrl, ?string $galleryJson): void
     {
         Database::connection()->prepare('UPDATE news SET image_url = ?, gallery_json = ?, updated_at = ? WHERE id = ?')

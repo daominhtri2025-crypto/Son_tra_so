@@ -11,6 +11,7 @@ use SonTra\Support\Database;
 use SonTra\Support\HttpException;
 use SonTra\Support\Ids;
 use SonTra\Support\Validator;
+use SonTra\Domain\SessionPolicy;
 use SonTra\Domain\UserView;
 
 /**
@@ -18,7 +19,8 @@ use SonTra\Domain\UserView;
  *  - Mật khẩu: password_hash (bcrypt/argon2 theo PHP), so sánh bằng password_verify.
  *  - Khóa tạm: 5 lần sai liên tiếp → khóa 15 phút (HTTP 423). Xác minh mật khẩu trước khi
  *    trả trạng thái để không lộ tài khoản đang bị khóa/vô hiệu cho người không biết mật khẩu.
- *  - Phiên: token 256-bit trong cookie HttpOnly; CSDL chỉ lưu SHA-256 của token.
+ *  - Phiên: token 256-bit trong cookie phiên HttpOnly; CSDL chỉ lưu SHA-256 của token.
+ *    Thời hạn theo SessionPolicy: tuyệt đối 12 giờ, hết hạn khi rảnh, hết hạn khi trang không còn mở.
  */
 final class AuthService
 {
@@ -173,25 +175,59 @@ final class AuthService
     public function issueSession(string $accountId): string
     {
         $token = bin2hex(random_bytes(32));
+        $account = $this->users->findById($accountId);
+        $alive = SessionPolicy::aliveSeconds((string) ($account['role'] ?? 'learner'));
         $this->sessions->create(
             hash('sha256', $token),
             $accountId,
-            Clock::inUtc('+12 hours'),
+            Clock::inUtc('+' . min($alive, SessionPolicy::ABSOLUTE_SECONDS) . ' seconds'),
         );
         return $token;
     }
 
-    /** @return array<string, mixed>|null  tài khoản đang hoạt động gắn với cookie, hoặc null */
-    public function resolve(?string $token): ?array
+    /**
+     * Tài khoản đang hoạt động gắn với cookie, hoặc null. Mỗi lần gọi gia hạn phiên trong giới hạn của SessionPolicy.
+     *
+     * @param bool $activity false với tín hiệu duy trì trang: gia hạn "còn mở trang" nhưng không tính là thao tác
+     * @return array<string, mixed>|null
+     */
+    public function resolve(?string $token, bool $activity = true): ?array
     {
         if ($token === null || $token === '' || strlen($token) !== 64) {
             return null;
         }
-        $account = $this->sessions->findActiveAccount(hash('sha256', $token));
+        $hash = hash('sha256', $token);
+        $account = $this->sessions->findActiveAccount($hash);
         if ($account === null || (int) $account['active'] !== 1) {
             return null;
         }
+        $role = (string) $account['role'];
+        $now = time();
+        $created = self::ts($account['session_created_at']);
+        $lastActive = $account['session_last_active_at'] !== null ? self::ts($account['session_last_active_at']) : $created;
+        // CSDL chưa chạy migration 0012 (session_idle_tracked = 0): bỏ kiểm tra rảnh, vẫn giữ cửa sổ "còn mở trang"
+        // và hạn tuyệt đối 12 giờ, để đăng nhập không hỏng vì một bước deploy bị quên.
+        $idleTracked = (int) ($account['session_idle_tracked'] ?? 1) === 1;
+        $idleExpired = $idleTracked && $now - $lastActive >= SessionPolicy::idleSeconds($role);
+        if ($idleExpired || $now - $created >= SessionPolicy::ABSOLUTE_SECONDS) {
+            $this->sessions->delete($hash);
+            return null;
+        }
+        $expires = min($now + SessionPolicy::aliveSeconds($role), $created + SessionPolicy::ABSOLUTE_SECONDS);
+        $moveExpiry = $expires - self::ts($account['session_expires_at']) > SessionPolicy::WRITE_SLACK_SECONDS;
+        $moveActive = $idleTracked && $activity && $now - $lastActive > SessionPolicy::WRITE_SLACK_SECONDS;
+        if ($moveExpiry || $moveActive) {
+            $this->sessions->touch($hash, gmdate('Y-m-d H:i:s', $expires), $moveActive ? gmdate('Y-m-d H:i:s', $now) : null);
+        }
+        foreach (['session_expires_at', 'session_created_at', 'session_last_active_at', 'session_idle_tracked'] as $key) {
+            unset($account[$key]);
+        }
         return $account;
+    }
+
+    private static function ts(string $utc): int
+    {
+        return (int) strtotime($utc . ' UTC');
     }
 
     public function logout(?string $token): void

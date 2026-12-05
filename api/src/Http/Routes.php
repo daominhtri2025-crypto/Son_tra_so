@@ -11,6 +11,7 @@ use SonTra\Controllers\ChatController;
 use SonTra\Controllers\CommunityController;
 use SonTra\Controllers\EditorialController;
 use SonTra\Controllers\ContentController;
+use SonTra\Controllers\HealthController;
 use SonTra\Controllers\HeroController;
 use SonTra\Controllers\LearnerController;
 use SonTra\Controllers\LessonMediaController;
@@ -39,6 +40,9 @@ final class Routes
         $chat = $c->get(ChatController::class);
         $portal = $c->get(PortalController::class);
 
+        // Kiểm tra sau deploy: CSDL và migration chưa chạy
+        $router->add('GET', '/health', [$c->get(HealthController::class), 'show']);
+
         // Xác thực và hồ sơ
         $router->add('GET', '/me', [$auth, 'me']);
         $router->add('POST', '/auth/register', [$auth, 'register']);
@@ -47,6 +51,7 @@ final class Routes
         $router->add('POST', '/auth/card', [$auth, 'cardLogin']);
         $router->add('POST', '/auth/phone', [$auth, 'phoneLogin']);
         $router->add('POST', '/auth/logout', [$auth, 'logout']);
+        $router->add('POST', '/auth/heartbeat', [$auth, 'heartbeat']);
         $router->add('POST', '/auth/forgot-password', [$auth, 'forgotPassword']);
         $router->add('POST', '/auth/reset-password', [$auth, 'resetPassword']);
         $router->add('POST', '/auth/change-password', [$auth, 'forcedPasswordChange']);
@@ -160,6 +165,7 @@ final class Routes
         $router->add('DELETE', '/admin/hero-slides/{id}', [$hero, 'delete']);
         $router->add('POST', '/admin/hero-slides/order', [$hero, 'reorder']);
         $router->add('POST', '/admin/news', [$content, 'createNews']);
+        $router->add('PUT', '/admin/news/{id}', [$content, 'updateNews']);
         $router->add('POST', '/admin/news/{id}/toggle', [$content, 'toggleNews']);
         $router->add('POST', '/admin/news/sync', [$content, 'syncNews']);
         $router->add('GET', '/admin/portal', [$portal, 'status']);

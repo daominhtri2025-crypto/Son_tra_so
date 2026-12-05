@@ -22,12 +22,18 @@ export const STEP_IMAGE_TYPES = ['image/jpeg', 'image/png', 'image/webp', 'image
 /** Giới hạn máy chủ cho một tệp ảnh. */
 const IMAGE_MAX_BYTES = 5 * 1024 * 1024;
 
+/** Ảnh tin tức: như ảnh trình chiếu (rộng tối đa 1600 px). */
+export const NEWS_IMAGE: CompressOptions = HERO_IMAGE;
+
 /** Ảnh của một bước học: GIF giữ nguyên tệp để không mất ảnh động, ảnh khác nén WebP. Trả về chuỗi nếu không nhận được. */
-export async function prepareStepImage(file: File): Promise<File | string> {
+export async function prepareStepImage(file: File, options: CompressOptions = STEP_IMAGE): Promise<File | string> {
   if (file.type === 'image/gif') {
     return file.size > IMAGE_MAX_BYTES ? 'Ảnh GIF vượt quá 5 MB. Hãy cắt ngắn hoặc thu nhỏ ảnh rồi tải lại.' : file;
   }
-  return compressToWebp(file, STEP_IMAGE).catch(() => file);
+  const ready = await compressToWebp(file, options).catch(() => file);
+  return ready.size > IMAGE_MAX_BYTES
+    ? `Ảnh vẫn quá lớn sau khi thu nhỏ (${(ready.size / 1024 / 1024).toFixed(1)} MB). Hãy chọn ảnh khác, nhỏ hơn.`
+    : ready;
 }
 
 function toBlob(canvas: HTMLCanvasElement, type: string, quality: number): Promise<Blob | null> {

@@ -20,6 +20,12 @@ final class Authenticator
         return $this->auth->resolve($request->cookie(SessionCookie::NAME));
     }
 
+    /** Tín hiệu duy trì trang: giữ phiên khi trang còn mở nhưng không tính là người dùng thao tác. */
+    public function heartbeat(Request $request): ?array
+    {
+        return $this->auth->resolve($request->cookie(SessionCookie::NAME), false);
+    }
+
     /** @return array<string, mixed> */
     public function required(Request $request): array
     {

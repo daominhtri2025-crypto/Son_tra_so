@@ -98,6 +98,12 @@ final class ContentController
         return Response::json(201, ['news' => $item, 'message' => 'Đã đăng bài viết mới.']);
     }
 
+    public function updateNews(Request $req, array $params): Response
+    {
+        $item = $this->news->update($this->authenticator->required($req), (int) $params['id'], $req->body);
+        return Response::json(200, ['news' => $item, 'message' => 'Đã lưu thay đổi của tin.']);
+    }
+
     public function toggleNews(Request $req, array $params): Response
     {
         $item = $this->news->toggle($this->authenticator->required($req), (int) $params['id']);

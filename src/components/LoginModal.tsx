@@ -115,6 +115,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       });
 
       if (response.status === 201) {
+        setPassword('');
         setSuccessMessage('Đăng ký tài khoản học viên thành công!');
         setTimeout(() => {
           onLoginSuccess(response.body.user);
@@ -144,6 +145,8 @@ export const LoginModal: React.FC<LoginModalProps> = ({
       });
 
       if (response.status === 200) {
+        // Không giữ mật khẩu trong bộ nhớ giao diện sau khi đã đăng nhập.
+        setPassword('');
         onLoginSuccess(response.body.user);
         onClose();
       } else {
@@ -297,7 +300,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
             {learnerAuthMode === 'login' && showForgot && <ForgotPasswordForm onBack={() => setShowForgot(false)} />}
 
             {learnerAuthMode === 'login' && !showForgot && (
-              <form onSubmit={handleLoginSubmit} className="space-y-3">
+              <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-3">
                 <div>
                   <label htmlFor="login-email" className="block text-sm font-bold text-gray-700 mb-1">Email</label>
                   <div className="relative">
@@ -305,7 +308,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                     <input
                       id="login-email"
                       type="email"
-                      autoComplete="username"
+                      autoComplete="off"
                       value={email}
                       onChange={(e) => setEmail(e.target.value)}
                       className="w-full pl-9 pr-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
@@ -317,7 +320,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
                   <label htmlFor="login-password" className="block text-sm font-bold text-gray-700 mb-1">Mật khẩu</label>
                   <PasswordInput
                     id="login-password"
-                    autoComplete="current-password"
+                    autoComplete="off"
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     className="w-full px-3 py-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-ocean-500"
@@ -340,7 +343,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
             {/* Chế độ 3: Đăng ký tài khoản Học viên mới */}
             {learnerAuthMode === 'register' && (
-              <form onSubmit={handleRegisterLearner} className="space-y-3">
+              <form onSubmit={handleRegisterLearner} autoComplete="off" className="space-y-3">
                 <div>
                   <label className="block text-sm font-bold text-gray-700 mb-1">Họ và tên học viên:</label>
                   <input
@@ -417,7 +420,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
               <strong>Lưu ý bảo mật:</strong> Tình nguyện viên <em>KHÔNG tự đăng ký</em> tài khoản. Toàn bộ tài khoản tình nguyện viên do Quản trị viên cấp phát trực tiếp.
             </div>
 
-            <form onSubmit={handleLoginSubmit} className="space-y-3">
+            <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-3">
               <div>
                 <label className="block text-sm font-bold text-gray-700 mb-1">Email tình nguyện viên:</label>
                 <div className="relative">
@@ -459,7 +462,7 @@ export const LoginModal: React.FC<LoginModalProps> = ({
 
         {/* PHÂN HỆ QUẢN TRỊ VIÊN */}
         {activeTab === 'admin' && (
-          <form onSubmit={handleLoginSubmit} className="space-y-3">
+          <form onSubmit={handleLoginSubmit} autoComplete="off" className="space-y-3">
             <div>
               <label className="block text-sm font-bold text-gray-700 mb-1">Email Quản trị viên:</label>
               <div className="relative">

@@ -149,7 +149,8 @@ final class PortalSyncService
 
     /**
      * Tin đã có (kể cả tin quản trị đã ẩn) được giữ nguyên nội dung và trạng thái ẩn/hiện.
-     * Riêng ảnh: tin nào có ảnh mà tệp không còn trên máy chủ (mất khi deploy, chuyển host, nhập CSDL từ máy khác)
+     * Tin Quản trị đã tự sửa ảnh (images_edited_at) thì không đụng tới ảnh.
+     * Riêng ảnh các tin còn lại: tin nào có ảnh mà tệp không còn trên máy chủ (mất khi deploy, chuyển host, nhập CSDL từ máy khác)
      * thì được tải lại từ bài gốc. Tên tệp ảnh suy ra từ địa chỉ ảnh gốc nên tải lại cho đúng tên cũ.
      *
      * @return array{0:null, 1:int, 2:int, 3:string}
@@ -243,6 +244,9 @@ final class PortalSyncService
      */
     private function repairImages(array $row, ?string $listingImage): bool
     {
+        if (($row['images_edited_at'] ?? null) !== null) {
+            return false; // Ảnh do Quản trị chọn: không ghi đè.
+        }
         $gallery = json_decode((string) ($row['gallery_json'] ?? ''), true);
         $paths = array_values(array_filter(
             [$row['image_url'] ?? null, ...(is_array($gallery) ? $gallery : [])],
@@ -277,7 +281,7 @@ final class PortalSyncService
         $repaired = 0;
         $attempts = 0;
         foreach ($this->news->listBySource('sontra_gov') as $row) {
-            if (isset($seen[(string) $row['source_hash']])) {
+            if (isset($seen[(string) $row['source_hash']]) || ($row['images_edited_at'] ?? null) !== null) {
                 continue;
             }
             if ($attempts >= self::MAX_REPAIR_OLDER) {
