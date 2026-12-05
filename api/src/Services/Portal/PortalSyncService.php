@@ -8,6 +8,7 @@ use RuntimeException;
 use SonTra\Repositories\MaintenanceRepository;
 use SonTra\Repositories\NewsRepository;
 use SonTra\Repositories\PortalRepository;
+use SonTra\Services\MediaService;
 use SonTra\Support\Clock;
 use SonTra\Support\Env;
 use SonTra\Support\HttpException;
@@ -26,6 +27,7 @@ final class PortalSyncService
     private const MAX_SCHEDULE = 10;
     private const MAX_NEWS = 8;
     private const MAX_GALLERY = 3;
+    private const MAX_REPAIR_OLDER = 8;
     private const AUTHOR = 'UBND phường Sơn Trà';
 
     public function __construct(
@@ -146,7 +148,9 @@ final class PortalSyncService
     }
 
     /**
-     * Tin đã có (kể cả tin quản trị đã ẩn) được giữ nguyên.
+     * Tin đã có (kể cả tin quản trị đã ẩn) được giữ nguyên nội dung và trạng thái ẩn/hiện.
+     * Riêng ảnh: tin nào có ảnh mà tệp không còn trên máy chủ (mất khi deploy, chuyển host, nhập CSDL từ máy khác)
+     * thì được tải lại từ bài gốc. Tên tệp ảnh suy ra từ địa chỉ ảnh gốc nên tải lại cho đúng tên cũ.
      *
      * @return array{0:null, 1:int, 2:int, 3:string}
      */
@@ -158,24 +162,34 @@ final class PortalSyncService
         }
         $added = 0;
         $failed = 0;
+        $repaired = 0;
+        $seen = [];
         foreach ($items as $item) {
             $hash = hash('sha256', $item['url']);
-            if ($this->news->existsBySourceHash($hash)) {
-                continue;
-            }
+            $seen[$hash] = true;
+            $existing = $this->news->findBySourceHash($hash);
             try {
+                if ($existing !== null) {
+                    $repaired += $this->repairImages($existing, $item['imageUrl']) ? 1 : 0;
+                    continue;
+                }
                 $this->addArticle($item, $hash);
                 $added++;
             } catch (RuntimeException $e) {
                 error_log('[portal-sync] news: ' . $e->getMessage());
-                $failed++;
+                if ($existing === null) {
+                    $failed++;
+                }
             }
         }
         if ($failed === count($items)) {
             throw new RuntimeException('Không mở được bài nào trong khung tin nổi bật.');
         }
+        // Tin cũ đã rời khung tin nổi bật nhưng vẫn hiển thị trên trang Bản tin.
+        $repaired += $this->repairOlder($seen);
         $message = sprintf('Đã đọc %d tin nổi bật, thêm %d tin mới.', count($items), $added)
-            . ($failed > 0 ? " {$failed} bài chưa mở được." : '');
+            . ($failed > 0 ? " {$failed} bài chưa mở được." : '')
+            . ($repaired > 0 ? " Đã tải lại ảnh bị thiếu cho {$repaired} tin." : '');
         return [null, count($items), $added, $message];
     }
 
@@ -183,14 +197,7 @@ final class PortalSyncService
     private function addArticle(array $item, string $hash): void
     {
         $article = $this->parser->article($this->page($item['url']));
-        $stored = [];
-        $candidates = array_unique(array_filter([$item['imageUrl'], ...$article['images']]));
-        foreach (array_slice($candidates, 0, 1 + self::MAX_GALLERY) as $url) {
-            $path = $this->images->import($url);
-            if ($path !== null) {
-                $stored[] = $path;
-            }
-        }
+        $stored = $this->importImages([$item['imageUrl'], ...$article['images']]);
         $now = Clock::nowUtc();
         // Cổng chỉ ghi ngày: đặt 12 giờ trưa Việt Nam để không lệch ngày khi đổi múi giờ.
         $published = $article['date'] === null ? $now : $article['date'] . ' 05:00:00';
@@ -211,6 +218,84 @@ final class PortalSyncService
             'created_at' => $now,
             'updated_at' => $now,
         ]);
+    }
+
+    /**
+     * @param list<?string> $urls địa chỉ ảnh gốc theo thứ tự ưu tiên (ảnh đại diện trước)
+     * @return list<string> đường dẫn công khai của các ảnh đã lưu
+     */
+    private function importImages(array $urls): array
+    {
+        $stored = [];
+        foreach (array_slice(array_values(array_unique(array_filter($urls))), 0, 1 + self::MAX_GALLERY) as $url) {
+            $path = $this->images->import($url);
+            if ($path !== null) {
+                $stored[] = $path;
+            }
+        }
+        return $stored;
+    }
+
+    /**
+     * Tải lại ảnh của một tin đã có khi tệp ảnh không còn trên máy chủ. Trả về true nếu đã cập nhật.
+     *
+     * @param array<string, mixed> $row
+     */
+    private function repairImages(array $row, ?string $listingImage): bool
+    {
+        $gallery = json_decode((string) ($row['gallery_json'] ?? ''), true);
+        $paths = array_values(array_filter(
+            [$row['image_url'] ?? null, ...(is_array($gallery) ? $gallery : [])],
+            static fn($p): bool => is_string($p) && $p !== ''
+        ));
+        $missing = array_filter($paths, static fn(string $p): bool => MediaService::isMissing($p));
+        if ($missing === [] || !is_string($row['source_url'] ?? null) || $row['source_url'] === '') {
+            return false;
+        }
+        $article = $this->parser->article($this->page($row['source_url']));
+        $stored = $this->importImages([$listingImage, ...$article['images']]);
+        if ($stored === []) {
+            return false; // Có thể nguồn ảnh tạm lỗi: giữ nguyên CSDL để lượt sau thử lại.
+        }
+        // Ảnh tải lại đứng trước, rồi đến ảnh cũ còn tệp; bỏ hẳn đường dẫn không còn tệp.
+        $kept = array_filter($paths, static fn(string $p): bool => !MediaService::isMissing($p));
+        $final = array_slice(array_values(array_unique([...$stored, ...$kept])), 0, 1 + self::MAX_GALLERY);
+        $image = $final[0] ?? null;
+        $rest = array_slice($final, 1);
+        $json = $rest === [] ? null : json_encode($rest, JSON_UNESCAPED_SLASHES);
+        if ($image === ($row['image_url'] ?? null) && $json === ($row['gallery_json'] ?? null)) {
+            // Cùng tên tệp như cũ: tệp đã được ghi lại, CSDL không cần đổi.
+            return true;
+        }
+        $this->news->updateImages((int) $row['id'], $image, $json);
+        return true;
+    }
+
+    /** @param array<string, true> $seen tin đã xử lý trong khung tin nổi bật */
+    private function repairOlder(array $seen): int
+    {
+        $repaired = 0;
+        $attempts = 0;
+        foreach ($this->news->listBySource('sontra_gov') as $row) {
+            if (isset($seen[(string) $row['source_hash']])) {
+                continue;
+            }
+            if ($attempts >= self::MAX_REPAIR_OLDER) {
+                break; // Giới hạn thời gian mỗi lượt; lượt sau làm tiếp.
+            }
+            $gallery = json_decode((string) ($row['gallery_json'] ?? ''), true);
+            $paths = array_filter([$row['image_url'] ?? null, ...(is_array($gallery) ? $gallery : [])], 'is_string');
+            if (array_filter($paths, static fn(string $p): bool => MediaService::isMissing($p)) === []) {
+                continue;
+            }
+            $attempts++;
+            try {
+                $repaired += $this->repairImages($row, null) ? 1 : 0;
+            } catch (RuntimeException $e) {
+                error_log('[portal-sync] news repair: ' . $e->getMessage());
+            }
+        }
+        return $repaired;
     }
 
     /** @return list<array<string, mixed>> */

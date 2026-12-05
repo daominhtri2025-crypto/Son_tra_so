@@ -250,14 +250,21 @@ final class NewsService
     /** @param array<string, mixed> $row */
     public function view(array $row): array
     {
+        $image = is_string($row['image_url'] ?? null) && $row['image_url'] !== '' ? $row['image_url'] : null;
+        $gallery = json_decode((string) ($row['gallery_json'] ?? ''), true);
         return [
             'id' => (int) $row['id'],
             'title' => $row['title'],
             'summary' => $row['summary'],
             'content' => $row['content'],
             'source_url' => $row['source_url'],
-            'image_url' => $row['image_url'],
-            'gallery' => json_decode((string) ($row['gallery_json'] ?? ''), true) ?: [],
+            // Ảnh lưu trên máy chủ mà tệp đã mất thì không gửi đi, để giao diện không hiện khung ảnh hỏng.
+            // Đường dẫn trong CSDL vẫn giữ để lần lấy tin sau tự tải lại ảnh (PortalSyncService::repairImages).
+            'image_url' => $image !== null && !MediaService::isMissing($image) ? $image : null,
+            'gallery' => array_values(array_filter(
+                is_array($gallery) ? $gallery : [],
+                static fn($p): bool => is_string($p) && $p !== '' && !MediaService::isMissing($p)
+            )),
             'source' => $row['source'],
             'status' => 'published',
             'crawled_at' => Clock::toIso($row['crawled_at'] ?? null),

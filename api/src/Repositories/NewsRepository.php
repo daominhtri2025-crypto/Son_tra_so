@@ -50,4 +50,27 @@ final class NewsRepository
         $stmt->execute([$hash]);
         return $stmt->fetchColumn() !== false;
     }
+
+    /** @return array<string, mixed>|null */
+    public function findBySourceHash(string $hash): ?array
+    {
+        $stmt = Database::connection()->prepare('SELECT * FROM news WHERE source_hash = ?');
+        $stmt->execute([$hash]);
+        $row = $stmt->fetch();
+        return $row === false ? null : $row;
+    }
+
+    /** @return list<array<string, mixed>> */
+    public function listBySource(string $source): array
+    {
+        $stmt = Database::connection()->prepare('SELECT * FROM news WHERE source = ? ORDER BY published_at DESC, id DESC');
+        $stmt->execute([$source]);
+        return $stmt->fetchAll();
+    }
+
+    public function updateImages(int $id, ?string $imageUrl, ?string $galleryJson): void
+    {
+        Database::connection()->prepare('UPDATE news SET image_url = ?, gallery_json = ?, updated_at = ? WHERE id = ?')
+            ->execute([$imageUrl, $galleryJson, \SonTra\Support\Clock::nowUtc(), $id]);
+    }
 }

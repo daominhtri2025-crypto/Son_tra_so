@@ -129,6 +129,27 @@ final class MediaService
         return $configured !== '' ? rtrim($configured, '/') : '/uploads/media';
     }
 
+    /**
+     * Tệp trên đĩa ứng với một đường dẫn media công khai (ví dụ /uploads/media/a.webp), hoặc null nếu đường dẫn
+     * không thuộc thư mục media của máy chủ (ảnh ngoài, ảnh đi kèm ứng dụng). Chỉ lấy tên tệp, không đi ra ngoài thư mục.
+     */
+    public static function localFile(string $publicUrl): ?string
+    {
+        $prefix = self::publicPrefix() . '/';
+        if (!str_starts_with($publicUrl, $prefix)) {
+            return null;
+        }
+        $name = basename(substr($publicUrl, strlen($prefix)));
+        return $name === '' || $name === '.' || $name === '..' ? null : self::directory() . '/' . $name;
+    }
+
+    /** Đường dẫn media của máy chủ mà tệp không còn trên đĩa (ví dụ bị mất khi chuyển host hoặc deploy sai cách). */
+    public static function isMissing(string $publicUrl): bool
+    {
+        $file = self::localFile($publicUrl);
+        return $file !== null && !is_file($file);
+    }
+
     private static function safeFilename(string $name): string
     {
         $base = basename($name);
