@@ -347,7 +347,7 @@ check($r->status === 403, 'Quản trị viên không làm quiz như học viên'
 echo "[Tích hợp] Kiểm tra mật khẩu bị rò rỉ\n";
 $leakedSuffix = strtoupper(substr(sha1('Mat-khau-bi-lo-2026'), 5));
 $breach->__construct(static fn(string $prefix): ?string => $leakedSuffix . ':12345');
-$r = call($router, 'POST', '/auth/register', ['email' => 'leak@t.test', 'password' => 'Mat-khau-bi-lo-2026', 'fullName' => 'Thử Rò Rỉ', 'acceptPrivacy' => true], null, [], '10.0.11.1');
+$r = call($router, 'POST', '/auth/register', ['email' => 'leak@t.test', 'password' => 'Mat-khau-bi-lo-2026', 'fullName' => 'Thử Rò Rỉ', 'acceptPrivacy' => true], null, [], '10.0.11.1'); // gitleaks:allow (mật khẩu giả dùng trong kiểm thử)
 check($r->status === 400 && str_contains($r->body['error'], 'rò rỉ'), 'Mật khẩu đã bị rò rỉ bị từ chối khi đăng ký');
 $breach->__construct(static fn(string $prefix): ?string => null);
 $r = call($router, 'POST', '/auth/register', ['email' => 'leak2@t.test', 'password' => 'Mat-khau-moi-2026!', 'fullName' => 'Thử Mạng Lỗi', 'acceptPrivacy' => true], null, [], '10.0.11.2');

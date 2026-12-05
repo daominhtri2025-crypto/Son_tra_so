@@ -73,6 +73,9 @@ export interface LessonStep {
   photo_brief?: string | null;
   /** Khác biệt khi làm trên iPhone. */
   ios_note?: string | null;
+  /** Chỉ ở dạng quản trị: CSDL có đường dẫn nhưng tệp không còn trên máy chủ (cần tải lại). */
+  image_missing?: boolean;
+  audio_missing?: boolean;
 }
 
 export interface LessonVariant {

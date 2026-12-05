@@ -109,3 +109,21 @@ export const LessonStateBadge: React.FC<{ lesson: Lesson }> = ({ lesson }) => {
     </>
   );
 };
+
+/** Số tệp ảnh, âm thanh mà bài trỏ tới nhưng không còn trên máy chủ (người học sẽ không thấy). */
+export function missingMediaCount(lesson: Lesson): number {
+  return Object.values(lesson.variants ?? {}).reduce(
+    (sum, v) => sum + (v?.steps ?? []).filter((s) => s.image_missing || s.audio_missing).length,
+    0,
+  );
+}
+
+export const MissingMediaBadge: React.FC<{ lesson: Lesson }> = ({ lesson }) => {
+  const count = missingMediaCount(lesson);
+  if (count === 0) return null;
+  return (
+    <span className={`${badge} bg-rose-50 text-rose-900 border-rose-700`} title="Tệp không có trên máy chủ: bấm Sửa bài và tải lại ảnh, hoặc chép tệp vào uploads/media trên host">
+      Thiếu tệp ảnh/âm thanh ({count})
+    </span>
+  );
+};
