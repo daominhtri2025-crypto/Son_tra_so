@@ -3,13 +3,13 @@ INSERT IGNORE INTO lessons (lesson_no, title, group_no, body, quiz_json, next_st
 
 Chuẩn bị: Tên các mục có thể hơi khác tùy hãng điện thoại. Không thấy mục nào thì bác nhờ tình nguyện viên chỉ giúp.
 
-1. Tăng cỡ chữ: mở Cài đặt (biểu tượng bánh răng), chọn Màn hình, rồi chọn Cỡ chữ và độ phóng to. Kéo thanh trượt sang phải đến khi chữ vừa mắt.
+1. Tăng cỡ chữ: mở Cài đặt (biểu tượng bánh răng), chọn Màn hình, chọn Cỡ chữ và độ phóng to. Kéo thanh trượt sang phải đến khi chữ vừa mắt.
 
 2. Tăng âm lượng chuông: trong Cài đặt, chọn Âm thanh và rung, rồi kéo thanh nhạc chuông lên mức bác nghe rõ.
 
 3. Khóa xoay màn hình: vuốt từ mép trên màn hình xuống, chạm biểu tượng Tự động xoay để màn hình luôn đứng dọc khi bác nằm đọc.
 
-4. Giữ màn hình sáng lâu hơn: trong mục Màn hình, tìm mục thời gian tắt màn hình và chọn 1 phút hoặc 2 phút.', '{"question":"Khi muốn làm chữ trên điện thoại to hơn để đọc rõ, bác nên vào mục nào trong Cài đặt?","options":["Mục Âm thanh và rung","Mục Pin","Mục Màn hình, rồi Cỡ chữ và độ phóng to","Mục Kết nối (Wi-Fi, Bluetooth)"],"correctChoice":2,"explanation":"Vào Cài đặt, chọn Màn hình, rồi Cỡ chữ và độ phóng to để chữ to hơn. Tên mục có thể hơi khác tùy loại máy."}', 'Bác hãy thử mở Cài đặt và kéo cỡ chữ to hơn một nấc ngay trên máy của mình.', NULL, NULL, NULL, NULL, NULL, NULL, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP());
+4. Giữ màn hình sáng lâu hơn: trong mục Màn hình, tìm mục thời gian tắt màn hình và chọn 1 phút hoặc 2 phút.', '{"question":"Khi muốn làm chữ trên điện thoại to hơn để đọc rõ, bác nên vào mục nào trong Cài đặt?","options":["Mục Âm thanh và rung","Mục Pin","Mục Màn hình, Chọn Cỡ chữ và độ phóng to","Mục Kết nối (Wi-Fi, Bluetooth)"],"correctChoice":2,"explanation":"Vào Cài đặt, chọn Màn hình, chọn Cỡ chữ và độ phóng to để chữ to hơn. Tên mục có thể hơi khác tùy loại máy."}', 'Bác hãy thử mở Cài đặt và kéo cỡ chữ to hơn một nấc ngay trên máy của mình.', NULL, NULL, NULL, NULL, NULL, NULL, 0, UTC_TIMESTAMP(), UTC_TIMESTAMP());
 INSERT IGNORE INTO lessons (lesson_no, title, group_no, body, quiz_json, next_step, video_url, video_type, video_filename, audio_url, audio_type, audio_filename, hidden, created_at, updated_at) VALUES (1, 'Kết nối mạng Wifi và bật dữ liệu di động 4G', 1, 'Mục tiêu: Điện thoại luôn vào được mạng, ở nhà cũng như khi ra ngoài.
 
 1. Kết nối Wi-Fi ở nhà: vuốt từ mép trên màn hình xuống, chạm và giữ biểu tượng Wi-Fi. Chọn tên Wi-Fi nhà mình, rồi nhập đúng mật khẩu.

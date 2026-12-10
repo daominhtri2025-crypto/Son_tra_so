@@ -4,17 +4,17 @@
       "lesson": 0,
       "title": "Chỉnh điện thoại cho dễ sử dụng",
       "group_no": 1,
-      "body": "Mục tiêu: Chỉnh điện thoại cho chữ to, chuông to, màn hình dễ nhìn.\n\nChuẩn bị: Tên các mục có thể hơi khác tùy hãng điện thoại. Không thấy mục nào thì bác nhờ tình nguyện viên chỉ giúp.\n\n1. Tăng cỡ chữ: mở Cài đặt (biểu tượng bánh răng), chọn Màn hình, rồi chọn Cỡ chữ và độ phóng to. Kéo thanh trượt sang phải đến khi chữ vừa mắt.\n\n2. Tăng âm lượng chuông: trong Cài đặt, chọn Âm thanh và rung, rồi kéo thanh nhạc chuông lên mức bác nghe rõ.\n\n3. Khóa xoay màn hình: vuốt từ mép trên màn hình xuống, chạm biểu tượng Tự động xoay để màn hình luôn đứng dọc khi bác nằm đọc.\n\n4. Giữ màn hình sáng lâu hơn: trong mục Màn hình, tìm mục thời gian tắt màn hình và chọn 1 phút hoặc 2 phút.",
+      "body": "Mục tiêu: Chỉnh điện thoại cho chữ to, chuông to, màn hình dễ nhìn.\n\nChuẩn bị: Tên các mục có thể hơi khác tùy hãng điện thoại. Không thấy mục nào thì bác nhờ tình nguyện viên chỉ giúp.\n\n1. Tăng cỡ chữ: mở Cài đặt (biểu tượng bánh răng), chọn Màn hình, chọn Cỡ chữ và độ phóng to. Kéo thanh trượt sang phải đến khi chữ vừa mắt.\n\n2. Tăng âm lượng chuông: trong Cài đặt, chọn Âm thanh và rung, rồi kéo thanh nhạc chuông lên mức bác nghe rõ.\n\n3. Khóa xoay màn hình: vuốt từ mép trên màn hình xuống, chạm biểu tượng Tự động xoay để màn hình luôn đứng dọc khi bác nằm đọc.\n\n4. Giữ màn hình sáng lâu hơn: trong mục Màn hình, tìm mục thời gian tắt màn hình và chọn 1 phút hoặc 2 phút.",
       "quiz": {
         "question": "Khi muốn làm chữ trên điện thoại to hơn để đọc rõ, bác nên vào mục nào trong Cài đặt?",
         "options": [
           "Mục Âm thanh và rung",
           "Mục Pin",
-          "Mục Màn hình, rồi Cỡ chữ và độ phóng to",
+          "Mục Màn hình, Chọn Cỡ chữ và độ phóng to",
           "Mục Kết nối (Wi-Fi, Bluetooth)"
         ],
         "correctChoice": 2,
-        "explanation": "Vào Cài đặt, chọn Màn hình, rồi Cỡ chữ và độ phóng to để chữ to hơn. Tên mục có thể hơi khác tùy loại máy."
+        "explanation": "Vào Cài đặt, chọn Màn hình, chọn Cỡ chữ và độ phóng to để chữ to hơn. Tên mục có thể hơi khác tùy loại máy."
       },
       "next_step": "Bác hãy thử mở Cài đặt và kéo cỡ chữ to hơn một nấc ngay trên máy của mình.",
       "video_url": null,

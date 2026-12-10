@@ -16,12 +16,14 @@ use RuntimeException;
  *  - MySQL tự commit lệnh DDL nên không bọc giao dịch; một tệp lỗi giữa chừng sẽ không được ghi nhận,
  *    vì vậy mỗi lệnh trong tệp nên chạy lại được (IF NOT EXISTS…) để có thể sửa rồi chạy lại.
  *  - Khóa GET_LOCK bảo đảm hai tiến trình không cùng chạy migration.
+ *  - Tệp NNNN_mo_ta.php dùng cho việc dữ liệu cần mã PHP (ví dụ đăng lại bản chụp bài học): tệp trả về
+ *    `static function (PDO $pdo): void`, phải chạy lại được an toàn như tệp SQL.
  */
 final class Migrator
 {
     private const TABLE = 'schema_migrations';
     private const LOCK_NAME = 'sontra_migrate';
-    private const FILE_PATTERN = '/^(\d{4})_[a-z0-9_]+\.sql$/';
+    private const FILE_PATTERN = '/^(\d{4})_[a-z0-9_]+\.(sql|php)$/';
 
     public function __construct(
         private readonly PDO $pdo,
@@ -48,8 +50,16 @@ final class Migrator
             $this->ensureTable();
             $done = [];
             foreach ($this->pending() as $migration) {
-                foreach (self::statements($migration['sql']) as $statement) {
-                    $this->pdo->exec($statement);
+                if ($migration['kind'] === 'php') {
+                    $run = require $this->directory . '/' . $migration['name'] . '.php';
+                    if (!is_callable($run)) {
+                        throw new RuntimeException("Migration {$migration['name']}.php phải trả về một hàm nhận PDO.");
+                    }
+                    $run($this->pdo);
+                } else {
+                    foreach (self::statements($migration['sql']) as $statement) {
+                        $this->pdo->exec($statement);
+                    }
                 }
                 $this->pdo->prepare('INSERT INTO ' . self::TABLE . ' (version, name, checksum, applied_at) VALUES (?, ?, ?, ?)')
                     ->execute([$migration['version'], $migration['name'], $migration['checksum'], Clock::nowUtc()]);
@@ -95,9 +105,9 @@ final class Migrator
     }
 
     /**
-     * Các tệp migration trong thư mục, sắp theo phiên bản. Bỏ qua tệp không đúng mẫu NNNN_mo_ta.sql.
+     * Các tệp migration trong thư mục, sắp theo phiên bản. Bỏ qua tệp không đúng mẫu NNNN_mo_ta.sql|php.
      *
-     * @return list<array{version: string, name: string, checksum: string, sql: string}>
+     * @return list<array{version: string, name: string, checksum: string, sql: string, kind: string}>
      */
     public function available(): array
     {
@@ -117,6 +127,7 @@ final class Migrator
                 'name' => substr($file, 0, -4),
                 'checksum' => hash('sha256', $sql),
                 'sql' => $sql,
+                'kind' => $m[2],
             ];
         }
         ksort($found, SORT_STRING);

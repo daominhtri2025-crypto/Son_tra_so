@@ -60,6 +60,15 @@ foreach ($fixture['phase1'] as $l) {
     }
 }
 
+// Bài #7 đã có bản chụp đang đăng (nội dung cũ), trạng thái Đã đăng; bài #1 có bản chụp cũ nhưng đang sửa chờ thẩm định.
+$snapshots = $container->get(SonTra\Services\LessonSnapshots::class);
+$contentRepo = $container->get(SonTra\Repositories\LessonContentRepository::class);
+$lessonRepo = $container->get(SonTra\Repositories\LessonRepository::class);
+foreach ([7, 1] as $no) {
+    $contentRepo->setPublished($no, $snapshots->save($lessonRepo->find($no), 'review', 'test'), null);
+}
+$pdo->exec("UPDATE lessons SET status = 'draft' WHERE lesson_no = 1");
+
 $run0013();
 
 $lesson = static function (int $no) use ($pdo): array {
@@ -106,11 +115,44 @@ check((int) $pdo->query('SELECT COUNT(*) FROM lesson_steps')->fetchColumn() === 
     && $pdo->query("SELECT GROUP_CONCAT(CONCAT(lesson_no, level, step_no, text) ORDER BY id) FROM lesson_steps WHERE lesson_no IN ({$in})")->fetchColumn() === $snapshot,
     'Chạy lại migration 0013: không nhân đôi bước, không đổi gì thêm');
 
+echo "[Tích hợp] Migration 0014–0015: tên mục bài #0, đưa bản đã sửa tới người học\n";
+$run0014 = static function () use ($pdo): void {
+    foreach (Migrator::statements((string) file_get_contents(__DIR__ . '/../database/migrations/0014_bai_0_ten_muc_co_chu.sql')) as $statement) {
+        $pdo->exec($statement);
+    }
+};
+$run0015 = static function () use ($pdo): void {
+    (require __DIR__ . '/../database/migrations/0015_dang_lai_ban_da_sua.php')($pdo);
+};
+$run0014();
+$q0 = $lesson(0)['quiz'];
+check($q0['options'][$q0['correctChoice']] === 'Mục Màn hình, Chọn Cỡ chữ và độ phóng to'
+    && str_contains($steps(0, 'full')[0]['text'], 'chọn Màn hình, chọn Cỡ chữ và độ phóng to')
+    && $steps(0, 'full')[0]['image_url'] === '/uploads/media/buoc-1.gif', 'Bài #0: đáp án và bước 1 ghi "Màn hình, Chọn/chọn Cỡ chữ và độ phóng to", ảnh giữ nguyên');
+
+$public7 = static fn() => json_decode((string) $snapshots->publicLesson(7)['quiz_json'], true);
+check(str_contains(json_encode($public7(), JSON_UNESCAPED_UNICODE), 'Đọc mã OTP để họ kiểm tra') === false, 'Trước 0015: người học bài #7 còn thấy câu hỏi cũ (bản chụp)');
+$versions = static fn(): int => (int) $pdo->query('SELECT COUNT(*) FROM lesson_versions')->fetchColumn();
+$run0015();
+$v7 = $public7();
+check($v7 === $lesson(7)['quiz'] && $v7['correctChoice'] !== 0, 'Sau 0015: bài #7 Đã đăng được đăng lại, người học thấy câu hỏi mới');
+$checked = call($router, 'POST', '/lessons/7/check', ['choice' => $v7['correctChoice']], null, [], '10.13.0.1');
+check($checked->status === 200 && $checked->body['correct'] === true, 'Chấm theo đúng vị trí đáp án mới');
+check(str_contains((string) $snapshots->publicLesson(1)['quiz_json'], 'An Hải Bắc'), 'Bài #1 đang sửa chờ thẩm định: giữ bản đang đăng, không tự đăng');
+$before15 = $versions();
+$run0015();
+check($versions() === $before15, 'Chạy lại 0015: không tạo phiên bản mới');
+
+echo "[Tích hợp] Cán bộ xem trang Bài học: nộp câu trả lời\n";
+$staffCheck = call($router, 'POST', '/lessons/7/check', ['choice' => 0], null, [], '10.13.0.2');
+check($staffCheck->status === 200 && is_bool($staffCheck->body['correct']) && isset($staffCheck->body['correctChoice']),
+    'POST /lessons/{no}/check (giao diện dùng cho cán bộ và khách) luôn chấm được, không cần tiến độ học viên');
+
 // Seed mới: không còn nội dung bị phản hồi, vị trí đáp án đúng cân bằng.
 $old = json_decode((string) file_get_contents(__DIR__ . '/../database/seed/lessons.json'), true)['lessons'];
 $new = json_decode((string) file_get_contents(__DIR__ . '/../database/seed/lessons_phase1.json'), true);
 $text = json_encode([$old, $new], JSON_UNESCAPED_UNICODE);
-$bad = array_filter(['->', 'KHÔNG BAO GIỜ', 'An Hải Bắc', 'Phước Mỹ', 'PD...', '2-3 ngày', 'ngày 15', 'bookmark', 'Giải thích:', 'update'], static fn(string $s): bool => str_contains($text, $s));
+$bad = array_filter(['->', 'KHÔNG BAO GIỜ', 'An Hải Bắc', 'Phước Mỹ', 'PD...', '2-3 ngày', 'ngày 15', 'bookmark', 'Giải thích:', 'update', 'rồi Cỡ chữ', 'rồi chọn Cỡ chữ'], static fn(string $s): bool => str_contains($text, $s));
 check($bad === [], 'Seed không còn: ' . ($bad === [] ? 'các cụm bị phản hồi' : implode(', ', $bad)));
 $positions = array_count_values(array_map(static fn(array $l): int => $l['quiz']['correctChoice'], array_merge($old, $new['lessons'])));
 check(count($positions) === 4 && max($positions) <= 10, 'Đáp án đúng rải đều 4 vị trí (' . json_encode($positions) . ')');

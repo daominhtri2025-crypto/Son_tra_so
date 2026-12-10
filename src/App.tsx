@@ -347,7 +347,11 @@ export default function App() {
     });
   };
 
-  const handleGuestAnswer = async (lessonNo: number, choice: number): Promise<AnswerResult | null> => {
+  /**
+   * Chấm không lưu tiến độ: khách (lưu tạm trên máy) và cán bộ đang xem trang Bài học (Quản trị, tình nguyện viên,
+   * người thẩm định không có tiến độ học; POST /answer trả 403 cho họ nên trước đây bấm Nộp không có kết quả).
+   */
+  const handleGuestAnswer = async (lessonNo: number, choice: number, saveOnDevice = true): Promise<AnswerResult | null> => {
     const res = await apiClient.request<AnswerResult & { proof: string | null }>({
       method: 'POST',
       path: `/lessons/${lessonNo}/check`,
@@ -357,7 +361,7 @@ export default function App() {
       flash('error', res.body.error || 'Không chấm được câu trả lời.');
       return null;
     }
-    updateGuest(lessonNo, res.body.correct ? { read: 1, score: 1, proof: res.body.proof ?? undefined } : { read: 1 });
+    if (saveOnDevice) updateGuest(lessonNo, res.body.correct ? { read: 1, score: 1, proof: res.body.proof ?? undefined } : { read: 1 });
     return { correct: res.body.correct, correctChoice: res.body.correctChoice, explanation: res.body.explanation };
   };
 
@@ -370,7 +374,7 @@ export default function App() {
   const onLearnerProgress = (updated: LearnerProgress) =>
     isGuest ? updateGuest(updated.lesson, { read: updated.read, done: updated.done }) : handleUpdateProgress(updated);
   const onLearnerAnswer = (lessonNo: number, choice: number) =>
-    isGuest ? handleGuestAnswer(lessonNo, choice) : handleSubmitAnswer(lessonNo, choice);
+    isGuest ? handleGuestAnswer(lessonNo, choice) : isCitizen ? handleSubmitAnswer(lessonNo, choice) : handleGuestAnswer(lessonNo, choice, false);
   const markProgress = (lessonNo: number, change: { read?: number; done?: number }) => {
     if (isGuest) {
       updateGuest(lessonNo, change);

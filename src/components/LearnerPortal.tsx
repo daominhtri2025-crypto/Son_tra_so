@@ -79,6 +79,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string; explanation: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Chỉ chúc mừng ngay sau lúc bấm hoàn thành, mở lại bài cũ thì không.
   const [justCompleted, setJustCompleted] = useState<number | null>(null);
@@ -237,8 +238,19 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   // Nộp câu hỏi trắc nghiệm: máy chủ chấm và ghi điểm (Quy tắc 4.1, 4.17)
   const handleSubmitQuiz = async () => {
     if (!activeLesson || selectedChoice === null) return;
-    const result = await onSubmitAnswer(activeLesson.lesson, selectedChoice);
-    if (!result) return;
+    setSubmitting(true);
+    const result = await onSubmitAnswer(activeLesson.lesson, selectedChoice).catch(() => null);
+    setSubmitting(false);
+    if (!result) {
+      // Báo ngay dưới nút, vì thông báo chung ở đầu trang nằm ngoài tầm nhìn khi đang cuộn tới câu hỏi.
+      setQuizSubmitted(true);
+      setFeedback({
+        isCorrect: false,
+        text: 'Chưa gửi được câu trả lời. Bác kiểm tra mạng rồi bấm Nộp lại, hoặc gọi số hỗ trợ ở cuối trang.',
+        explanation: '',
+      });
+      return;
+    }
     setQuizSubmitted(true);
     setFeedback({
       isCorrect: result.correct,
@@ -714,12 +726,16 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 <div className="mt-4 flex items-center justify-between gap-3 flex-wrap pt-2">
                   <button
                     type="button"
-                    disabled={selectedChoice === null}
+                    disabled={selectedChoice === null || submitting}
+                    aria-busy={submitting}
                     onClick={handleSubmitQuiz}
                     className="min-h-[48px] px-6 py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-base transition focus:outline-none focus:ring-2 focus:ring-ocean-500 shadow-sm cursor-pointer"
                   >
-                    Nộp câu trả lời
+                    {submitting ? 'Đang chấm…' : 'Nộp câu trả lời'}
                   </button>
+                  {currentUser && currentUser.role !== 'learner' && (
+                    <p className="text-sm text-gray-600">Đang xem bằng tài khoản cán bộ: câu trả lời được chấm nhưng không lưu vào tiến độ.</p>
+                  )}
 
                   {quizSubmitted && feedback && (
                     <div
