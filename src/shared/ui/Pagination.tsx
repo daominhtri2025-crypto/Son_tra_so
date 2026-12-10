@@ -45,7 +45,7 @@ export const Pagination: React.FC<Props> = ({ page, pageCount, onPage, label, co
   };
   const word = compact ? 'sr-only' : 'sr-only sm:not-sr-only';
   return (
-    <nav aria-label={`Phân trang ${label}`} className="flex items-center justify-center gap-2 sm:gap-3 flex-wrap">
+    <nav aria-label={`Phân trang ${label}`} className="flex items-center justify-center gap-4 px-2 pt-1 flex-wrap">
       <button type="button" disabled={page <= 1} onClick={go(page - 1)} className={button}>
         <ChevronLeft className="w-5 h-5" aria-hidden="true" />
         <span className={word}>Trang trước</span>

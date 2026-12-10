@@ -8,7 +8,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Lesson, LearnerProgress, AnswerResult } from '../types';
-import { areaLabelOf, buildSections, EMPTY_AREA_TEXT, inLearningOrder, matchesQuery, sectionLabel } from '../features/learn/lessonCatalog';
+import { areaLabelOf, buildSections, EMPTY_AREA_TEXT, inLearningOrder, LessonSection, matchesQuery, sectionLabel } from '../features/learn/lessonCatalog';
 import { Pagination, usePagination } from '../shared/ui/Pagination';
 import { calculateQuizPassStatus, mergeProgress } from '../utils/rules';
 import {
@@ -46,6 +46,30 @@ interface LearnerPortalProps {
   focusLessonNo?: number | null;
   /** Mở form "Nhờ người gọi lại" kèm bài đang học. */
   onAskHelp?: (lessonNo: number) => void;
+}
+
+interface LessonPage {
+  section: LessonSection;
+  lessons: Lesson[];
+  part: number;
+  parts: number;
+}
+
+/**
+ * Chia danh sách thành trang theo chuyên đề: mỗi trang tối đa `size` bài của đúng một chuyên đề.
+ * Chuyên đề dài chia đều (10 bài thành 5 + 5, không thành 6 + 4) để trang sau không chỉ còn lẻ một hai bài.
+ */
+function pagesBySection(sections: LessonSection[], size: number): LessonPage[] {
+  return sections.flatMap((section) => {
+    const parts = Math.max(1, Math.ceil(section.lessons.length / size));
+    const per = Math.ceil(section.lessons.length / parts);
+    return Array.from({ length: parts }, (_, i) => ({
+      section,
+      lessons: section.lessons.slice(i * per, (i + 1) * per),
+      part: i + 1,
+      parts,
+    }));
+  });
 }
 
 /** Kiểu chung của hai ô chọn ở bộ lọc: chữ 16px đậm, cao 48px, chữ dài thì cắt gọn thay vì tràn. */
@@ -278,13 +302,17 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const isNarrowScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
 
   // Danh sách chia trang; mở bài nào (kể cả từ liên kết chia sẻ) thì danh sách đứng đúng trang chứa bài đó.
-  const paged = usePagination(filteredLessons, LESSONS_PER_PAGE, `${selectedArea}|${statusFilter}|${searchQuery}`);
-  const activeIndex = filteredLessons.findIndex((l) => l.lesson === activeLesson?.lesson);
+  // Mỗi trang chỉ thuộc MỘT chuyên đề: "Tất cả" thì lần lượt từng chuyên đề (chuyên đề dài chia thành nhiều trang),
+  // không ghép đuôi chuyên đề này với đầu chuyên đề sau. Đổi chuyên đề, trạng thái hay từ khóa thì về trang 1.
+  const lessonPages = pagesBySection(buildSections(filteredLessons), LESSONS_PER_PAGE);
+  const paged = usePagination(lessonPages, 1, `${selectedArea}|${statusFilter}|${searchQuery}`);
+  const activePage = lessonPages.findIndex((pg) => pg.lessons.some((l) => l.lesson === activeLesson?.lesson));
   useEffect(() => {
-    if (activeIndex >= 0) paged.setPage(Math.floor(activeIndex / LESSONS_PER_PAGE) + 1);
+    if (activePage >= 0) paged.setPage(activePage + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLesson?.lesson]);
-  const pageSections = buildSections([...paged.items]);
+  const currentPage = paged.items[0];
+  const nextPage = lessonPages[paged.page];
   const areaTabs = [{ key: null as string | null, code: null as string | null, label: 'Tất cả', name: 'Tất cả bài', count: visibleLessons.length }].concat(
     allSections.map((sec) => ({ key: sec.key, code: sec.code ?? null, label: sec.shortTitle, name: sectionLabel(sec), count: sec.lessons.length }))
   );
@@ -427,13 +455,20 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     : 'Không tìm thấy bài học phù hợp. Bác thử chọn "Tất cả" hoặc xóa từ khóa tìm kiếm.'}
                 </p>
               ) : (
-                pageSections.map((sec) => (
-                  <div key={sec.key} className="space-y-1">
+                currentPage && (
+                  <div className="space-y-1">
                     {!currentArea && (
-                      <h3 className="text-sm font-black text-ocean-900 bg-ocean-50 rounded-lg px-3 py-1.5">{sectionLabel(sec)}</h3>
+                      <h3 className="text-base font-black text-ocean-900 bg-ocean-50 rounded-lg px-3 py-2">
+                        {sectionLabel(currentPage.section)}
+                        {currentPage.parts > 1 && (
+                          <span className="block text-sm font-bold text-ocean-800">
+                            Phần {currentPage.part}/{currentPage.parts} của nhóm này
+                          </span>
+                        )}
+                      </h3>
                     )}
                     <ul className="space-y-1">
-                      {sec.lessons.map((l) => {
+                      {currentPage.lessons.map((l) => {
                         const st = getLessonStatus(l.lesson);
                         const isCurrent = activeLesson?.lesson === l.lesson;
                         const StatusIcon = st.icon;
@@ -461,9 +496,12 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                       })}
                     </ul>
                   </div>
-                ))
+                )
               )}
               <Pagination page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} label="danh sách bài" compact />
+              {nextPage && nextPage.section.key !== currentPage?.section.key && (
+                <p className="text-sm text-center text-gray-700">Trang sau: {sectionLabel(nextPage.section)}</p>
+              )}
             </div>
           </div>
         </aside>
