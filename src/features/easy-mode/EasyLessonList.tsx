@@ -6,7 +6,7 @@
  */
 
 import React, { useState } from 'react';
-import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, CircleDashed, Home, Search } from 'lucide-react';
+import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, CircleDashed, Home, Search, X } from 'lucide-react';
 import { LearnerProgress, Lesson } from '../../types';
 import { navigate, PATHS } from '../../shared/navigation';
 import { readJson, writeJson } from '../../shared/storage';
@@ -46,6 +46,15 @@ function shortDescription(lesson: Lesson): string {
 const chip = (active: boolean) =>
   `inline-flex items-center justify-center gap-2 min-h-[48px] px-4 rounded-full border text-base font-semibold whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
     active ? 'bg-ocean-700 border-ocean-700 text-white shadow-sm' : 'bg-slate-100 border-slate-200 text-slate-800 hover:bg-ocean-50 hover:border-ocean-300'
+  }`;
+
+/**
+ * Lọc trạng thái là lọc phụ: nút nhỏ hơn, viền mảnh, khi chọn chỉ tô nền nhạt để không tranh độ đậm với nút chuyên đề
+ * đang chọn; vùng bấm vẫn tối thiểu 44px.
+ */
+const softChip = (active: boolean) =>
+  `inline-flex items-center justify-center gap-1.5 min-h-[44px] px-2 sm:px-3.5 rounded-full border text-base whitespace-nowrap transition-colors focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
+    active ? 'bg-ocean-50 border-ocean-400 text-ocean-900 font-bold' : 'bg-white border-slate-200 text-slate-700 font-medium hover:border-ocean-300'
   }`;
 
 /** Hàng nút miền cuộn ngang: đưa miền đang chọn vào tầm nhìn (khi quay lại trang) mà không cuộn cả trang. */
@@ -120,35 +129,53 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
             className="w-full min-h-[52px] pl-12 pr-4 text-lg text-slate-900 placeholder:text-slate-600 rounded-full border border-slate-200 bg-slate-100 focus:bg-white focus:border-ocean-500 focus:outline-none focus:ring-4 focus:ring-ocean-200"
           />
         </label>
-        {/* Một hàng duy nhất: màn hình rộng thì giãn đều, màn hình hẹp thì vuốt ngang. */}
-        <div role="group" aria-label="Lọc theo miền" className="relative flex gap-2 overflow-x-auto p-1 -mx-1 [scrollbar-width:thin]">
-          {areaChips.map((c) => (
-            <button
-              key={c.key ?? 'all'}
-              ref={section === c.key ? keepInView : undefined}
-              type="button"
-              aria-pressed={section === c.key}
-              onClick={() => apply({ section: c.key })}
-              className={`shrink-0 grow ${chip(section === c.key)}`}
-            >
-              {c.label}
-            </button>
-          ))}
+        {/* Màn hình rộng: nút chuyên đề tự xuống dòng, không bao giờ bị cắt. Màn hình hẹp: một hàng vuốt ngang, ẩn thanh
+            cuộn thô; mép phải mờ dần báo còn nút phía sau, khoảng đệm cuối để nút cuối không dính mép. */}
+        <div className="relative">
+          <div
+            role="group"
+            aria-label="Lọc theo chuyên đề"
+            className="flex gap-2 overflow-x-auto sm:overflow-visible sm:flex-wrap p-1 -mx-1 pr-10 sm:pr-1 scroll-smooth snap-x [scrollbar-width:none] [&::-webkit-scrollbar]:hidden"
+          >
+            {areaChips.map((c) => (
+              <button
+                key={c.key ?? 'all'}
+                ref={section === c.key ? keepInView : undefined}
+                type="button"
+                aria-pressed={section === c.key}
+                onClick={() => apply({ section: c.key })}
+                className={`shrink-0 snap-start ${chip(section === c.key)}`}
+              >
+                {c.label}
+              </button>
+            ))}
+          </div>
+          <span className="sm:hidden pointer-events-none absolute inset-y-0 right-0 w-10 bg-gradient-to-l from-white to-transparent" aria-hidden="true" />
         </div>
         <p className="sm:hidden text-sm text-slate-600" aria-hidden="true">
-          Vuốt ngang xem thêm nhóm bài
+          Vuốt ngang xem thêm chuyên đề
         </p>
-        <div role="group" aria-label="Lọc theo trạng thái" className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2 border-t border-slate-100 pt-3">
-          {statusChips.map((c) => (
-            <button key={c.key ?? 'all'} type="button" aria-pressed={filters.status === c.key} onClick={() => apply({ status: c.key })} className={chip(filters.status === c.key)}>
-              {c.label}
-              {c.key && (
-                <span className={`min-w-6 px-1.5 rounded-full text-sm ${filters.status === c.key ? 'bg-white text-ocean-900' : 'bg-white text-slate-700'}`}>
-                  {visible.filter((l) => statusOf(l.lesson) === c.key).length}
-                </span>
-              )}
+        <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 pt-3">
+          <span id="status-filter-label" className="text-base text-slate-600 mr-1">
+            Trạng thái:
+          </span>
+          <div role="group" aria-labelledby="status-filter-label" className="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap gap-2">
+            {statusChips.map((c) => (
+              <button key={c.key ?? 'all'} type="button" aria-pressed={filters.status === c.key} onClick={() => apply({ status: c.key })} className={softChip(filters.status === c.key)}>
+                {c.label}
+                {c.key && <span className="text-sm text-slate-600">({visible.filter((l) => statusOf(l.lesson) === c.key).length})</span>}
+              </button>
+            ))}
+          </div>
+          {filtering && (
+            <button
+              type="button"
+              onClick={() => apply(NO_FILTER)}
+              className="ml-auto inline-flex items-center gap-1.5 min-h-[44px] px-3 rounded-full text-base font-semibold text-rose-800 hover:bg-rose-50 underline underline-offset-4 focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400"
+            >
+              <X className="w-5 h-5" aria-hidden="true" /> Xóa bộ lọc
             </button>
-          ))}
+          )}
         </div>
       </section>
 
@@ -156,12 +183,8 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
         <p role="status" className="text-base font-semibold text-slate-700">
           {filtering ? `Tìm thấy ${found} bài` : `${found} bài, xếp từ M0 đến M7`}
         </p>
-        {filtering ? (
-          <button type="button" onClick={() => apply(NO_FILTER)} className={chip(false)}>
-            Xóa bộ lọc
-          </button>
-        ) : (
-          <button type="button" onClick={() => remember(allClosed ? [] : areas.map((a) => a.key))} className={chip(false)}>
+        {!filtering && (
+          <button type="button" onClick={() => remember(allClosed ? [] : areas.map((a) => a.key))} className={softChip(false)}>
             {allClosed ? 'Mở tất cả nhóm bài' : 'Thu gọn tất cả nhóm bài'}
           </button>
         )}
@@ -234,11 +257,15 @@ const LessonCard: React.FC<{ lesson: Lesson; status: Status }> = ({ lesson, stat
           <Icon className="w-4 h-4" aria-hidden="true" /> {label}
         </span>
         <span className="text-lg sm:text-xl font-bold text-slate-900 leading-snug">{lesson.title}</span>
-        <span className="text-base text-slate-600 line-clamp-2">{shortDescription(lesson)}</span>
-        <span className="mt-auto w-full pt-3 border-t border-slate-100 flex items-center justify-between gap-3 text-lg font-bold text-ocean-800">
-          {status === 'done' ? 'Học lại' : 'Vào học'}
-          <span className="card-arrow w-10 h-10 grid place-items-center rounded-full bg-ocean-50 transition-colors group-hover:bg-ocean-700 group-hover:text-white" aria-hidden="true">
-            <ArrowRight className="w-5 h-5" />
+        <span className="text-base text-slate-700 line-clamp-2">{shortDescription(lesson)}</span>
+        <span className="mt-auto w-full pt-3 flex justify-end">
+          <span
+            className={`inline-flex items-center gap-2 min-h-[48px] px-5 rounded-full text-lg font-bold transition-colors ${
+              status === 'done' ? 'bg-ocean-50 text-ocean-900 group-hover:bg-ocean-100' : 'bg-ocean-700 text-white group-hover:bg-ocean-800'
+            }`}
+          >
+            {status === 'done' ? 'Học lại' : status === 'reading' ? 'Học tiếp' : 'Vào học'}
+            <ArrowRight className="card-arrow w-5 h-5" aria-hidden="true" />
           </span>
         </span>
       </button>

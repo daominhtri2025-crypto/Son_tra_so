@@ -1,7 +1,7 @@
 /**
  * @license
  * SPDX-License-Identifier: Apache-2.0
- * "Tôi là ai" — gợi ý lộ trình theo nhóm người học, không cần tài khoản. Lựa chọn lưu trên máy.
+ * "Tôi là ai" — gợi ý lộ trình theo nhóm người học, không cần tài khoản. Lựa chọn lưu trên máy trong phiên trình duyệt hiện tại (khách mới thì chọn lại).
  * Thứ tự nhóm bài theo GROUPS_META (1 Thiết bị, 2 Dịch vụ công, 3 Giao tiếp, 4 Thanh toán, 5 An toàn số).
  */
 
@@ -30,7 +30,8 @@ export const PERSONAS: Persona[] = [
   { id: 'parent', label: 'Tôi là phụ huynh, học sinh', hint: 'Mạng xã hội an toàn, dịch vụ công trực tuyến', groups: [3, 5, 2, 4, 1], fontScale: 115, suggestEasyMode: false },
 ];
 
-const KEY = 'st.persona';
+export const PERSONA_KEY = 'st.persona';
+const KEY = PERSONA_KEY;
 
 export function loadPersona(): Persona | null {
   const id = readJson<string | null>(KEY, null);
