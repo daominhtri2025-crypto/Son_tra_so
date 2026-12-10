@@ -268,7 +268,7 @@ export const ProfileSettingsModal: React.FC<ProfileSettingsModalProps> = ({
                 type="text"
                 value={organization}
                 onChange={(e) => setOrganization(e.target.value)}
-                placeholder="Ví dụ: Tổ TNV Chuyển đổi số Phường An Hải Bắc"
+                placeholder="Ví dụ: Tổ TNV Chuyển đổi số phường Sơn Trà"
                 className="w-full p-2.5 border border-gray-300 rounded-xl text-sm focus:ring-2 focus:ring-marine-500"
               />
             </div>

@@ -5,6 +5,10 @@ import '@fontsource/be-vietnam-pro/500.css';
 import '@fontsource/be-vietnam-pro/600.css';
 import '@fontsource/be-vietnam-pro/700.css';
 import './index.css';
+import { startGuestSession } from './shared/guestProgress';
+
+// Khách vãng lai: mở lại trình duyệt là khách mới, xóa tiến độ tạm của lần trước TRƯỚC khi App đọc bộ nhớ.
+startGuestSession();
 
 createRoot(document.getElementById('root')!).render(<App />);
 

@@ -465,6 +465,7 @@ require __DIR__ . '/chat_test.php'; // Trợ lý hỏi đáp
 require __DIR__ . '/portal_test.php'; // Lịch công tác, danh bạ, tin từ cổng phường
 require __DIR__ . '/session_news_edit_test.php'; // Phiên an toàn khi quên đăng xuất, sửa ảnh tin
 require __DIR__ . '/schema_fallback_test.php'; // CSDL chưa chạy migration 0012: đăng nhập không sập
+require __DIR__ . '/content_fix_test.php'; // Migration 0013: sửa nội dung theo phản hồi 09/12/2026
 
 // ----------------------------------------------------------------- Kết quả
 echo "\n" . ($failures === [] ? "TẤT CẢ ĐẠT" : "CÓ LỖI") . ": {$passes} đạt, " . count($failures) . " lỗi.\n";

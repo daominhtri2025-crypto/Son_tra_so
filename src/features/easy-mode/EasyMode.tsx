@@ -111,6 +111,7 @@ const EasyLesson: React.FC<{
 }> = ({ lesson, done, onMarkProgress, onSubmitAnswer, nextLesson }) => {
   const [answer, setAnswer] = useState<AnswerResult | null>(null);
   const [busy, setBusy] = useState(false);
+  const [failed, setFailed] = useState(false);
   const hasQuiz = lesson.quiz.options.length > 1;
 
   useEffect(() => {
@@ -122,8 +123,9 @@ const EasyLesson: React.FC<{
 
   const choose = async (choice: number) => {
     setBusy(true);
-    const result = await onSubmitAnswer(lesson.lesson, choice);
+    const result = await onSubmitAnswer(lesson.lesson, choice).catch(() => null);
     setBusy(false);
+    setFailed(!result);
     if (result) setAnswer(result);
   };
 
@@ -154,6 +156,9 @@ const EasyLesson: React.FC<{
                 {option}
               </BigButton>
             ))}
+          {failed && !answer && (
+            <p role="alert" className="text-xl font-bold text-rose-800">Chưa gửi được câu trả lời. Bác kiểm tra mạng rồi chọn lại.</p>
+          )}
           {answer && (
             <div role="status" className={`p-4 rounded-2xl border-4 ${answer.correct ? 'border-ocean-800 bg-ocean-50' : 'border-rose-700 bg-rose-50'}`}>
               <p className="text-2xl font-black flex items-center gap-2 text-gray-900">

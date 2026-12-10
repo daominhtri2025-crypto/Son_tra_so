@@ -34,13 +34,16 @@ interface AssessmentPortalProps {
 }
 
 
+// Phường Sơn Trà (từ 01/7/2025) gồm địa bàn các phường cũ Thọ Quang, Nại Hiên Đông, Mân Thái (Nghị quyết 1659/NQ-UBTVQH15).
+// An Hải Bắc, Phước Mỹ nay thuộc phường An Hải nên không đưa vào danh sách.
 const COMMUNITY_LOCATIONS = [
-  'Tổ dân phố 12, P. An Hải Bắc (Nhà văn hóa)',
-  'Tổ dân phố 15, P. An Hải Tây (Điểm sinh hoạt TDP)',
-  'Nhà văn hóa P. Phước Mỹ, Q. Sơn Trà',
-  'Nhà sinh hoạt cộng đồng P. Mân Thái (Đường Trương Hán Siêu)',
-  'Điểm hỗ trợ kỹ năng số P. Nại Hiên Đông (UBND Phường)',
-  'Chợ An Hải Bắc - Khu vực quét mã QR',
+  'Nhà văn hóa tổ dân phố (ghi rõ số tổ)',
+  'Trụ sở UBND phường Sơn Trà',
+  'Khu vực Thọ Quang',
+  'Khu vực Nại Hiên Đông',
+  'Khu vực Mân Thái',
+  'Chợ Mân Thái - khu vực quét mã QR',
+  'Tại nhà người dân',
 ];
 
 export const AssessmentPortal: React.FC<AssessmentPortalProps> = ({

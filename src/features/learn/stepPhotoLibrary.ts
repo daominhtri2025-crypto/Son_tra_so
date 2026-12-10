@@ -56,12 +56,6 @@ const UPDATE = photo(
   'Máy tiếng Anh: nút "Download and install" nghĩa là "Tải về và cài đặt".',
   'Google (Android 12), phạm vi công cộng, Wikimedia Commons',
 );
-const DIAL = photo(
-  'ban-phim-quay-so',
-  'Bàn phím quay số, khoanh đỏ các phím 1, 0, 2 và nút gọi',
-  'Bấm lần lượt 1, 0, 2, 2 rồi bấm nút gọi được khoanh đỏ.',
-  'SuPich, Apache 2.0, Wikimedia Commons',
-);
 const BATTERY = photo(
   'bieu-tuong-pin',
   'Góc trên bên phải màn hình, khoanh đỏ hình pin và số phần trăm',
@@ -71,7 +65,7 @@ const BATTERY = photo(
 
 /** [số bài, dấu hiệu trong chữ của bước, ảnh]. */
 const LIBRARY: Array<[number, RegExp, LibraryPhoto]> = [
-  [3, /(bấm|gọi)( số)? 1022/i, DIAL],
+  // Bài #3 không dùng ảnh bàn phím kho (Wikimedia, kiểu máy cũ, khác máy người dân): chờ ảnh chụp màn hình thật.
   [9, /mở ứng dụng có hình ống nghe/i, PHONE],
   [10, /mở ứng dụng tin nhắn/i, MESSAGES],
   [11, /mở ứng dụng ch play/i, PLAY],

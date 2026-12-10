@@ -8,7 +8,7 @@
 
 import React, { useState, useRef, useEffect } from 'react';
 import { Lesson, LearnerProgress, AnswerResult } from '../types';
-import { areaLabelOf, buildSections, EMPTY_AREA_TEXT, inLearningOrder, matchesQuery, sectionLabel } from '../features/learn/lessonCatalog';
+import { areaLabelOf, buildSections, EMPTY_AREA_TEXT, inLearningOrder, LessonSection, matchesQuery, sectionLabel } from '../features/learn/lessonCatalog';
 import { Pagination, usePagination } from '../shared/ui/Pagination';
 import { calculateQuizPassStatus, mergeProgress } from '../utils/rules';
 import {
@@ -48,6 +48,34 @@ interface LearnerPortalProps {
   onAskHelp?: (lessonNo: number) => void;
 }
 
+interface LessonPage {
+  section: LessonSection;
+  lessons: Lesson[];
+  part: number;
+  parts: number;
+}
+
+/**
+ * Chia danh sách thành trang theo chuyên đề: mỗi trang tối đa `size` bài của đúng một chuyên đề.
+ * Chuyên đề dài chia đều (10 bài thành 5 + 5, không thành 6 + 4) để trang sau không chỉ còn lẻ một hai bài.
+ */
+function pagesBySection(sections: LessonSection[], size: number): LessonPage[] {
+  return sections.flatMap((section) => {
+    const parts = Math.max(1, Math.ceil(section.lessons.length / size));
+    const per = Math.ceil(section.lessons.length / parts);
+    return Array.from({ length: parts }, (_, i) => ({
+      section,
+      lessons: section.lessons.slice(i * per, (i + 1) * per),
+      part: i + 1,
+      parts,
+    }));
+  });
+}
+
+/** Kiểu chung của hai ô chọn ở bộ lọc: chữ 16px đậm, cao 48px, chữ dài thì cắt gọn thay vì tràn. */
+const FILTER_SELECT =
+  'w-full min-h-[48px] pl-2.5 pr-7 rounded-xl border border-gray-300 bg-white text-base font-semibold text-gray-800 truncate focus:outline-none focus:ring-2 focus:ring-ocean-500';
+
 export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   currentUser,
   lessons,
@@ -79,6 +107,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const [selectedChoice, setSelectedChoice] = useState<number | null>(null);
   const [quizSubmitted, setQuizSubmitted] = useState<boolean>(false);
   const [feedback, setFeedback] = useState<{ isCorrect: boolean; text: string; explanation: string } | null>(null);
+  const [submitting, setSubmitting] = useState(false);
 
   // Chỉ chúc mừng ngay sau lúc bấm hoàn thành, mở lại bài cũ thì không.
   const [justCompleted, setJustCompleted] = useState<number | null>(null);
@@ -126,7 +155,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
   // Lọc bài học hợp lệ: chưa bị xóa mềm (deleted_at null) và đang hiển thị (hidden === 0)
   const visibleLessons = inLearningOrder(lessons.filter((l) => l.hidden === 0 && !l.deleted_at));
-  const allSections = buildSections(visibleLessons, { keepEmptyAreas: true });
+  const allSections = buildSections(visibleLessons);
   const areaKeyOf = new Map(allSections.flatMap((sec) => sec.lessons.map((l) => [l.lesson, sec.key] as const)));
 
   // Helper tính trạng thái học của một bài
@@ -139,7 +168,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
     if (isDone || isScorePass) {
       return {
         key: 'completed' as const,
-        label: isScorePass ? 'Đã đạt quiz & Hoàn thành' : 'Đã bấm hoàn thành',
+        label: isScorePass ? 'Đã làm đúng câu hỏi và hoàn thành' : 'Đã bấm hoàn thành',
         shortLabel: 'Đã hoàn thành',
         cardBorder: 'border-ocean-300 bg-ocean-50/70 hover:border-ocean-500',
         badgeClass: 'bg-ocean-100 text-ocean-800 border border-ocean-300',
@@ -237,8 +266,19 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   // Nộp câu hỏi trắc nghiệm: máy chủ chấm và ghi điểm (Quy tắc 4.1, 4.17)
   const handleSubmitQuiz = async () => {
     if (!activeLesson || selectedChoice === null) return;
-    const result = await onSubmitAnswer(activeLesson.lesson, selectedChoice);
-    if (!result) return;
+    setSubmitting(true);
+    const result = await onSubmitAnswer(activeLesson.lesson, selectedChoice).catch(() => null);
+    setSubmitting(false);
+    if (!result) {
+      // Báo ngay dưới nút, vì thông báo chung ở đầu trang nằm ngoài tầm nhìn khi đang cuộn tới câu hỏi.
+      setQuizSubmitted(true);
+      setFeedback({
+        isCorrect: false,
+        text: 'Chưa gửi được câu trả lời. Bác kiểm tra mạng rồi bấm Nộp lại, hoặc gọi số hỗ trợ ở cuối trang.',
+        explanation: '',
+      });
+      return;
+    }
     setQuizSubmitted(true);
     setFeedback({
       isCorrect: result.correct,
@@ -262,15 +302,19 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   const isNarrowScreen = () => typeof window !== 'undefined' && window.matchMedia('(max-width: 1023px)').matches;
 
   // Danh sách chia trang; mở bài nào (kể cả từ liên kết chia sẻ) thì danh sách đứng đúng trang chứa bài đó.
-  const paged = usePagination(filteredLessons, LESSONS_PER_PAGE, `${selectedArea}|${statusFilter}|${searchQuery}`);
-  const activeIndex = filteredLessons.findIndex((l) => l.lesson === activeLesson?.lesson);
+  // Mỗi trang chỉ thuộc MỘT chuyên đề: "Tất cả" thì lần lượt từng chuyên đề (chuyên đề dài chia thành nhiều trang),
+  // không ghép đuôi chuyên đề này với đầu chuyên đề sau. Đổi chuyên đề, trạng thái hay từ khóa thì về trang 1.
+  const lessonPages = pagesBySection(buildSections(filteredLessons), LESSONS_PER_PAGE);
+  const paged = usePagination(lessonPages, 1, `${selectedArea}|${statusFilter}|${searchQuery}`);
+  const activePage = lessonPages.findIndex((pg) => pg.lessons.some((l) => l.lesson === activeLesson?.lesson));
   useEffect(() => {
-    if (activeIndex >= 0) paged.setPage(Math.floor(activeIndex / LESSONS_PER_PAGE) + 1);
+    if (activePage >= 0) paged.setPage(activePage + 1);
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLesson?.lesson]);
-  const pageSections = buildSections([...paged.items]);
-  const areaTabs = [{ key: null as string | null, label: 'Tất cả', name: 'Tất cả miền', count: visibleLessons.length }].concat(
-    allSections.map((sec) => ({ key: sec.key, label: sec.code ?? sec.shortTitle, name: sectionLabel(sec), count: sec.lessons.length }))
+  const currentPage = paged.items[0];
+  const nextPage = lessonPages[paged.page];
+  const areaTabs = [{ key: null as string | null, code: null as string | null, label: 'Tất cả', name: 'Tất cả bài', count: visibleLessons.length }].concat(
+    allSections.map((sec) => ({ key: sec.key, code: sec.code ?? null, label: sec.shortTitle, name: sectionLabel(sec), count: sec.lessons.length }))
   );
   const currentArea = allSections.find((sec) => sec.key === selectedArea);
 
@@ -284,16 +328,15 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-gray-800 flex items-center gap-1.5 text-sm">
                 <Award className="w-4 h-4 text-amber-700" />
-                Tiến độ của bạn
+                Tiến độ của bác
               </span>
-              <span className="text-sm font-mono font-bold text-gray-500">Ngưỡng 70%</span>
             </div>
 
             <div className="flex items-baseline gap-2 flex-wrap">
               <span className="text-2xl font-black text-ocean-800 tabular-nums">
                 {quizPassStatus.passedLessonCount} / {quizPassStatus.visibleLessonCount}
               </span>
-              <span className="text-sm font-semibold text-gray-600">bài đạt quiz ({quizPassStatus.percentage}%)</span>
+              <span className="text-sm font-semibold text-gray-600">bài đã làm đúng câu hỏi ({quizPassStatus.percentage}%)</span>
             </div>
 
             <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
@@ -316,14 +359,14 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
             <p className="text-sm font-medium">
               {!quizPassStatus.hasAttempts ? (
-                <span className="text-gray-500">Chưa có kết quả quiz. Bác hãy bấm vào từng bài để đọc và làm trắc nghiệm.</span>
+                <span className="text-gray-500">Bác chưa trả lời câu hỏi nào. Làm đúng câu hỏi ở 7 trên 10 bài là đạt.</span>
               ) : quizPassStatus.isPassed ? (
                 <span className="text-ocean-700 font-bold flex items-center gap-1">
                   <CheckCircle2 className="w-4 h-4 text-ocean-700 shrink-0" />
                   Đã đạt chuẩn kỹ năng số cộng đồng (≥70%)
                 </span>
               ) : (
-                <span className="text-amber-700">Cần đạt thêm {passNeededCount} bài trắc nghiệm nữa để hoàn thành.</span>
+                <span className="text-amber-700">Bác cần làm đúng câu hỏi thêm {passNeededCount} bài nữa.</span>
               )}
             </p>
 
@@ -363,49 +406,47 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               />
             </div>
 
-            {/* Mục theo miền năng lực: đủ M0 → M7, kèm số bài */}
-            <div role="group" aria-label="Mục bài học theo miền" className="grid grid-cols-3 gap-2">
-              {areaTabs.map((tab) => {
-                const active = selectedArea === tab.key;
-                return (
-                  <button
-                    key={tab.key ?? 'all'}
-                    type="button"
-                    aria-pressed={active}
-                    aria-label={`${tab.label}, ${tab.name}, ${tab.count} bài`}
-                    title={tab.name}
-                    onClick={() => setSelectedArea(tab.key)}
-                    className={`min-h-[52px] px-1 rounded-xl border flex flex-col items-center justify-center leading-tight focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
-                      active ? 'bg-ocean-700 border-ocean-700 text-white shadow-sm' : 'bg-slate-100 border-slate-200 text-slate-900 hover:bg-ocean-50 hover:border-ocean-300'
-                    }`}
-                  >
-                    <span className="text-base font-black">{tab.label}</span>
-                    <span className="text-sm">{tab.count} bài</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div>
-              <label htmlFor="lesson-status-filter" className="block text-sm font-bold text-gray-700 mb-1">
-                Trạng thái
-              </label>
-              <select
-                id="lesson-status-filter"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started')}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-gray-300 bg-white text-base font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500"
-              >
-                <option value="all">Tất cả</option>
-                <option value="completed">Đã hoàn thành</option>
-                <option value="in_progress">Đang học</option>
-                <option value="not_started">Chưa học</option>
-              </select>
+            {/* Bộ lọc gọn trên một hàng (Chuyên đề ~60%, Trạng thái ~40%) để danh sách bài nằm ngay trong tầm mắt;
+                màn hình hẹp thì xếp chồng. Ô chọn dùng chung kiểu chữ và vùng bấm 48px. */}
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <div className="sm:col-span-3 min-w-0">
+                <label htmlFor="lesson-area-filter" className="block text-sm font-bold text-gray-700 mb-1">
+                  Chuyên đề
+                </label>
+                <select
+                  id="lesson-area-filter"
+                  value={selectedArea ?? ''}
+                  onChange={(e) => setSelectedArea(e.target.value === '' ? null : e.target.value)}
+                  className={FILTER_SELECT}
+                >
+                  {areaTabs.map((tab) => (
+                    <option key={tab.key ?? 'all'} value={tab.key ?? ''}>
+                      {tab.code ? `${tab.code} · ${tab.label}` : tab.label} ({tab.count} bài)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2 min-w-0">
+                <label htmlFor="lesson-status-filter" className="block text-sm font-bold text-gray-700 mb-1">
+                  Trạng thái
+                </label>
+                <select
+                  id="lesson-status-filter"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started')}
+                  className={FILTER_SELECT}
+                >
+                  <option value="all">Tất cả</option>
+                  <option value="completed">Đã hoàn thành</option>
+                  <option value="in_progress">Đang học</option>
+                  <option value="not_started">Chưa học</option>
+                </select>
+              </div>
             </div>
 
             <div className="space-y-3">
               <p role="status" className="text-base font-bold text-gray-900">
-                {currentArea ? sectionLabel(currentArea) : 'Tất cả miền'}: {filteredLessons.length} bài
+                {currentArea ? sectionLabel(currentArea) : 'Tất cả bài'}: {filteredLessons.length} bài
               </p>
               {filteredLessons.length === 0 ? (
                 <p className="py-6 text-center text-gray-800 text-base">
@@ -414,13 +455,20 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     : 'Không tìm thấy bài học phù hợp. Bác thử chọn "Tất cả" hoặc xóa từ khóa tìm kiếm.'}
                 </p>
               ) : (
-                pageSections.map((sec) => (
-                  <div key={sec.key} className="space-y-1">
+                currentPage && (
+                  <div className="space-y-1">
                     {!currentArea && (
-                      <h3 className="text-sm font-black text-ocean-900 bg-ocean-50 rounded-lg px-3 py-1.5">{sectionLabel(sec)}</h3>
+                      <h3 className="text-base font-black text-ocean-900 bg-ocean-50 rounded-lg px-3 py-2">
+                        {sectionLabel(currentPage.section)}
+                        {currentPage.parts > 1 && (
+                          <span className="block text-sm font-bold text-ocean-800">
+                            Phần {currentPage.part}/{currentPage.parts} của nhóm này
+                          </span>
+                        )}
+                      </h3>
                     )}
                     <ul className="space-y-1">
-                      {sec.lessons.map((l) => {
+                      {currentPage.lessons.map((l) => {
                         const st = getLessonStatus(l.lesson);
                         const isCurrent = activeLesson?.lesson === l.lesson;
                         const StatusIcon = st.icon;
@@ -448,9 +496,12 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                       })}
                     </ul>
                   </div>
-                ))
+                )
               )}
               <Pagination page={paged.page} pageCount={paged.pageCount} onPage={paged.setPage} label="danh sách bài" compact />
+              {nextPage && nextPage.section.key !== currentPage?.section.key && (
+                <p className="text-sm text-center text-gray-700">Trang sau: {sectionLabel(nextPage.section)}</p>
+              )}
             </div>
           </div>
         </aside>
@@ -472,9 +523,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                   {areaLabelOf(activeLesson)}
                 </span>
-                <span className="text-sm text-gray-700 font-mono font-bold bg-gray-100 px-2.5 py-1 rounded-md">
-                  Mã bài học: #{activeLesson.lesson}
-                </span>
+                {/* Không ghi mã bài cho người học: mã giữ chỗ cho 4 bài tình nguyện viên (#26–#29) nên nhảy số, dễ gây hiểu nhầm. */}
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-black text-gray-900 leading-snug">
@@ -499,7 +548,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   <Award
                     className={`w-4 h-4 ${activeProgress?.score ? 'text-amber-700' : 'text-gray-500'}`}
                   />
-                  {activeProgress?.score ? 'Đã vượt qua câu hỏi trắc nghiệm' : 'Chưa làm trắc nghiệm'}
+                  {activeProgress?.score ? 'Đã làm đúng câu hỏi' : 'Chưa trả lời câu hỏi'}
                 </span>
               </div>
             </div>
@@ -596,7 +645,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               /* Trường hợp 2: Bài học KHÔNG CÓ video -> một dòng ghi chú nhẹ, không dựng khung như báo lỗi */
               <p className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3 text-base text-gray-700">
                 <Video className="w-5 h-5 mt-1 shrink-0 text-ocean-800" aria-hidden="true" />
-                <span>Video thực hành đang được update. Bác làm theo các bước phía trên là được.</span>
+                <span>Bài này chưa có video. Bác làm theo các bước phía trên là được.</span>
               </p>
             )}
 
@@ -717,12 +766,16 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                 <div className="mt-4 flex items-center justify-between gap-3 flex-wrap pt-2">
                   <button
                     type="button"
-                    disabled={selectedChoice === null}
+                    disabled={selectedChoice === null || submitting}
+                    aria-busy={submitting}
                     onClick={handleSubmitQuiz}
                     className="min-h-[48px] px-6 py-2.5 rounded-xl bg-ocean-700 hover:bg-ocean-800 disabled:opacity-50 text-white font-bold text-base transition focus:outline-none focus:ring-2 focus:ring-ocean-500 shadow-sm cursor-pointer"
                   >
-                    Nộp câu trả lời
+                    {submitting ? 'Đang chấm…' : 'Nộp câu trả lời'}
                   </button>
+                  {currentUser && currentUser.role !== 'learner' && (
+                    <p className="text-sm text-gray-600">Đang xem bằng tài khoản cán bộ: câu trả lời được chấm nhưng không lưu vào tiến độ.</p>
+                  )}
 
                   {quizSubmitted && feedback && (
                     <div

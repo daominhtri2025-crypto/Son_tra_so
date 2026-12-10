@@ -22,7 +22,7 @@ final class ContentSeeder
     ) {
     }
 
-    /** @return array{inserted: int, areasAssigned: int, bundleLessons: int, briefsFilled: int} */
+    /** @return array{inserted: int, areasAssigned: int, bundleLessons: int, briefsFilled: int, variantsAdded: int} */
     public function seed(string $file): array
     {
         $data = json_decode((string) file_get_contents($file), true, 512, JSON_THROW_ON_ERROR);
@@ -67,11 +67,24 @@ final class ContentSeeder
             });
         }
 
+        // 9 bài cũ (lessons.json) chỉ có phần chữ: thêm Bản dễ / Bản đầy đủ khi bài chưa có bước nào (không ghi đè bài đã biên tập).
+        $variantsAdded = 0;
+        $hasSteps = $pdo->prepare('SELECT COUNT(*) FROM lesson_steps WHERE lesson_no = ?');
+        $exists = $pdo->prepare('SELECT COUNT(*) FROM lessons WHERE lesson_no = ?');
+        foreach ($data['existingVariants'] ?? [] as $lessonNo => $variants) {
+            $exists->execute([(int) $lessonNo]);
+            $hasSteps->execute([(int) $lessonNo]);
+            if ((int) $exists->fetchColumn() === 1 && (int) $hasSteps->fetchColumn() === 0) {
+                Database::transaction(fn() => $this->content->replaceVariants((int) $lessonNo, $variants));
+                $variantsAdded++;
+            }
+        }
+
         $bundleLessons = 0;
         foreach ($data['bundles'] as $code => $lessonNos) {
             $this->competency->setBundleLessons($code, $lessonNos);
             $bundleLessons += count($lessonNos);
         }
-        return ['inserted' => $inserted, 'areasAssigned' => $areasAssigned, 'bundleLessons' => $bundleLessons, 'briefsFilled' => $briefsFilled];
+        return ['inserted' => $inserted, 'areasAssigned' => $areasAssigned, 'bundleLessons' => $bundleLessons, 'briefsFilled' => $briefsFilled, 'variantsAdded' => $variantsAdded];
     }
 }

@@ -83,7 +83,7 @@ check($pdo->query("SELECT setting_value FROM site_settings WHERE setting_key = '
 // 3. Thư mục migration tạm: thứ tự, phát hiện sửa tệp, trùng số, tệp lỗi.
 $dir = sys_get_temp_dir() . '/sontra-migrations-' . bin2hex(random_bytes(4));
 mkdir($dir);
-foreach (glob(__DIR__ . '/../database/migrations/*.sql') ?: [] as $file) {
+foreach (glob(__DIR__ . '/../database/migrations/*.{sql,php}', GLOB_BRACE) ?: [] as $file) {
     copy($file, $dir . '/' . basename($file));
 }
 file_put_contents("{$dir}/9002_probe.sql", "-- bảng thử\nCREATE TABLE IF NOT EXISTS zz_migrator_probe (id INT NOT NULL);\n");
