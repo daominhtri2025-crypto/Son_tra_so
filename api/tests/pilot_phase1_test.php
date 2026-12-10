@@ -47,6 +47,7 @@ $res = $seeder->seed($seedFile);
 check($res['inserted'] === 24 && $res['areasAssigned'] === 9 && $res['bundleLessons'] === 8, 'Nạp 24 bài, gán miền cho 9 bài cũ, gói có 8 bài');
 $res = $seeder->seed($seedFile);
 check($res['inserted'] === 0, 'Nạp lại: không thêm trùng, không ghi đè');
+check($res['variantsAdded'] === 0, 'Nạp lại: không thêm lại Bản dễ / Bản đầy đủ cho bài cũ');
 check(count(call($router, 'GET', '/lessons', [], null, [], '10.8.0.3')->body['lessons']) === $publicBefore, 'Bài mới là nháp: người học chưa thấy bài nào trong 24 bài (chưa qua thẩm định)');
 $statuses = $pdo->query("SELECT status, COUNT(*) FROM lessons WHERE lesson_no >= 9 GROUP BY status")->fetchAll(PDO::FETCH_KEY_PAIR);
 check($statuses === ['draft' => 24], 'Cả 24 bài ở trạng thái nháp, không tự coi là đã duyệt');
@@ -302,7 +303,7 @@ $r = call($router, 'GET', '/photo-tasks', [], $volCookie, [], '10.9.0.2', ['leve
 $easyTasks = $r->body['tasks'] ?? [];
 check($r->status === 200 && $r->body['total'] === count($easyTasks) && $r->body['done'] === 0 && count($easyTasks) >= 60, 'Tình nguyện viên xem được danh sách: ' . count($easyTasks) . ' bước bản dễ cần ảnh');
 check(array_unique(array_column($easyTasks, 'level')) === ['easy'] && strlen($easyTasks[0]['brief']) > 20, 'Mỗi việc có mô tả cụ thể cần chụp gì');
-check(array_diff(array_unique(array_column($easyTasks, 'lesson')), range(9, 32)) === [], 'Danh sách chỉ gồm các bài Đợt 1 mới (9–32)');
+check(array_diff(array_unique(array_column($easyTasks, 'lesson')), range(0, 32)) === [], 'Danh sách gồm bài có hướng dẫn chụp ảnh (0–32, kể cả 9 bài cũ đã có Bản dễ)');
 $noPhoto = (int) $pdo->query("SELECT COUNT(*) FROM lesson_steps WHERE lesson_no IN (26, 27) AND photo_brief IS NOT NULL")->fetchColumn();
 check($noPhoto === 0, 'Bài khóa nòng cốt chỉ có lời nói (26, 27) không bị yêu cầu chụp ảnh');
 $r = call($router, 'GET', '/photo-tasks', [], $adminCookie, [], '10.9.0.3', ['level' => 'full']);

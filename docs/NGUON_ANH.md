@@ -11,7 +11,7 @@ Không ảnh nào có số điện thoại, tên người, mã OTP hay mã QR th
 | `man-hinh-chinh-ch-play.webp` | [Android 14 Go Home Screen.png](https://commons.wikimedia.org/wiki/File:Android_14_Go_Home_Screen.png) | Paowee | Apache License 2.0 | Bài 11 bước 1, bài 21 bước 1 |
 | `man-hinh-chinh-may-anh.webp` | [Android 14 Go Home Screen.png](https://commons.wikimedia.org/wiki/File:Android_14_Go_Home_Screen.png) | Paowee | Apache License 2.0 | Bài 14, bước 1 |
 | `cap-nhat-phan-mem.webp` | [System update to Android 12 - Google Pixel 4A (December 2021) 01.png](https://commons.wikimedia.org/wiki/File:System_update_to_Android_12_-_Google_Pixel_4A_(December_2021)_01.png) | Alphabet, Inc. (Google) | Public domain | Bài 13, bước 2 |
-| `ban-phim-quay-so.webp` | [Android-Dialer-4-4-2 2014-02-22 11-15.png](https://commons.wikimedia.org/wiki/File:Android-Dialer-4-4-2_2014-02-22_11-15.png) | SuPich | Apache License 2.0 | Bài 3, bước 1 |
+| `ban-phim-quay-so.webp` | [Android-Dialer-4-4-2 2014-02-22 11-15.png](https://commons.wikimedia.org/wiki/File:Android-Dialer-4-4-2_2014-02-22_11-15.png) | SuPich | Apache License 2.0 | Không còn dùng (09/12/2026: thay bằng ảnh chụp thật theo phản hồi; tệp giữ lại để tham khảo) |
 | `bieu-tuong-pin.webp` | [AOSP vanilla 9.0 with FOSS apps.png](https://commons.wikimedia.org/wiki/File:AOSP_vanilla_9.0_with_FOSS_apps.png) | tomsky | Apache License 2.0 | Bài 12, bước 1 |
 
 ## Bước chưa có ảnh thật

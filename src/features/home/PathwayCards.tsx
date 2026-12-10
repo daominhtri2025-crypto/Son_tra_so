@@ -30,7 +30,7 @@ interface Props {
 
 export const PathwayCards: React.FC<Props> = ({ lessons, progress, onOpenLesson }) => {
   if (lessons.length === 0) return null;
-  const sections = buildSections(lessons, { keepEmptyAreas: true });
+  const sections = buildSections(lessons);
   const done = new Set(progress.filter((p) => p.done === 1).map((p) => p.lesson));
   const finished = lessons.filter((l) => done.has(l.lesson)).length;
   return (
@@ -40,7 +40,7 @@ export const PathwayCards: React.FC<Props> = ({ lessons, progress, onOpenLesson 
           Tiến độ và lộ trình học
         </h2>
         <p className="text-lg text-gray-900">
-          Bác đã hoàn thành <strong>{finished}</strong>/{lessons.length} bài. Chọn một miền bên dưới để học tiếp.
+          Bác đã hoàn thành <strong>{finished}</strong>/{lessons.length} bài. Chọn một nhóm bài bên dưới để học tiếp.
         </p>
         <ProgressBar value={finished} max={lessons.length} label="Tiến độ tất cả bài học" complete={finished === lessons.length} />
       </div>

@@ -126,7 +126,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
   // Lọc bài học hợp lệ: chưa bị xóa mềm (deleted_at null) và đang hiển thị (hidden === 0)
   const visibleLessons = inLearningOrder(lessons.filter((l) => l.hidden === 0 && !l.deleted_at));
-  const allSections = buildSections(visibleLessons, { keepEmptyAreas: true });
+  const allSections = buildSections(visibleLessons);
   const areaKeyOf = new Map(allSections.flatMap((sec) => sec.lessons.map((l) => [l.lesson, sec.key] as const)));
 
   // Helper tính trạng thái học của một bài
@@ -139,7 +139,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
     if (isDone || isScorePass) {
       return {
         key: 'completed' as const,
-        label: isScorePass ? 'Đã đạt quiz & Hoàn thành' : 'Đã bấm hoàn thành',
+        label: isScorePass ? 'Đã làm đúng câu hỏi và hoàn thành' : 'Đã bấm hoàn thành',
         shortLabel: 'Đã hoàn thành',
         cardBorder: 'border-ocean-300 bg-ocean-50/70 hover:border-ocean-500',
         badgeClass: 'bg-ocean-100 text-ocean-800 border border-ocean-300',
@@ -269,8 +269,8 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [activeLesson?.lesson]);
   const pageSections = buildSections([...paged.items]);
-  const areaTabs = [{ key: null as string | null, label: 'Tất cả', name: 'Tất cả miền', count: visibleLessons.length }].concat(
-    allSections.map((sec) => ({ key: sec.key, label: sec.code ?? sec.shortTitle, name: sectionLabel(sec), count: sec.lessons.length }))
+  const areaTabs = [{ key: null as string | null, code: null as string | null, label: 'Tất cả', name: 'Tất cả bài', count: visibleLessons.length }].concat(
+    allSections.map((sec) => ({ key: sec.key, code: sec.code ?? null, label: sec.shortTitle, name: sectionLabel(sec), count: sec.lessons.length }))
   );
   const currentArea = allSections.find((sec) => sec.key === selectedArea);
 
@@ -284,16 +284,15 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
             <div className="flex items-center justify-between gap-2">
               <span className="font-bold text-gray-800 flex items-center gap-1.5 text-sm">
                 <Award className="w-4 h-4 text-amber-700" />
-                Tiến độ của bạn
+                Tiến độ của bác
               </span>
-              <span className="text-sm font-mono font-bold text-gray-500">Ngưỡng 70%</span>
             </div>
 
             <div className="flex items-baseline gap-2 flex-wrap">
               <span className="text-2xl font-black text-ocean-800 tabular-nums">
                 {quizPassStatus.passedLessonCount} / {quizPassStatus.visibleLessonCount}
               </span>
-              <span className="text-sm font-semibold text-gray-600">bài đạt quiz ({quizPassStatus.percentage}%)</span>
+              <span className="text-sm font-semibold text-gray-600">bài đã làm đúng câu hỏi ({quizPassStatus.percentage}%)</span>
             </div>
 
             <div className="w-full bg-gray-200 rounded-full h-2.5 overflow-hidden">
@@ -316,14 +315,14 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
             <p className="text-sm font-medium">
               {!quizPassStatus.hasAttempts ? (
-                <span className="text-gray-500">Chưa có kết quả quiz. Bác hãy bấm vào từng bài để đọc và làm trắc nghiệm.</span>
+                <span className="text-gray-500">Bác chưa trả lời câu hỏi nào. Làm đúng câu hỏi ở 7 trên 10 bài là đạt.</span>
               ) : quizPassStatus.isPassed ? (
                 <span className="text-ocean-700 font-bold flex items-center gap-1">
                   <CheckCircle2 className="w-4 h-4 text-ocean-700 shrink-0" />
                   Đã đạt chuẩn kỹ năng số cộng đồng (≥70%)
                 </span>
               ) : (
-                <span className="text-amber-700">Cần đạt thêm {passNeededCount} bài trắc nghiệm nữa để hoàn thành.</span>
+                <span className="text-amber-700">Bác cần làm đúng câu hỏi thêm {passNeededCount} bài nữa.</span>
               )}
             </p>
 
@@ -372,15 +371,15 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                     key={tab.key ?? 'all'}
                     type="button"
                     aria-pressed={active}
-                    aria-label={`${tab.label}, ${tab.name}, ${tab.count} bài`}
+                    aria-label={`${tab.name}, ${tab.count} bài`}
                     title={tab.name}
                     onClick={() => setSelectedArea(tab.key)}
                     className={`min-h-[52px] px-1 rounded-xl border flex flex-col items-center justify-center leading-tight focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
                       active ? 'bg-ocean-700 border-ocean-700 text-white shadow-sm' : 'bg-slate-100 border-slate-200 text-slate-900 hover:bg-ocean-50 hover:border-ocean-300'
                     }`}
                   >
-                    <span className="text-base font-black">{tab.label}</span>
-                    <span className="text-sm">{tab.count} bài</span>
+                    <span className="text-sm font-black text-center">{tab.label}</span>
+                    <span className="text-sm">{tab.code ? `${tab.code} · ` : ''}{tab.count} bài</span>
                   </button>
                 );
               })}
@@ -405,7 +404,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
 
             <div className="space-y-3">
               <p role="status" className="text-base font-bold text-gray-900">
-                {currentArea ? sectionLabel(currentArea) : 'Tất cả miền'}: {filteredLessons.length} bài
+                {currentArea ? sectionLabel(currentArea) : 'Tất cả bài'}: {filteredLessons.length} bài
               </p>
               {filteredLessons.length === 0 ? (
                 <p className="py-6 text-center text-gray-800 text-base">
@@ -472,9 +471,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   <BookOpen className="w-4 h-4" aria-hidden="true" />
                   {areaLabelOf(activeLesson)}
                 </span>
-                <span className="text-sm text-gray-700 font-mono font-bold bg-gray-100 px-2.5 py-1 rounded-md">
-                  Mã bài học: #{activeLesson.lesson}
-                </span>
+                {/* Không ghi mã bài cho người học: mã giữ chỗ cho 4 bài tình nguyện viên (#26–#29) nên nhảy số, dễ gây hiểu nhầm. */}
               </div>
 
               <h3 className="text-2xl sm:text-3xl font-black text-gray-900 leading-snug">
@@ -499,7 +496,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
                   <Award
                     className={`w-4 h-4 ${activeProgress?.score ? 'text-amber-700' : 'text-gray-500'}`}
                   />
-                  {activeProgress?.score ? 'Đã vượt qua câu hỏi trắc nghiệm' : 'Chưa làm trắc nghiệm'}
+                  {activeProgress?.score ? 'Đã làm đúng câu hỏi' : 'Chưa trả lời câu hỏi'}
                 </span>
               </div>
             </div>
@@ -596,7 +593,7 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               /* Trường hợp 2: Bài học KHÔNG CÓ video -> một dòng ghi chú nhẹ, không dựng khung như báo lỗi */
               <p className="flex items-start gap-3 rounded-2xl bg-slate-50 px-4 py-3 text-base text-gray-700">
                 <Video className="w-5 h-5 mt-1 shrink-0 text-ocean-800" aria-hidden="true" />
-                <span>Video thực hành đang được update. Bác làm theo các bước phía trên là được.</span>
+                <span>Bài này chưa có video. Bác làm theo các bước phía trên là được.</span>
               </p>
             )}
 

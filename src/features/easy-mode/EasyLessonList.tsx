@@ -63,7 +63,7 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
   const statusOf = (no: number): Status => (mine.get(no)?.done === 1 ? 'done' : mine.get(no)?.read === 1 ? 'reading' : 'new');
   const doneCount = visible.filter((l) => statusOf(l.lesson) === 'done').length;
 
-  const areas = buildSections(visible, { keepEmptyAreas: true });
+  const areas = buildSections(visible);
   const section = areas.some((a) => a.key === filters.section) ? filters.section : null;
   const matched = buildSections(visible.filter((l) => matchesQuery(l, filters.query) && (!filters.status || statusOf(l.lesson) === filters.status))).filter(
     (s) => !section || s.key === section,
@@ -136,7 +136,7 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
           ))}
         </div>
         <p className="sm:hidden text-sm text-slate-600" aria-hidden="true">
-          Vuốt ngang xem thêm miền →
+          Vuốt ngang xem thêm nhóm bài
         </p>
         <div role="group" aria-label="Lọc theo trạng thái" className="grid grid-cols-[repeat(auto-fit,minmax(9rem,1fr))] gap-2 border-t border-slate-100 pt-3">
           {statusChips.map((c) => (
@@ -162,7 +162,7 @@ export const EasyLessonList: React.FC<{ lessons: Lesson[]; progress: LearnerProg
           </button>
         ) : (
           <button type="button" onClick={() => remember(allClosed ? [] : areas.map((a) => a.key))} className={chip(false)}>
-            {allClosed ? 'Mở tất cả miền' : 'Thu gọn tất cả miền'}
+            {allClosed ? 'Mở tất cả nhóm bài' : 'Thu gọn tất cả nhóm bài'}
           </button>
         )}
       </div>

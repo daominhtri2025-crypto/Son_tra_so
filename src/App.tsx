@@ -702,7 +702,7 @@ export default function App() {
               <div className="space-y-6">
                 <div>
                   <h2 className="text-3xl font-black text-gray-900">Bài học</h2>
-                  <p className="text-base text-gray-800">Chọn miền năng lực M0 đến M7, tìm theo từ khóa hoặc lọc theo trạng thái.</p>
+                  <p className="text-base text-gray-800">Chọn một nhóm bài, tìm theo tên bài hoặc lọc bài đã học, chưa học.</p>
                 </div>
                 <LearnerPortal
                   currentUser={currentUser}
