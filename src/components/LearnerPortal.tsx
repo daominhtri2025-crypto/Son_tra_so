@@ -48,6 +48,10 @@ interface LearnerPortalProps {
   onAskHelp?: (lessonNo: number) => void;
 }
 
+/** Kiểu chung của hai ô chọn ở bộ lọc: chữ 16px đậm, cao 48px, chữ dài thì cắt gọn thay vì tràn. */
+const FILTER_SELECT =
+  'w-full min-h-[48px] pl-2.5 pr-7 rounded-xl border border-gray-300 bg-white text-base font-semibold text-gray-800 truncate focus:outline-none focus:ring-2 focus:ring-ocean-500';
+
 export const LearnerPortal: React.FC<LearnerPortalProps> = ({
   currentUser,
   lessons,
@@ -374,44 +378,42 @@ export const LearnerPortal: React.FC<LearnerPortalProps> = ({
               />
             </div>
 
-            {/* Mục theo miền năng lực: đủ M0 → M7, kèm số bài */}
-            <div role="group" aria-label="Mục bài học theo miền" className="grid grid-cols-3 gap-2">
-              {areaTabs.map((tab) => {
-                const active = selectedArea === tab.key;
-                return (
-                  <button
-                    key={tab.key ?? 'all'}
-                    type="button"
-                    aria-pressed={active}
-                    aria-label={`${tab.name}, ${tab.count} bài`}
-                    title={tab.name}
-                    onClick={() => setSelectedArea(tab.key)}
-                    className={`min-h-[52px] px-1 rounded-xl border flex flex-col items-center justify-center leading-tight focus:outline-none focus-visible:ring-4 focus-visible:ring-amber-400 ${
-                      active ? 'bg-ocean-700 border-ocean-700 text-white shadow-sm' : 'bg-slate-100 border-slate-200 text-slate-900 hover:bg-ocean-50 hover:border-ocean-300'
-                    }`}
-                  >
-                    <span className="text-sm font-black text-center">{tab.label}</span>
-                    <span className="text-sm">{tab.code ? `${tab.code} · ` : ''}{tab.count} bài</span>
-                  </button>
-                );
-              })}
-            </div>
-
-            <div>
-              <label htmlFor="lesson-status-filter" className="block text-sm font-bold text-gray-700 mb-1">
-                Trạng thái
-              </label>
-              <select
-                id="lesson-status-filter"
-                value={statusFilter}
-                onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started')}
-                className="w-full min-h-[48px] px-3 rounded-xl border border-gray-300 bg-white text-base font-semibold text-gray-800 focus:outline-none focus:ring-2 focus:ring-ocean-500"
-              >
-                <option value="all">Tất cả</option>
-                <option value="completed">Đã hoàn thành</option>
-                <option value="in_progress">Đang học</option>
-                <option value="not_started">Chưa học</option>
-              </select>
+            {/* Bộ lọc gọn trên một hàng (Chuyên đề ~60%, Trạng thái ~40%) để danh sách bài nằm ngay trong tầm mắt;
+                màn hình hẹp thì xếp chồng. Ô chọn dùng chung kiểu chữ và vùng bấm 48px. */}
+            <div className="grid grid-cols-1 sm:grid-cols-5 gap-2">
+              <div className="sm:col-span-3 min-w-0">
+                <label htmlFor="lesson-area-filter" className="block text-sm font-bold text-gray-700 mb-1">
+                  Chuyên đề
+                </label>
+                <select
+                  id="lesson-area-filter"
+                  value={selectedArea ?? ''}
+                  onChange={(e) => setSelectedArea(e.target.value === '' ? null : e.target.value)}
+                  className={FILTER_SELECT}
+                >
+                  {areaTabs.map((tab) => (
+                    <option key={tab.key ?? 'all'} value={tab.key ?? ''}>
+                      {tab.code ? `${tab.code} · ${tab.label}` : tab.label} ({tab.count} bài)
+                    </option>
+                  ))}
+                </select>
+              </div>
+              <div className="sm:col-span-2 min-w-0">
+                <label htmlFor="lesson-status-filter" className="block text-sm font-bold text-gray-700 mb-1">
+                  Trạng thái
+                </label>
+                <select
+                  id="lesson-status-filter"
+                  value={statusFilter}
+                  onChange={(e) => setStatusFilter(e.target.value as 'all' | 'completed' | 'in_progress' | 'not_started')}
+                  className={FILTER_SELECT}
+                >
+                  <option value="all">Tất cả</option>
+                  <option value="completed">Đã hoàn thành</option>
+                  <option value="in_progress">Đang học</option>
+                  <option value="not_started">Chưa học</option>
+                </select>
+              </div>
             </div>
 
             <div className="space-y-3">
